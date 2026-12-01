@@ -15,6 +15,7 @@ export interface PlayerInputState {
   joystickY: number; // -1..1 (positive = forward)
   cameraYaw: number;
   cameraPitch: number;
+  captureScreenshotRequested: boolean;
 }
 
 export const inputState: PlayerInputState = {
@@ -28,6 +29,7 @@ export const inputState: PlayerInputState = {
   joystickY: 0,
   cameraYaw: 0, // 0 looks toward -Z
   cameraPitch: 0.36,
+  captureScreenshotRequested: false,
 };
 
 /**

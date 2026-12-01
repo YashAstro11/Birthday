@@ -80,6 +80,9 @@ export function usePlayerControls() {
         case 'Digit4':
           if (!e.repeat) emitEmoteAction('hug');
           break;
+        case 'Digit5':
+          if (!e.repeat) emitEmoteAction('celebrate');
+          break;
       }
     };
 

@@ -112,6 +112,14 @@ export function LocalPlayer({
     if (!room) return;
 
     const pos = posRef.current;
+    const teleportTarget = store.teleportTarget;
+    if (teleportTarget) {
+      pos.set(teleportTarget.x, teleportTarget.y, teleportTarget.z);
+      velYRef.current = 0;
+      groundedRef.current = true;
+      store.setTeleportTarget(null);
+    }
+
     const hugTarget = store.hugTargetPosition;
 
     let nextAnim: AnimationState = 'idle';

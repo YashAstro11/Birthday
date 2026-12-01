@@ -1,6 +1,6 @@
 'use client';
 
-import { Hand, Heart, Music, Sparkles, ArrowUp } from 'lucide-react';
+import { Hand, Heart, Music, PartyPopper, Sparkles, ArrowUp } from 'lucide-react';
 import { useRef, useState } from 'react';
 import {
   emitEmoteAction,
@@ -113,6 +113,17 @@ export function MobileControls() {
               className="flex h-10 w-10 items-center justify-center rounded-full bg-[#ff8fb1]/40 text-white active:scale-95"
             >
               <Heart className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                emitEmoteAction('celebrate');
+                setEmoteOpen(false);
+              }}
+              aria-label="Celebrate"
+              className="flex h-10 w-10 items-center justify-center rounded-full bg-[#ffd86b]/40 text-white active:scale-95"
+            >
+              <PartyPopper className="h-4 w-4" />
             </button>
           </div>
         )}

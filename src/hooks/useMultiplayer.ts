@@ -51,9 +51,16 @@ export function useMultiplayer(roomId: string | null, role: PlayerRole | null) {
   const lastSentSignatureRef = useRef<string>('');
   const lastEmoteAtRef = useRef<number>(0);
   const lastHugAtRef = useRef<number>(0);
+  const joinedAtRef = useRef<number>(0);
   const seenEmoteTsRef = useRef<number>(0);
   const seenHugTsRef = useRef<number>(0);
   const seenEventRef = useRef<string>('none');
+
+  useEffect(() => {
+    joinedAtRef.current = Date.now();
+    seenEmoteTsRef.current = joinedAtRef.current - 4000;
+    seenHugTsRef.current = joinedAtRef.current - 4000;
+  }, [roomId]);
 
   useEffect(() => {
     if (!roomId || !role) return;
@@ -205,6 +212,9 @@ export function useMultiplayer(roomId: string | null, role: PlayerRole | null) {
       } else if (evt === 'danced_together') {
         showToast('You danced together on the Funfair stage!', 'love');
         soundManager.play('heart');
+      } else if (evt === 'gift_opened') {
+        showToast('The Birthday Gift Box was opened!', 'magic');
+        soundManager.play('collect');
       }
     }
   }, [

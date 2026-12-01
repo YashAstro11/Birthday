@@ -33,12 +33,13 @@ interface GameCanvasProps {
 
 export default function GameCanvas(props: GameCanvasProps) {
   const setSceneReady = useGameStore((s) => s.setSceneReady);
+  const graphicsQuality = useGameStore((s) => s.graphicsQuality);
 
   return (
     <div className="fixed inset-0 z-0 touch-none select-none">
       <Canvas
         shadows
-        dpr={[1, 1.5]}
+        dpr={graphicsQuality === 'high' ? [1, 1.75] : [0.85, 1.25]}
         camera={{ fov: 54, near: 0.1, far: 160, position: [0, 5, 13] }}
         gl={{ antialias: true, powerPreference: 'high-performance' }}
         onCreated={() => {

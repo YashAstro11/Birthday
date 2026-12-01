@@ -1,8 +1,20 @@
 'use client';
 
-import { Camera, Check, Copy, Gift, Heart, Sparkles, X } from 'lucide-react';
+import {
+  Camera,
+  Check,
+  Compass,
+  Copy,
+  Download,
+  Gift,
+  Heart,
+  Sparkles,
+  Users,
+  X,
+} from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { PHOTO_SPOT_CONTENT } from '@/config/memories';
+import { SPAWN_POSITIONS } from '@/config/world';
 import { useGameStore } from '@/store/gameStore';
 
 export function GameModals() {
@@ -11,6 +23,12 @@ export function GameModals() {
   const roomId = useGameStore((s) => s.roomId);
   const localRole = useGameStore((s) => s.localRole);
   const demoMode = useGameStore((s) => s.demoMode);
+  const room = useGameStore((s) => s.room);
+  const capturedPhotoUrl = useGameStore((s) => s.capturedPhotoUrl);
+  const graphicsQuality = useGameStore((s) => s.graphicsQuality);
+  const setGraphicsQuality = useGameStore((s) => s.setGraphicsQuality);
+  const setTeleportTarget = useGameStore((s) => s.setTeleportTarget);
+  const showToast = useGameStore((s) => s.showToast);
 
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [copied, setCopied] = useState(false);
@@ -19,7 +37,8 @@ export function GameModals() {
     activeModal?.type === 'memory' ||
     activeModal?.type === 'gift' ||
     activeModal?.type === 'photo' ||
-    activeModal?.type === 'invite';
+    activeModal?.type === 'invite' ||
+    activeModal?.type === 'settings';
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -164,34 +183,156 @@ export function GameModals() {
 
       {activeModal?.type === 'photo' && (
         <div className="text-center">
-          <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#a9dcff]/25 text-[#a9dcff]">
-            <Camera className="h-7 w-7" />
+          <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#a9dcff]/25 text-[#a9dcff]">
+            <Camera className="h-6 w-6" />
           </div>
           <h1 id={headingId} className="text-xl font-semibold">
             {PHOTO_SPOT_CONTENT.title}
           </h1>
-          <div className="my-4 rounded-2xl border-4 border-[#fff8ef]/80 bg-gradient-to-br from-[#6e5bd2]/60 via-[#ffb8d9]/40 to-[#ffd86b]/40 p-6">
-            <div className="flex items-center justify-center gap-4 text-2xl">
-              <span className="rounded-full bg-[#8fb8ff]/40 px-3 py-1 text-sm font-semibold">
-                Yash
-              </span>
-              <Heart className="h-6 w-6 text-[#ff6fa5] fill-current animate-pulse" />
-              <span className="rounded-full bg-[#ffb8d9]/40 px-3 py-1 text-sm font-semibold">
-                Mukku
-              </span>
-            </div>
-            <p className="mt-3 text-xs text-[#fff8ef]/85 italic">
+          <div className="my-4 rounded-2xl border-4 border-[#fff8ef]/85 bg-gradient-to-br from-[#6e5bd2]/60 via-[#ffb8d9]/40 to-[#ffd86b]/40 p-3">
+            {capturedPhotoUrl ? (
+              /* eslint-disable-next-line @next/next/no-img-element */
+              <img
+                src={capturedPhotoUrl}
+                alt="The Mukku World Snapshot"
+                className="w-full h-48 object-cover rounded-xl shadow-inner"
+              />
+            ) : (
+              <div className="flex items-center justify-center gap-4 py-8 text-2xl">
+                <span className="rounded-full bg-[#8fb8ff]/40 px-3 py-1 text-sm font-semibold">
+                  Yash
+                </span>
+                <Heart className="h-6 w-6 text-[#ff6fa5] fill-current animate-pulse" />
+                <span className="rounded-full bg-[#ffb8d9]/40 px-3 py-1 text-sm font-semibold">
+                  Mukku
+                </span>
+              </div>
+            )}
+            <p className="mt-2.5 text-xs text-[#fff8ef]/90 italic">
               {PHOTO_SPOT_CONTENT.caption}
             </p>
           </div>
-          <button
-            type="button"
-            autoFocus
-            onClick={handleClose}
-            className="rounded-xl bg-[#a9dcff] px-5 py-2 text-sm font-semibold text-[#24193d]"
-          >
-            Save Moment
-          </button>
+          <div className="flex flex-wrap items-center justify-center gap-2.5">
+            {capturedPhotoUrl && (
+              <a
+                href={capturedPhotoUrl}
+                download="mukku-world-snapshot.png"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#ffd86b] px-4 py-2 text-sm font-semibold text-[#24193d] hover:brightness-105"
+              >
+                <Download className="h-4 w-4" />
+                Download Photo
+              </a>
+            )}
+            <button
+              type="button"
+              autoFocus
+              onClick={handleClose}
+              className="rounded-xl bg-[#a9dcff] px-5 py-2 text-sm font-semibold text-[#24193d]"
+            >
+              Close
+            </button>
+          </div>
+        </div>
+      )}
+
+      {activeModal?.type === 'settings' && (
+        <div>
+          <div className="mb-4 flex items-center justify-between">
+            <h1 id={headingId} className="text-lg font-semibold">
+              World Settings &amp; Helpers
+            </h1>
+            <button
+              type="button"
+              onClick={handleClose}
+              aria-label="Close settings"
+              className="flex h-8 w-8 items-center justify-center rounded-full bg-white/10 hover:bg-white/20"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+
+          <div className="space-y-4">
+            <div className="rounded-2xl border border-white/15 bg-white/5 p-3.5">
+              <div className="text-xs font-semibold uppercase tracking-wider text-[#ffd86b] mb-2">
+                Graphics Quality (Android Friendly)
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => setGraphicsQuality('balanced')}
+                  className={`rounded-xl px-3 py-2 text-xs font-semibold transition ${
+                    graphicsQuality === 'balanced'
+                      ? 'bg-[#ffd86b] text-[#291845]'
+                      : 'bg-white/10 text-white/80 hover:bg-white/20'
+                  }`}
+                >
+                  Cozy Smooth
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setGraphicsQuality('high')}
+                  className={`rounded-xl px-3 py-2 text-xs font-semibold transition ${
+                    graphicsQuality === 'high'
+                      ? 'bg-[#a9dcff] text-[#291845]'
+                      : 'bg-white/10 text-white/80 hover:bg-white/20'
+                  }`}
+                >
+                  Crisp High
+                </button>
+              </div>
+            </div>
+
+            <div className="rounded-2xl border border-white/15 bg-white/5 p-3.5 space-y-2.5">
+              <div className="text-xs font-semibold uppercase tracking-wider text-[#ffb8d9]">
+                Quick Travel
+              </div>
+              {(() => {
+                const partnerRole = localRole === 'yash' ? 'mukku' : 'yash';
+                const partner = room?.players?.[partnerRole];
+                const partnerOnline = Boolean(partner?.connected && partner?.position);
+                return (
+                  <button
+                    type="button"
+                    disabled={!partnerOnline}
+                    onClick={() => {
+                      if (!partner?.position) return;
+                      setTeleportTarget({
+                        x: partner.position.x + (localRole === 'yash' ? -1.4 : 1.4),
+                        y: partner.position.y,
+                        z: partner.position.z,
+                      });
+                      handleClose();
+                      showToast(
+                        `Met up with ${partnerRole === 'yash' ? 'Yash' : 'Mukku'}!`,
+                        'love'
+                      );
+                    }}
+                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#ffb8d9] to-[#d8c7ff] py-2.5 text-xs font-bold text-[#291845] disabled:opacity-40"
+                  >
+                    <Users className="h-4 w-4" />
+                    {partnerOnline
+                      ? `Meet ${partnerRole === 'yash' ? 'Yash' : 'Mukku'}`
+                      : `${partnerRole === 'yash' ? 'Yash' : 'Mukku'} is not connected`}
+                  </button>
+                );
+              })()}
+
+              <button
+                type="button"
+                autoFocus
+                onClick={() => {
+                  const role = localRole ?? 'yash';
+                  setTeleportTarget({ ...SPAWN_POSITIONS[role] });
+                  handleClose();
+                  showToast('Returned to Welcome Island!', 'info');
+                }}
+                className="flex w-full items-center justify-center gap-2 rounded-xl border border-white/25 bg-white/10 py-2.5 text-xs font-semibold text-[#fff8ef] hover:bg-white/20"
+              >
+                <Compass className="h-4 w-4" />
+                Return to Welcome Island
+              </button>
+            </div>
+          </div>
         </div>
       )}
 

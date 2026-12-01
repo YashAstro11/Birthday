@@ -1,12 +1,13 @@
 'use client';
 
+import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect } from 'react';
 import { FUNFAIR_GIFT, MEMORY_STONES } from '@/config/memories';
 import { soundManager } from '@/game/audio/soundManager';
 import { ThirdPersonCamera } from '@/game/camera/ThirdPersonCamera';
 import { LocalPlayer } from '@/game/characters/LocalPlayer';
 import { RemotePlayer } from '@/game/characters/RemotePlayer';
-import { subscribeInputActions } from '@/game/controls/inputState';
+import { inputState, subscribeInputActions } from '@/game/controls/inputState';
 import { BirthdayKingdom } from '@/game/world/BirthdayKingdom';
 import { EnvironmentEffects } from '@/game/world/EnvironmentEffects';
 import { LoveFunfair } from '@/game/world/LoveFunfair';
@@ -54,11 +55,27 @@ export function GameWorld({
 }: GameWorldProps) {
   const room = useGameStore((s) => s.room);
   const setActiveModal = useGameStore((s) => s.setActiveModal);
+  const setCapturedPhotoUrl = useGameStore((s) => s.setCapturedPhotoUrl);
   const addFloatingEffect = useGameStore((s) => s.addFloatingEffect);
   const showToast = useGameStore((s) => s.showToast);
 
+  const { gl, scene, camera } = useThree();
+
   const partnerRole: PlayerRole = role === 'yash' ? 'mukku' : 'yash';
   const partner = room?.players?.[partnerRole] ?? null;
+
+  useFrame(() => {
+    if (!inputState.captureScreenshotRequested) return;
+    inputState.captureScreenshotRequested = false;
+    try {
+      gl.render(scene, camera);
+      const dataUrl = gl.domElement.toDataURL('image/png');
+      setCapturedPhotoUrl(dataUrl);
+    } catch {
+      setCapturedPhotoUrl(null);
+    }
+    setActiveModal({ type: 'photo' });
+  });
 
   useEffect(() => {
     return subscribeInputActions({
@@ -89,7 +106,7 @@ export function GameWorld({
 
   const handleOpenPhotoSpot = () => {
     soundManager.play('click');
-    setActiveModal({ type: 'photo' });
+    inputState.captureScreenshotRequested = true;
   };
 
   const handleDanceTogether = () => {

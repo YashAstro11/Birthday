@@ -63,6 +63,13 @@ export function DesktopHints() {
         >
           <kbd className="rounded bg-white/15 px-1.5 py-0.5 font-mono">4</kbd> Hug
         </button>
+        <button
+          type="button"
+          onClick={() => emitEmoteAction('celebrate')}
+          className="hover:text-[#ffd86b] transition"
+        >
+          <kbd className="rounded bg-white/15 px-1.5 py-0.5 font-mono">5</kbd> Celebrate
+        </button>
         <span className="text-white/45">• Drag sky to look</span>
       </div>
     </div>

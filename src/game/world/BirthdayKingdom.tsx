@@ -15,15 +15,43 @@ const FIREWORK_ORIGINS: Array<{ pos: [number, number, number]; color: string; ph
   { pos: [11, 12, -168], color: '#ffd86b', phase: 4.8 },
 ];
 
+const KINGDOM_BALLOONS: Array<{ pos: [number, number, number]; color: string }> = [
+  { pos: [-6.5, 3.3, -158], color: '#ffb8d9' },
+  { pos: [-5.8, 3.8, -158.6], color: '#ffd86b' },
+  { pos: [6.5, 3.4, -158], color: '#a9dcff' },
+  { pos: [5.9, 3.9, -158.5], color: '#d8c7ff' },
+  { pos: [-8.5, 3.7, -172], color: '#ff8fb1' },
+  { pos: [8.5, 3.7, -172], color: '#ffd86b' },
+  { pos: [-4.5, 4.1, -179], color: '#a9dcff' },
+  { pos: [4.5, 4.1, -179], color: '#ffb8d9' },
+];
+
+const KINGDOM_FLOATING_STARS: Array<[number, number, number]> = [
+  [-9, 5.5, -163],
+  [9, 5.8, -163],
+  [-11, 6.2, -175],
+  [11, 6.0, -175],
+  [0, 8.2, -179],
+];
+
 export function BirthdayKingdom() {
   const birthdayUnlocked = useGameStore((s) => s.room?.world?.birthdayUnlocked);
   const finaleTriggered = useGameStore((s) => s.room?.world?.finaleTriggered);
 
   const candlesRef = useRef<THREE.Group>(null);
   const fireworksRef = useRef<THREE.Group>(null);
+  const floatingStarsRef = useRef<THREE.Group>(null);
 
   useFrame(({ clock }) => {
     const t = clock.getElapsedTime();
+
+    if (floatingStarsRef.current) {
+      floatingStarsRef.current.children.forEach((star, idx) => {
+        star.rotation.y = t * 1.1 + idx;
+        star.position.y =
+          KINGDOM_FLOATING_STARS[idx][1] + Math.sin(t * 1.8 + idx) * 0.35;
+      });
+    }
 
     if (candlesRef.current && finaleTriggered) {
       candlesRef.current.children.forEach((c, idx) => {
@@ -120,6 +148,19 @@ export function BirthdayKingdom() {
         <RoundedBox args={[11, 6.2, 4.5]} radius={0.18} position={[0, 3.1, 0]} castShadow>
           <meshStandardMaterial color="#fff3fa" roughness={0.75} />
         </RoundedBox>
+        {/* Birthday Banner */}
+        <RoundedBox args={[7.8, 1.1, 0.2]} radius={0.08} position={[0, 5.2, 2.35]}>
+          <meshStandardMaterial color="#ff8fb1" emissive="#ff6fa5" emissiveIntensity={0.3} />
+        </RoundedBox>
+        <Text
+          position={[0, 5.2, 2.48]}
+          fontSize={0.42}
+          color="#fff8ef"
+          outlineWidth={0.025}
+          outlineColor="#4b2163"
+        >
+          HAPPY BIRTHDAY MUKKU!
+        </Text>
         {[-5.5, 5.5].map((tx) => (
           <group key={tx} position={[tx, 0, 1]}>
             <mesh position={[0, 4.2, 0]} castShadow>
@@ -208,6 +249,34 @@ export function BirthdayKingdom() {
             ? 'Happy Birthday, Mukku!'
             : 'Meet Together at the Cake!'}
         </Text>
+      </group>
+
+      {/* Kingdom Birthday Balloons */}
+      {KINGDOM_BALLOONS.map((b, i) => (
+        <group key={`kb-${i}`} position={b.pos}>
+          <mesh>
+            <sphereGeometry args={[0.52, 12, 12]} />
+            <meshStandardMaterial color={b.color} emissive={b.color} emissiveIntensity={0.25} />
+          </mesh>
+          <mesh position={[0, -1.65, 0]}>
+            <cylinderGeometry args={[0.02, 0.02, 2.9, 4]} />
+            <meshBasicMaterial color="#fff8ef" />
+          </mesh>
+        </group>
+      ))}
+
+      {/* Kingdom Floating Stars */}
+      <group ref={floatingStarsRef}>
+        {KINGDOM_FLOATING_STARS.map((pos, i) => (
+          <mesh key={`ks-${i}`} position={pos}>
+            <octahedronGeometry args={[0.45, 0]} />
+            <meshStandardMaterial
+              color="#ffd86b"
+              emissive="#ffcf40"
+              emissiveIntensity={0.95}
+            />
+          </mesh>
+        ))}
       </group>
 
       {/* Celebration Fireworks */}

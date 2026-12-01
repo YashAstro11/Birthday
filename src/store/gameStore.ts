@@ -33,6 +33,9 @@ interface GameStoreState {
   floatingEffects: FloatingEffectItem[];
   localEmote: { animation: AnimationState; until: number } | null;
   hugTargetPosition: PlayerPosition | null;
+  teleportTarget: PlayerPosition | null;
+  capturedPhotoUrl: string | null;
+  graphicsQuality: 'balanced' | 'high';
   isMuted: boolean;
   audioUnlocked: boolean;
   sceneReady: boolean;
@@ -58,6 +61,9 @@ interface GameStoreState {
   pruneFloatingEffects: () => void;
   triggerLocalEmote: (animation: AnimationState, durationMs?: number) => void;
   setHugTargetPosition: (pos: PlayerPosition | null) => void;
+  setTeleportTarget: (pos: PlayerPosition | null) => void;
+  setCapturedPhotoUrl: (url: string | null) => void;
+  setGraphicsQuality: (quality: 'balanced' | 'high') => void;
   setMuted: (muted: boolean) => void;
   setAudioUnlocked: (unlocked: boolean) => void;
   setSceneReady: (ready: boolean) => void;
@@ -88,6 +94,9 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
   floatingEffects: [],
   localEmote: null,
   hugTargetPosition: null,
+  teleportTarget: null,
+  capturedPhotoUrl: null,
+  graphicsQuality: 'balanced',
   isMuted: false,
   audioUnlocked: false,
   sceneReady: false,
@@ -169,6 +178,9 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
   },
 
   setHugTargetPosition: (hugTargetPosition) => set({ hugTargetPosition }),
+  setTeleportTarget: (teleportTarget) => set({ teleportTarget }),
+  setCapturedPhotoUrl: (capturedPhotoUrl) => set({ capturedPhotoUrl }),
+  setGraphicsQuality: (graphicsQuality) => set({ graphicsQuality }),
   setMuted: (isMuted) => set({ isMuted }),
   setAudioUnlocked: (audioUnlocked) => set({ audioUnlocked }),
   setSceneReady: (sceneReady) => set({ sceneReady }),

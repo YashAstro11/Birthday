@@ -3,6 +3,7 @@
 import {
   Heart,
   LogOut,
+  Settings,
   Share2,
   Star,
   Volume2,
@@ -133,6 +134,16 @@ export function GameHUD({ onExitWorld }: { onExitWorld: () => void }) {
             ) : (
               <Volume2 className="h-4 w-4 text-[#ffd86b]" />
             )}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveModal({ type: 'settings' })}
+            aria-label="Settings"
+            title="Settings"
+            className="flex h-8 w-8 items-center justify-center rounded-full bg-white/10 hover:bg-white/20 transition"
+          >
+            <Settings className="h-4 w-4 text-[#d8c7ff]" />
           </button>
 
           <button
