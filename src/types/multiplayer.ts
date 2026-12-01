@@ -1,0 +1,73 @@
+import {
+  AnimationState,
+  AreaId,
+  EmoteType,
+  HeartId,
+  PlayerPosition,
+  PlayerRole,
+  StarId,
+} from './game';
+
+export type RoomStatus = 'waiting' | 'active' | 'celebrating';
+
+export interface PlayerSyncData {
+  uid: string;
+  name: string;
+  position: PlayerPosition;
+  rotation: number;
+  animation: AnimationState;
+  area: AreaId;
+  lastSeen: number;
+  connected: boolean;
+}
+
+export type WorldEvent =
+  | 'none'
+  | 'stars_complete'
+  | 'hearts_complete'
+  | 'danced_together'
+  | 'gift_opened'
+  | 'kingdom_unlocked'
+  | 'cake_countdown'
+  | 'birthday_finale';
+
+export interface WorldSyncData {
+  collectedStars: Record<StarId, boolean>;
+  collectedHearts: Record<HeartId, boolean>;
+  discoveredMemories: Record<string, boolean>;
+  unlockedAreas: Record<AreaId, boolean>;
+  birthdayUnlocked: boolean;
+  giftOpened: boolean;
+  dancedTogether: boolean;
+  currentEvent: WorldEvent;
+  countdownStartedAt: number | null;
+  finaleTriggered: boolean;
+}
+
+export interface HugRequestData {
+  from: PlayerRole;
+  to: PlayerRole;
+  status: 'pending' | 'accepted' | 'declined' | 'expired';
+  createdAt: number;
+}
+
+export interface EmoteEventData {
+  from: PlayerRole;
+  type: EmoteType;
+  timestamp: number;
+  position: PlayerPosition;
+}
+
+export interface InteractionSyncData {
+  hugRequest?: HugRequestData | null;
+  lastEmote?: EmoteEventData | null;
+}
+
+export interface Room {
+  roomId: string;
+  createdAt: number;
+  status: RoomStatus;
+  players: Partial<Record<PlayerRole, PlayerSyncData>>;
+  world: WorldSyncData;
+  interactions?: InteractionSyncData;
+}

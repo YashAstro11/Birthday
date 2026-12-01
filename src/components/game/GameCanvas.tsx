@@ -1,0 +1,54 @@
+'use client';
+
+import { Canvas } from '@react-three/fiber';
+import { Suspense } from 'react';
+import { useGameStore } from '@/store/gameStore';
+import {
+  AnimationState,
+  AreaId,
+  EmoteType,
+  HeartId,
+  PlayerPosition,
+  PlayerRole,
+  StarId,
+} from '@/types/game';
+import { GameWorld } from './GameWorld';
+
+interface GameCanvasProps {
+  role: PlayerRole;
+  syncTransform: (payload: {
+    position: PlayerPosition;
+    rotation: number;
+    animation: AnimationState;
+    area: AreaId;
+  }) => void;
+  triggerEmote: (type: EmoteType) => Promise<void>;
+  onCollectStar: (starId: StarId) => Promise<boolean>;
+  onCollectHeart: (heartId: HeartId) => Promise<boolean>;
+  onDiscoverMemory: (memoryId: string) => Promise<void>;
+  onOpenGift: () => Promise<void>;
+  onDanceTogether: () => Promise<void>;
+  onStartCountdown: () => Promise<void>;
+}
+
+export default function GameCanvas(props: GameCanvasProps) {
+  const setSceneReady = useGameStore((s) => s.setSceneReady);
+
+  return (
+    <div className="fixed inset-0 z-0 touch-none select-none">
+      <Canvas
+        shadows
+        dpr={[1, 1.5]}
+        camera={{ fov: 54, near: 0.1, far: 160, position: [0, 5, 13] }}
+        gl={{ antialias: true, powerPreference: 'high-performance' }}
+        onCreated={() => {
+          setSceneReady(true);
+        }}
+      >
+        <Suspense fallback={null}>
+          <GameWorld {...props} />
+        </Suspense>
+      </Canvas>
+    </div>
+  );
+}

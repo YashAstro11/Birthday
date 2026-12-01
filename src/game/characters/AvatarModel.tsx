@@ -1,0 +1,326 @@
+'use client';
+
+import { Billboard, RoundedBox, Text } from '@react-three/drei';
+import { useFrame } from '@react-three/fiber';
+import { useRef } from 'react';
+import * as THREE from 'three';
+import { AnimationState, PlayerRole } from '@/types/game';
+
+interface AvatarModelProps {
+  role: PlayerRole;
+  name: string;
+  animation: AnimationState;
+  connected?: boolean;
+  showLabel?: boolean;
+}
+
+export function AvatarModel({
+  role,
+  name,
+  animation,
+  connected = true,
+  showLabel = true,
+}: AvatarModelProps) {
+  const bodyGroupRef = useRef<THREE.Group>(null);
+  const headGroupRef = useRef<THREE.Group>(null);
+  const leftArmRef = useRef<THREE.Group>(null);
+  const rightArmRef = useRef<THREE.Group>(null);
+  const leftLegRef = useRef<THREE.Group>(null);
+  const rightLegRef = useRef<THREE.Group>(null);
+
+  const isYash = role === 'yash';
+
+  const outfitPrimary = isYash ? '#8fb8ff' : '#ffb3d6';
+  const outfitSecondary = isYash ? '#9b7ede' : '#d8c7ff';
+  const accentColor = isYash ? '#ffd86b' : '#ff8fb1';
+  const skinColor = '#ffe4d2';
+  const hairColor = isYash ? '#342c4a' : '#3d2c42';
+  const shoeColor = '#fff8ef';
+
+  useFrame(({ clock }) => {
+    const t = clock.getElapsedTime();
+    const body = bodyGroupRef.current;
+    const head = headGroupRef.current;
+    const lArm = leftArmRef.current;
+    const rArm = rightArmRef.current;
+    const lLeg = leftLegRef.current;
+    const rLeg = rightLegRef.current;
+    if (!body || !head || !lArm || !rArm || !lLeg || !rLeg) return;
+
+    // Reset base transforms smoothly
+    let bodyY = 0;
+    let bodyTiltX = 0;
+    let bodyRotY = 0;
+    let headTiltZ = 0;
+    let headTiltX = 0;
+    let lArmX = 0;
+    let lArmZ = 0.14;
+    let rArmX = 0;
+    let rArmZ = -0.14;
+    let lLegX = 0;
+    let rLegX = 0;
+
+    switch (animation) {
+      case 'walk': {
+        const s = Math.sin(t * 8);
+        bodyY = Math.abs(Math.cos(t * 8)) * 0.06;
+        bodyTiltX = 0.05;
+        lLegX = s * 0.55;
+        rLegX = -s * 0.55;
+        lArmX = -s * 0.45;
+        rArmX = s * 0.45;
+        break;
+      }
+      case 'run': {
+        const s = Math.sin(t * 13);
+        bodyY = Math.abs(Math.cos(t * 13)) * 0.1;
+        bodyTiltX = 0.16;
+        lLegX = s * 0.88;
+        rLegX = -s * 0.88;
+        lArmX = -s * 0.8;
+        rArmX = s * 0.8;
+        break;
+      }
+      case 'jump': {
+        bodyY = 0.08;
+        lArmZ = 0.75;
+        rArmZ = -0.75;
+        lArmX = -0.35;
+        rArmX = -0.35;
+        lLegX = 0.35;
+        rLegX = -0.25;
+        break;
+      }
+      case 'wave': {
+        bodyY = Math.sin(t * 3) * 0.03;
+        headTiltZ = 0.12;
+        rArmZ = -2.45 + Math.sin(t * 10) * 0.35;
+        rArmX = -0.25;
+        lArmZ = 0.2;
+        break;
+      }
+      case 'dance': {
+        bodyY = Math.abs(Math.sin(t * 7)) * 0.14;
+        bodyRotY = Math.sin(t * 3.5) * 0.45;
+        headTiltZ = Math.sin(t * 7) * 0.16;
+        lArmZ = 1.4 + Math.sin(t * 7) * 0.5;
+        rArmZ = -1.4 + Math.sin(t * 7) * 0.5;
+        lLegX = Math.sin(t * 7) * 0.32;
+        rLegX = -Math.sin(t * 7) * 0.32;
+        break;
+      }
+      case 'hug': {
+        bodyTiltX = 0.12;
+        bodyY = Math.sin(t * 4) * 0.03;
+        lArmX = -1.25;
+        rArmX = -1.25;
+        lArmZ = -0.35;
+        rArmZ = 0.35;
+        headTiltZ = isYash ? -0.1 : 0.1;
+        break;
+      }
+      case 'celebrate': {
+        bodyY = Math.abs(Math.sin(t * 9)) * 0.22;
+        lArmZ = 2.4 + Math.sin(t * 12) * 0.25;
+        rArmZ = -2.4 - Math.sin(t * 12) * 0.25;
+        headTiltX = -0.12;
+        lLegX = Math.sin(t * 9) * 0.25;
+        rLegX = -Math.sin(t * 9) * 0.25;
+        break;
+      }
+      case 'idle':
+      default: {
+        bodyY = Math.sin(t * 2.2) * 0.03;
+        headTiltZ = Math.sin(t * 1.1) * 0.04;
+        lArmZ = 0.15 + Math.sin(t * 2.2) * 0.04;
+        rArmZ = -0.15 - Math.sin(t * 2.2) * 0.04;
+        break;
+      }
+    }
+
+    const lerpRate = 0.22;
+    body.position.y = THREE.MathUtils.lerp(body.position.y, bodyY, lerpRate);
+    body.rotation.x = THREE.MathUtils.lerp(body.rotation.x, bodyTiltX, lerpRate);
+    body.rotation.y = THREE.MathUtils.lerp(body.rotation.y, bodyRotY, lerpRate);
+    head.rotation.z = THREE.MathUtils.lerp(head.rotation.z, headTiltZ, lerpRate);
+    head.rotation.x = THREE.MathUtils.lerp(head.rotation.x, headTiltX, lerpRate);
+    lArm.rotation.x = THREE.MathUtils.lerp(lArm.rotation.x, lArmX, lerpRate);
+    lArm.rotation.z = THREE.MathUtils.lerp(lArm.rotation.z, lArmZ, lerpRate);
+    rArm.rotation.x = THREE.MathUtils.lerp(rArm.rotation.x, rArmX, lerpRate);
+    rArm.rotation.z = THREE.MathUtils.lerp(rArm.rotation.z, rArmZ, lerpRate);
+    lLeg.rotation.x = THREE.MathUtils.lerp(lLeg.rotation.x, lLegX, lerpRate);
+    rLeg.rotation.x = THREE.MathUtils.lerp(rLeg.rotation.x, rLegX, lerpRate);
+  });
+
+  return (
+    <group>
+      {/* Ground soft shadow disc */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, 0]}>
+        <circleGeometry args={[0.45, 20]} />
+        <meshBasicMaterial color="#402c66" transparent opacity={0.22} />
+      </mesh>
+
+      <group ref={bodyGroupRef}>
+        {/* Left Leg */}
+        <group ref={leftLegRef} position={[-0.16, 0.45, 0]}>
+          <RoundedBox args={[0.19, 0.42, 0.2]} radius={0.06} position={[0, -0.2, 0]} castShadow>
+            <meshStandardMaterial color={outfitSecondary} roughness={0.7} />
+          </RoundedBox>
+          <RoundedBox args={[0.22, 0.14, 0.28]} radius={0.05} position={[0, -0.39, 0.04]} castShadow>
+            <meshStandardMaterial color={shoeColor} roughness={0.6} />
+          </RoundedBox>
+        </group>
+
+        {/* Right Leg */}
+        <group ref={rightLegRef} position={[0.16, 0.45, 0]}>
+          <RoundedBox args={[0.19, 0.42, 0.2]} radius={0.06} position={[0, -0.2, 0]} castShadow>
+            <meshStandardMaterial color={outfitSecondary} roughness={0.7} />
+          </RoundedBox>
+          <RoundedBox args={[0.22, 0.14, 0.28]} radius={0.05} position={[0, -0.39, 0.04]} castShadow>
+            <meshStandardMaterial color={shoeColor} roughness={0.6} />
+          </RoundedBox>
+        </group>
+
+        {/* Torso */}
+        <RoundedBox args={[0.58, 0.62, 0.36]} radius={0.12} position={[0, 0.76, 0]} castShadow>
+          <meshStandardMaterial color={outfitPrimary} roughness={0.65} />
+        </RoundedBox>
+
+        {/* Cozy scarf / skirt flare / collar detail */}
+        {isYash ? (
+          <RoundedBox args={[0.62, 0.13, 0.4]} radius={0.05} position={[0, 1.03, 0.02]} castShadow>
+            <meshStandardMaterial color={outfitSecondary} roughness={0.6} />
+          </RoundedBox>
+        ) : (
+          <mesh position={[0, 0.55, 0]} castShadow>
+            <cylinderGeometry args={[0.28, 0.4, 0.26, 12]} />
+            <meshStandardMaterial color={outfitSecondary} roughness={0.65} />
+          </mesh>
+        )}
+
+        {/* Chest star / heart badge */}
+        <mesh position={[0.12, 0.84, 0.19]}>
+          <octahedronGeometry args={[0.065, 0]} />
+          <meshStandardMaterial
+            color={accentColor}
+            emissive={accentColor}
+            emissiveIntensity={0.45}
+          />
+        </mesh>
+
+        {/* Left Arm */}
+        <group ref={leftArmRef} position={[-0.38, 0.96, 0]}>
+          <RoundedBox args={[0.17, 0.44, 0.17]} radius={0.07} position={[0, -0.18, 0]} castShadow>
+            <meshStandardMaterial color={outfitPrimary} roughness={0.65} />
+          </RoundedBox>
+          <mesh position={[0, -0.4, 0]}>
+            <sphereGeometry args={[0.085, 10, 10]} />
+            <meshStandardMaterial color={skinColor} roughness={0.6} />
+          </mesh>
+        </group>
+
+        {/* Right Arm */}
+        <group ref={rightArmRef} position={[0.38, 0.96, 0]}>
+          <RoundedBox args={[0.17, 0.44, 0.17]} radius={0.07} position={[0, -0.18, 0]} castShadow>
+            <meshStandardMaterial color={outfitPrimary} roughness={0.65} />
+          </RoundedBox>
+          <mesh position={[0, -0.4, 0]}>
+            <sphereGeometry args={[0.085, 10, 10]} />
+            <meshStandardMaterial color={skinColor} roughness={0.6} />
+          </mesh>
+        </group>
+
+        {/* Head */}
+        <group ref={headGroupRef} position={[0, 1.38, 0]}>
+          <RoundedBox args={[0.56, 0.52, 0.5]} radius={0.2} castShadow>
+            <meshStandardMaterial color={skinColor} roughness={0.55} />
+          </RoundedBox>
+
+          {/* Hair cap */}
+          <RoundedBox args={[0.6, 0.28, 0.54]} radius={0.14} position={[0, 0.18, -0.02]} castShadow>
+            <meshStandardMaterial color={hairColor} roughness={0.7} />
+          </RoundedBox>
+
+          {isYash ? (
+            /* Cute adventurous hair tuft */
+            <mesh position={[0.08, 0.34, 0.1]} rotation={[0.3, 0, -0.3]} castShadow>
+              <coneGeometry args={[0.1, 0.2, 6]} />
+              <meshStandardMaterial color={hairColor} roughness={0.7} />
+            </mesh>
+          ) : (
+            /* Mukku's hair side strands & glowing pastel bow */
+            <>
+              <RoundedBox args={[0.12, 0.38, 0.2]} radius={0.05} position={[-0.28, 0.0, -0.05]}>
+                <meshStandardMaterial color={hairColor} roughness={0.7} />
+              </RoundedBox>
+              <RoundedBox args={[0.12, 0.38, 0.2]} radius={0.05} position={[0.28, 0.0, -0.05]}>
+                <meshStandardMaterial color={hairColor} roughness={0.7} />
+              </RoundedBox>
+              <mesh position={[0.2, 0.31, 0.08]} rotation={[0, 0, -0.25]}>
+                <octahedronGeometry args={[0.09, 0]} />
+                <meshStandardMaterial
+                  color="#ff8fb1"
+                  emissive="#ff8fb1"
+                  emissiveIntensity={0.4}
+                />
+              </mesh>
+            </>
+          )}
+
+          {/* Eyes */}
+          <mesh position={[-0.12, 0.02, 0.25]}>
+            <sphereGeometry args={[0.042, 8, 8]} />
+            <meshBasicMaterial color="#2a2139" />
+          </mesh>
+          <mesh position={[0.12, 0.02, 0.25]}>
+            <sphereGeometry args={[0.042, 8, 8]} />
+            <meshBasicMaterial color="#2a2139" />
+          </mesh>
+          {/* Eye sparkle */}
+          <mesh position={[-0.105, 0.035, 0.285]}>
+            <sphereGeometry args={[0.015, 6, 6]} />
+            <meshBasicMaterial color="#ffffff" />
+          </mesh>
+          <mesh position={[0.135, 0.035, 0.285]}>
+            <sphereGeometry args={[0.015, 6, 6]} />
+            <meshBasicMaterial color="#ffffff" />
+          </mesh>
+
+          {/* Soft rosy cheeks */}
+          <mesh position={[-0.18, -0.06, 0.235]} rotation={[0, 0, 0]}>
+            <sphereGeometry args={[0.045, 8, 8]} />
+            <meshBasicMaterial color="#ff9bb8" transparent opacity={0.65} />
+          </mesh>
+          <mesh position={[0.18, -0.06, 0.235]}>
+            <sphereGeometry args={[0.045, 8, 8]} />
+            <meshBasicMaterial color="#ff9bb8" transparent opacity={0.65} />
+          </mesh>
+        </group>
+      </group>
+
+      {/* Floating Nametag */}
+      {showLabel && (
+        <Billboard position={[0, 2.08, 0]} follow>
+          <mesh position={[0, 0, -0.01]}>
+            <planeGeometry args={[1.15, 0.34]} />
+            <meshBasicMaterial
+              color={isYash ? '#2c365e' : '#5e2c4e'}
+              transparent
+              opacity={connected ? 0.72 : 0.45}
+            />
+          </mesh>
+          <Text
+            fontSize={0.18}
+            color="#fff8ef"
+            anchorX="center"
+            anchorY="middle"
+            outlineWidth={0.012}
+            outlineColor="#201638"
+          >
+            {connected ? name : `${name} (away)`}
+          </Text>
+        </Billboard>
+      )}
+    </group>
+  );
+}

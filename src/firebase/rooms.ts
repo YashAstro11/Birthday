@@ -1,0 +1,493 @@
+import {
+  get,
+  onValue,
+  ref,
+  runTransaction,
+  serverTimestamp,
+  set,
+  update,
+} from 'firebase/database';
+import { SPAWN_POSITIONS } from '@/config/world';
+import {
+  AnimationState,
+  AreaId,
+  EmoteType,
+  HeartId,
+  PlayerPosition,
+  PlayerRole,
+  StarId,
+} from '@/types/game';
+import {
+  HugRequestData,
+  PlayerSyncData,
+  Room,
+  WorldSyncData,
+} from '@/types/multiplayer';
+import { getFirebaseServices } from './config';
+
+const ROOM_CHARSET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+
+export function generateRoomId(): string {
+  let code = '';
+  for (let i = 0; i < 6; i++) {
+    code += ROOM_CHARSET[Math.floor(Math.random() * ROOM_CHARSET.length)];
+  }
+  return `MUKKU-${code}`;
+}
+
+export function normalizeRoomId(raw: string): string {
+  return raw.trim().toUpperCase().replace(/[^A-Z0-9-]/g, '');
+}
+
+export function createDefaultWorld(): WorldSyncData {
+  return {
+    collectedStars: {
+      'star-1': false,
+      'star-2': false,
+      'star-3': false,
+    },
+    collectedHearts: {
+      'heart-1': false,
+      'heart-2': false,
+      'heart-3': false,
+      'heart-4': false,
+      'heart-5': false,
+    },
+    discoveredMemories: {},
+    unlockedAreas: {
+      welcome: true,
+      garden: true,
+      bridge: true,
+      funfair: false,
+      kingdom: false,
+    },
+    birthdayUnlocked: false,
+    giftOpened: false,
+    dancedTogether: false,
+    currentEvent: 'none',
+    countdownStartedAt: null,
+    finaleTriggered: false,
+  };
+}
+
+export function createInitialPlayerData(role: PlayerRole, uid: string): PlayerSyncData {
+  return {
+    uid,
+    name: role === 'yash' ? 'Yash' : 'Mukku',
+    position: { ...SPAWN_POSITIONS[role] },
+    rotation: Math.PI, // Facing north (-Z) toward Welcome Sign & Memory Garden
+    animation: 'idle',
+    area: 'welcome',
+    lastSeen: Date.now(),
+    connected: true,
+  };
+}
+
+function areAllStarsCollected(stars: Record<StarId, boolean> | undefined): boolean {
+  if (!stars) return false;
+  return Boolean(stars['star-1'] && stars['star-2'] && stars['star-3']);
+}
+
+function areAllHeartsCollected(hearts: Record<HeartId, boolean> | undefined): boolean {
+  if (!hearts) return false;
+  return Boolean(
+    hearts['heart-1'] &&
+      hearts['heart-2'] &&
+      hearts['heart-3'] &&
+      hearts['heart-4'] &&
+      hearts['heart-5']
+  );
+}
+
+export async function createRoom(role: PlayerRole, uid: string): Promise<string> {
+  const services = getFirebaseServices();
+  if (!services) throw new Error('Firebase is not configured.');
+
+  const roomId = generateRoomId();
+  const roomRef = ref(services.db, `rooms/${roomId}`);
+  const initialPlayer = {
+    ...createInitialPlayerData(role, uid),
+    lastSeen: serverTimestamp(),
+  };
+
+  await set(roomRef, {
+    createdAt: serverTimestamp(),
+    status: 'waiting',
+    players: {
+      [role]: initialPlayer,
+    },
+    world: createDefaultWorld(),
+    interactions: {
+      hugRequest: null,
+      lastEmote: null,
+    },
+  });
+
+  return roomId;
+}
+
+export async function inspectRoom(roomId: string): Promise<{
+  exists: boolean;
+  yashOccupied: boolean;
+  mukkuOccupied: boolean;
+  yashConnected: boolean;
+  mukkuConnected: boolean;
+}> {
+  const services = getFirebaseServices();
+  if (!services) throw new Error('Firebase is not configured.');
+
+  const cleanId = normalizeRoomId(roomId);
+  const snapshot = await get(ref(services.db, `rooms/${cleanId}`));
+  if (!snapshot.exists()) {
+    return {
+      exists: false,
+      yashOccupied: false,
+      mukkuOccupied: false,
+      yashConnected: false,
+      mukkuConnected: false,
+    };
+  }
+
+  const data = snapshot.val() as Partial<Room>;
+  const yash = data.players?.yash;
+  const mukku = data.players?.mukku;
+
+  return {
+    exists: true,
+    yashOccupied: Boolean(yash?.uid && yash.connected),
+    mukkuOccupied: Boolean(mukku?.uid && mukku.connected),
+    yashConnected: Boolean(yash?.connected),
+    mukkuConnected: Boolean(mukku?.connected),
+  };
+}
+
+export async function joinRoom(
+  roomId: string,
+  role: PlayerRole,
+  uid: string
+): Promise<Room> {
+  const services = getFirebaseServices();
+  if (!services) throw new Error('Firebase is not configured.');
+
+  const cleanId = normalizeRoomId(roomId);
+  if (!cleanId) throw new Error('Invalid room code.');
+
+  const roomRef = ref(services.db, `rooms/${cleanId}`);
+  const snap = await get(roomRef);
+  if (!snap.exists()) {
+    throw new Error(`Room "${cleanId}" was not found. Ask your partner for a fresh invite link.`);
+  }
+
+  const playerRef = ref(services.db, `rooms/${cleanId}/players/${role}`);
+  const tx = await runTransaction(playerRef, (current: PlayerSyncData | null) => {
+    if (current && current.uid && current.uid !== uid && current.connected) {
+      // Abort transaction by returning undefined when slot is actively held by another session
+      return undefined;
+    }
+
+    const preservePosition =
+      current && current.position
+        ? current.position
+        : { ...SPAWN_POSITIONS[role] };
+
+    return {
+      uid,
+      name: role === 'yash' ? 'Yash' : 'Mukku',
+      position: preservePosition,
+      rotation: typeof current?.rotation === 'number' ? current.rotation : Math.PI,
+      animation: 'idle' as AnimationState,
+      area: current?.area ?? 'welcome',
+      lastSeen: serverTimestamp(),
+      connected: true,
+    };
+  });
+
+  if (!tx.committed) {
+    const label = role === 'yash' ? 'Yash' : 'Mukku';
+    throw new Error(`${label} is already connected in this room from another device.`);
+  }
+
+  const updatedSnap = await get(roomRef);
+  const roomData = updatedSnap.val() as Omit<Room, 'roomId'>;
+
+  if (roomData.players?.yash && roomData.players?.mukku && roomData.status === 'waiting') {
+    await update(roomRef, { status: 'active' });
+    roomData.status = 'active';
+  }
+
+  return {
+    roomId: cleanId,
+    ...roomData,
+  };
+}
+
+export async function updatePlayerTransform(
+  roomId: string,
+  role: PlayerRole,
+  payload: {
+    position: PlayerPosition;
+    rotation: number;
+    animation: AnimationState;
+    area: AreaId;
+  }
+): Promise<void> {
+  const services = getFirebaseServices();
+  if (!services) return;
+
+  const playerRef = ref(services.db, `rooms/${roomId}/players/${role}`);
+  await update(playerRef, {
+    position: {
+      x: Math.round(payload.position.x * 100) / 100,
+      y: Math.round(payload.position.y * 100) / 100,
+      z: Math.round(payload.position.z * 100) / 100,
+    },
+    rotation: Math.round(payload.rotation * 1000) / 1000,
+    animation: payload.animation,
+    area: payload.area,
+    lastSeen: serverTimestamp(),
+    connected: true,
+  });
+}
+
+export async function collectStar(roomId: string, starId: StarId): Promise<boolean> {
+  const services = getFirebaseServices();
+  if (!services) return false;
+
+  const worldRef = ref(services.db, `rooms/${roomId}/world`);
+  let newlyCollected = false;
+
+  await runTransaction(worldRef, (current: WorldSyncData | null) => {
+    const world = current ?? createDefaultWorld();
+    const collectedStars = {
+      ...(world.collectedStars ?? { 'star-1': false, 'star-2': false, 'star-3': false }),
+    };
+
+    if (collectedStars[starId]) {
+      return world;
+    }
+
+    newlyCollected = true;
+    collectedStars[starId] = true;
+
+    const allStars = areAllStarsCollected(collectedStars);
+    const allHearts = areAllHeartsCollected(world.collectedHearts);
+
+    const unlockedAreas = {
+      ...(world.unlockedAreas ?? createDefaultWorld().unlockedAreas),
+      funfair: world.unlockedAreas?.funfair || allStars,
+      kingdom: world.unlockedAreas?.kingdom || (allStars && allHearts),
+    };
+
+    const birthdayUnlocked = Boolean(world.birthdayUnlocked || (allStars && allHearts));
+
+    return {
+      ...world,
+      collectedStars,
+      unlockedAreas,
+      birthdayUnlocked,
+      currentEvent:
+        allStars && allHearts
+          ? 'kingdom_unlocked'
+          : allStars
+            ? 'stars_complete'
+            : world.currentEvent,
+    };
+  });
+
+  return newlyCollected;
+}
+
+export async function collectHeart(roomId: string, heartId: HeartId): Promise<boolean> {
+  const services = getFirebaseServices();
+  if (!services) return false;
+
+  const worldRef = ref(services.db, `rooms/${roomId}/world`);
+  let newlyCollected = false;
+
+  await runTransaction(worldRef, (current: WorldSyncData | null) => {
+    const world = current ?? createDefaultWorld();
+    const collectedHearts = {
+      ...(world.collectedHearts ?? createDefaultWorld().collectedHearts),
+    };
+
+    if (collectedHearts[heartId]) {
+      return world;
+    }
+
+    newlyCollected = true;
+    collectedHearts[heartId] = true;
+
+    const allStars = areAllStarsCollected(world.collectedStars);
+    const allHearts = areAllHeartsCollected(collectedHearts);
+
+    const unlockedAreas = {
+      ...(world.unlockedAreas ?? createDefaultWorld().unlockedAreas),
+      funfair: world.unlockedAreas?.funfair || allStars,
+      kingdom: world.unlockedAreas?.kingdom || (allStars && allHearts),
+    };
+
+    const birthdayUnlocked = Boolean(world.birthdayUnlocked || (allStars && allHearts));
+
+    return {
+      ...world,
+      collectedHearts,
+      unlockedAreas,
+      birthdayUnlocked,
+      currentEvent:
+        allStars && allHearts
+          ? 'kingdom_unlocked'
+          : allHearts
+            ? 'hearts_complete'
+            : world.currentEvent,
+    };
+  });
+
+  return newlyCollected;
+}
+
+export async function discoverMemory(roomId: string, memoryId: string): Promise<void> {
+  const services = getFirebaseServices();
+  if (!services) return;
+  await update(ref(services.db, `rooms/${roomId}/world/discoveredMemories`), {
+    [memoryId]: true,
+  });
+}
+
+export async function markGiftOpened(roomId: string): Promise<void> {
+  const services = getFirebaseServices();
+  if (!services) return;
+  await update(ref(services.db, `rooms/${roomId}/world`), {
+    giftOpened: true,
+    currentEvent: 'gift_opened',
+  });
+}
+
+export async function markDancedTogether(roomId: string): Promise<void> {
+  const services = getFirebaseServices();
+  if (!services) return;
+  await update(ref(services.db, `rooms/${roomId}/world`), {
+    dancedTogether: true,
+    currentEvent: 'danced_together',
+  });
+}
+
+export async function startCakeCountdown(roomId: string): Promise<void> {
+  const services = getFirebaseServices();
+  if (!services) return;
+
+  const worldRef = ref(services.db, `rooms/${roomId}/world`);
+  await runTransaction(worldRef, (current: WorldSyncData | null) => {
+    if (!current || !current.birthdayUnlocked) return current;
+    if (current.countdownStartedAt || current.finaleTriggered) return current;
+
+    return {
+      ...current,
+      countdownStartedAt: Date.now(),
+      currentEvent: 'cake_countdown',
+    };
+  });
+}
+
+export async function triggerBirthdayFinale(roomId: string): Promise<void> {
+  const services = getFirebaseServices();
+  if (!services) return;
+
+  const worldRef = ref(services.db, `rooms/${roomId}/world`);
+  await runTransaction(worldRef, (current: WorldSyncData | null) => {
+    if (!current || !current.birthdayUnlocked) return current;
+    if (current.finaleTriggered) return current;
+
+    return {
+      ...current,
+      finaleTriggered: true,
+      currentEvent: 'birthday_finale',
+    };
+  });
+
+  await update(ref(services.db, `rooms/${roomId}`), {
+    status: 'celebrating',
+  });
+}
+
+export async function sendEmoteEvent(
+  roomId: string,
+  from: PlayerRole,
+  type: EmoteType,
+  position: PlayerPosition
+): Promise<void> {
+  const services = getFirebaseServices();
+  if (!services) return;
+
+  await set(ref(services.db, `rooms/${roomId}/interactions/lastEmote`), {
+    from,
+    type,
+    timestamp: serverTimestamp(),
+    position: {
+      x: Math.round(position.x * 100) / 100,
+      y: Math.round(position.y * 100) / 100,
+      z: Math.round(position.z * 100) / 100,
+    },
+  });
+}
+
+export async function sendHugRequest(
+  roomId: string,
+  from: PlayerRole,
+  to: PlayerRole
+): Promise<void> {
+  const services = getFirebaseServices();
+  if (!services) return;
+
+  await set(ref(services.db, `rooms/${roomId}/interactions/hugRequest`), {
+    from,
+    to,
+    status: 'pending',
+    createdAt: serverTimestamp(),
+  });
+}
+
+export async function respondToHugRequest(
+  roomId: string,
+  status: HugRequestData['status']
+): Promise<void> {
+  const services = getFirebaseServices();
+  if (!services) return;
+
+  await update(ref(services.db, `rooms/${roomId}/interactions/hugRequest`), {
+    status,
+  });
+}
+
+export function subscribeToRoom(
+  roomId: string,
+  onUpdate: (room: Room | null) => void,
+  onError: (err: Error) => void
+): () => void {
+  const services = getFirebaseServices();
+  if (!services) {
+    onError(new Error('Firebase is not configured.'));
+    return () => {};
+  }
+
+  const cleanId = normalizeRoomId(roomId);
+  const roomRef = ref(services.db, `rooms/${cleanId}`);
+  const unsubscribe = onValue(
+    roomRef,
+    (snapshot) => {
+      if (!snapshot.exists()) {
+        onUpdate(null);
+        return;
+      }
+      const val = snapshot.val() as Omit<Room, 'roomId'>;
+      onUpdate({
+        roomId: cleanId,
+        ...val,
+      });
+    },
+    (error) => {
+      onError(error);
+    }
+  );
+
+  return unsubscribe;
+}

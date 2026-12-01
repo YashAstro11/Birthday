@@ -1,0 +1,405 @@
+'use client';
+
+import { useFrame } from '@react-three/fiber';
+import { useEffect, useRef, useState } from 'react';
+import * as THREE from 'three';
+import { MEMORY_STONES } from '@/config/memories';
+import {
+  CAKE_SPOT,
+  FUNFAIR_SPOTS,
+  HEART_COLLECTIBLES,
+  SPAWN_POSITIONS,
+  STAR_COLLECTIBLES,
+  WELCOME_SIGN,
+} from '@/config/world';
+import { soundManager } from '@/game/audio/soundManager';
+import {
+  inputState,
+  localPlayerTransform,
+  subscribeInputActions,
+} from '@/game/controls/inputState';
+import { getAreaForZ, resolveWorldMovement } from '@/game/world/WorldColliders';
+import { useGameStore } from '@/store/gameStore';
+import { AnimationState, AreaId, HeartId, PlayerPosition, PlayerRole, StarId } from '@/types/game';
+import { AvatarModel } from './AvatarModel';
+
+interface LocalPlayerProps {
+  role: PlayerRole;
+  syncTransform: (payload: {
+    position: PlayerPosition;
+    rotation: number;
+    animation: AnimationState;
+    area: AreaId;
+  }) => void;
+  onCollectStar: (starId: StarId) => Promise<boolean>;
+  onCollectHeart: (heartId: HeartId) => Promise<boolean>;
+  onInteractMemory: (memoryId: string) => void;
+  onOpenGift: () => void;
+  onOpenPhotoSpot: () => void;
+  onDanceTogether: () => void;
+  onStartCountdown: () => void;
+}
+
+const WALK_SPEED = 5.4;
+const RUN_SPEED = 8.6;
+const GRAVITY = -22;
+const JUMP_VELOCITY = 7.6;
+
+export function LocalPlayer({
+  role,
+  syncTransform,
+  onCollectStar,
+  onCollectHeart,
+  onInteractMemory,
+  onOpenGift,
+  onOpenPhotoSpot,
+  onDanceTogether,
+  onStartCountdown,
+}: LocalPlayerProps) {
+  const groupRef = useRef<THREE.Group>(null);
+  const posRef = useRef<THREE.Vector3>(
+    new THREE.Vector3(
+      SPAWN_POSITIONS[role].x,
+      SPAWN_POSITIONS[role].y,
+      SPAWN_POSITIONS[role].z
+    )
+  );
+  const velYRef = useRef(0);
+  const groundedRef = useRef(true);
+  const rotYRef = useRef(Math.PI);
+  const stepSoundCooldownRef = useRef(0);
+  const blockedToastCooldownRef = useRef(0);
+  const interactActionRef = useRef<(() => void) | null>(null);
+  const collectingIdsRef = useRef<Set<string>>(new Set());
+  const danceTriggeredRef = useRef(false);
+  const countdownTriggeredRef = useRef(false);
+
+  const [animState, setAnimState] = useState<AnimationState>('idle');
+  const animRef = useRef<AnimationState>('idle');
+
+  const setCurrentArea = useGameStore((s) => s.setCurrentArea);
+  const setInteractPrompt = useGameStore((s) => s.setInteractPrompt);
+  const showToast = useGameStore((s) => s.showToast);
+  const addFloatingEffect = useGameStore((s) => s.addFloatingEffect);
+
+  // Restore saved position if rejoining an active room
+  useEffect(() => {
+    const existing = useGameStore.getState().room?.players?.[role];
+    if (existing?.position) {
+      posRef.current.set(existing.position.x, existing.position.y, existing.position.z);
+      rotYRef.current = existing.rotation ?? Math.PI;
+      localPlayerTransform.position = { ...existing.position };
+      localPlayerTransform.rotation = rotYRef.current;
+      setCurrentArea(getAreaForZ(existing.position.z));
+    } else {
+      localPlayerTransform.position = { ...SPAWN_POSITIONS[role] };
+    }
+  }, [role, setCurrentArea]);
+
+  // Listen for E / Mobile Interact button presses
+  useEffect(() => {
+    return subscribeInputActions({
+      onInteract: () => {
+        interactActionRef.current?.();
+      },
+    });
+  }, []);
+
+  useFrame((_, delta) => {
+    const dt = Math.min(delta, 0.05);
+    const store = useGameStore.getState();
+    const room = store.room;
+    if (!room) return;
+
+    const pos = posRef.current;
+    const hugTarget = store.hugTargetPosition;
+
+    let nextAnim: AnimationState = 'idle';
+
+    if (hugTarget) {
+      // Glide smoothly into hugging position
+      pos.x = THREE.MathUtils.lerp(pos.x, hugTarget.x, 0.14);
+      pos.z = THREE.MathUtils.lerp(pos.z, hugTarget.z, 0.14);
+      pos.y = THREE.MathUtils.lerp(pos.y, hugTarget.y, 0.2);
+      const facePartner = role === 'yash' ? Math.PI / 2 : -Math.PI / 2;
+      rotYRef.current = facePartner;
+      nextAnim = 'hug';
+    } else if (!store.activeModal) {
+      // Combine keyboard and mobile joystick input
+      let moveX = (inputState.right ? 1 : 0) - (inputState.left ? 1 : 0);
+      let moveZ = (inputState.backward ? 1 : 0) - (inputState.forward ? 1 : 0);
+
+      if (
+        Math.abs(inputState.joystickX) > 0.08 ||
+        Math.abs(inputState.joystickY) > 0.08
+      ) {
+        moveX = inputState.joystickX;
+        moveZ = -inputState.joystickY;
+      }
+
+      const mag = Math.hypot(moveX, moveZ);
+      const isMoving = mag > 0.08;
+      const isRunning = inputState.run || mag > 0.92;
+      const speed = isRunning ? RUN_SPEED : WALK_SPEED;
+
+      let candidateX = pos.x;
+      let candidateZ = pos.z;
+
+      if (isMoving) {
+        const nx = moveX / Math.max(1, mag);
+        const nz = moveZ / Math.max(1, mag);
+        // Rotate movement relative to camera yaw (yaw=0 looks along -Z)
+        const cos = Math.cos(inputState.cameraYaw);
+        const sin = Math.sin(inputState.cameraYaw);
+        const worldDirX = nx * cos + nz * sin;
+        const worldDirZ = -nx * sin + nz * cos;
+
+        candidateX += worldDirX * speed * dt;
+        candidateZ += worldDirZ * speed * dt;
+
+        const targetRot = Math.atan2(worldDirX, worldDirZ);
+        let diff = targetRot - rotYRef.current;
+        while (diff > Math.PI) diff -= Math.PI * 2;
+        while (diff < -Math.PI) diff += Math.PI * 2;
+        rotYRef.current += diff * Math.min(1, dt * 12);
+
+        if (groundedRef.current && performance.now() - stepSoundCooldownRef.current > (isRunning ? 260 : 380)) {
+          stepSoundCooldownRef.current = performance.now();
+          soundManager.play('footstep');
+        }
+      }
+
+      const resolved = resolveWorldMovement(
+        { x: pos.x, y: pos.y, z: pos.z },
+        candidateX,
+        candidateZ,
+        room.world
+      );
+
+      pos.x = resolved.x;
+      pos.z = resolved.z;
+
+      if (resolved.blockedReason && performance.now() - blockedToastCooldownRef.current > 2800) {
+        blockedToastCooldownRef.current = performance.now();
+        showToast(resolved.blockedReason, 'magic');
+      }
+
+      // Vertical jump & gravity
+      if (inputState.jumpPressed && groundedRef.current) {
+        velYRef.current = JUMP_VELOCITY;
+        groundedRef.current = false;
+      }
+      velYRef.current += GRAVITY * dt;
+      pos.y += velYRef.current * dt;
+
+      if (pos.y <= resolved.groundY) {
+        pos.y = resolved.groundY;
+        velYRef.current = 0;
+        groundedRef.current = true;
+      } else {
+        groundedRef.current = false;
+      }
+
+      const activeEmote =
+        store.localEmote && store.localEmote.until > Date.now()
+          ? store.localEmote.animation
+          : null;
+
+      if (!groundedRef.current) {
+        nextAnim = 'jump';
+      } else if (isMoving) {
+        nextAnim = isRunning ? 'run' : 'walk';
+      } else if (activeEmote) {
+        nextAnim = activeEmote;
+      } else {
+        nextAnim = 'idle';
+      }
+    }
+
+    if (animRef.current !== nextAnim) {
+      animRef.current = nextAnim;
+      setAnimState(nextAnim);
+    }
+
+    if (groupRef.current) {
+      groupRef.current.position.copy(pos);
+      groupRef.current.rotation.y = rotYRef.current;
+    }
+
+    localPlayerTransform.position = { x: pos.x, y: pos.y, z: pos.z };
+    localPlayerTransform.rotation = rotYRef.current;
+
+    const area = getAreaForZ(pos.z);
+    if (area !== store.currentArea) {
+      setCurrentArea(area);
+    }
+
+    // Collectibles proximity check (Stars)
+    for (const star of STAR_COLLECTIBLES) {
+      if (room.world.collectedStars?.[star.id] || collectingIdsRef.current.has(star.id)) {
+        continue;
+      }
+      const d = Math.hypot(pos.x - star.position.x, pos.z - star.position.z);
+      if (d < 1.85) {
+        collectingIdsRef.current.add(star.id);
+        onCollectStar(star.id).then((newly) => {
+          if (newly) {
+            soundManager.play('collect');
+            addFloatingEffect('star', star.position);
+            showToast(`Collected ${star.label}!`, 'magic');
+          }
+          collectingIdsRef.current.delete(star.id);
+        });
+      }
+    }
+
+    // Collectibles proximity check (Hearts)
+    for (const heart of HEART_COLLECTIBLES) {
+      if (room.world.collectedHearts?.[heart.id] || collectingIdsRef.current.has(heart.id)) {
+        continue;
+      }
+      const d = Math.hypot(pos.x - heart.position.x, pos.z - heart.position.z);
+      if (d < 1.85) {
+        collectingIdsRef.current.add(heart.id);
+        onCollectHeart(heart.id).then((newly) => {
+          if (newly) {
+            soundManager.play('heart');
+            addFloatingEffect('heart', heart.position);
+            showToast(`Collected ${heart.label}!`, 'love');
+          }
+          collectingIdsRef.current.delete(heart.id);
+        });
+      }
+    }
+
+    // Nearby interactive prompt check
+    let nearestPrompt: { id: string; label: string } | null = null;
+    let nearestAction: (() => void) | null = null;
+    let bestDist = 3.2;
+
+    // Welcome sign
+    const signDist = Math.hypot(
+      pos.x - WELCOME_SIGN.position.x,
+      pos.z - WELCOME_SIGN.position.z
+    );
+    if (signDist < bestDist) {
+      bestDist = signDist;
+      nearestPrompt = { id: 'welcome-sign', label: 'Read Welcome Sign' };
+      nearestAction = () => {
+        soundManager.play('click');
+        showToast(WELCOME_SIGN.text, 'magic');
+      };
+    }
+
+    // Memory Stones
+    for (const mem of MEMORY_STONES) {
+      const d = Math.hypot(pos.x - mem.position.x, pos.z - mem.position.z);
+      if (d < bestDist) {
+        bestDist = d;
+        nearestPrompt = { id: mem.id, label: `Inspect ${mem.title}` };
+        nearestAction = () => onInteractMemory(mem.id);
+      }
+    }
+
+    // Funfair Gift Box
+    const giftDist = Math.hypot(
+      pos.x - FUNFAIR_SPOTS.giftBox.x,
+      pos.z - FUNFAIR_SPOTS.giftBox.z
+    );
+    if (giftDist < bestDist) {
+      bestDist = giftDist;
+      nearestPrompt = { id: 'gift-box', label: 'Open Birthday Gift Box' };
+      nearestAction = onOpenGift;
+    }
+
+    // Funfair Photo Spot
+    const photoDist = Math.hypot(
+      pos.x - FUNFAIR_SPOTS.photoSpot.x,
+      pos.z - FUNFAIR_SPOTS.photoSpot.z
+    );
+    if (photoDist < bestDist) {
+      bestDist = photoDist;
+      nearestPrompt = { id: 'photo-spot', label: 'Take Funfair Snapshot' };
+      nearestAction = onOpenPhotoSpot;
+    }
+
+    interactActionRef.current = nearestAction;
+    const prevPrompt = store.interactPrompt;
+    if (prevPrompt?.id !== nearestPrompt?.id) {
+      setInteractPrompt(nearestPrompt);
+    }
+
+    // Funfair Dance Together check
+    const partnerRole: PlayerRole = role === 'yash' ? 'mukku' : 'yash';
+    const partner = room.players?.[partnerRole];
+
+    if (!room.world.dancedTogether && !danceTriggeredRef.current && partner?.connected) {
+      const localOnStage =
+        Math.hypot(pos.x - FUNFAIR_SPOTS.danceStage.x, pos.z - FUNFAIR_SPOTS.danceStage.z) <
+        FUNFAIR_SPOTS.danceStage.radius;
+      const partnerOnStage =
+        Math.hypot(
+          partner.position.x - FUNFAIR_SPOTS.danceStage.x,
+          partner.position.z - FUNFAIR_SPOTS.danceStage.z
+        ) < FUNFAIR_SPOTS.danceStage.radius;
+
+      if (
+        localOnStage &&
+        partnerOnStage &&
+        nextAnim === 'dance' &&
+        partner.animation === 'dance'
+      ) {
+        danceTriggeredRef.current = true;
+        addFloatingEffect('heart', { x: 0, y: 2, z: FUNFAIR_SPOTS.danceStage.z });
+        onDanceTogether();
+      }
+    }
+
+    // Birthday Cake proximity check (requires both Yash & Mukku connected near cake, or demoMode)
+    if (
+      room.world.birthdayUnlocked &&
+      !room.world.countdownStartedAt &&
+      !room.world.finaleTriggered &&
+      !countdownTriggeredRef.current
+    ) {
+      const localNearCake =
+        Math.hypot(pos.x - CAKE_SPOT.position.x, pos.z - CAKE_SPOT.position.z) <
+        CAKE_SPOT.triggerRadius;
+      const partnerNearCake = store.demoMode
+        ? true
+        : Boolean(
+            partner?.connected &&
+              Math.hypot(
+                partner.position.x - CAKE_SPOT.position.x,
+                partner.position.z - CAKE_SPOT.position.z
+              ) < CAKE_SPOT.triggerRadius
+          );
+
+      if (localNearCake && partnerNearCake) {
+        countdownTriggeredRef.current = true;
+        onStartCountdown();
+      }
+    }
+
+    syncTransform({
+      position: { x: pos.x, y: pos.y, z: pos.z },
+      rotation: rotYRef.current,
+      animation: nextAnim,
+      area,
+    });
+  });
+
+  return (
+    <group
+      ref={groupRef}
+      position={[SPAWN_POSITIONS[role].x, SPAWN_POSITIONS[role].y, SPAWN_POSITIONS[role].z]}
+    >
+      <AvatarModel
+        role={role}
+        name={role === 'yash' ? 'Yash' : 'Mukku'}
+        animation={animState}
+        connected
+      />
+    </group>
+  );
+}

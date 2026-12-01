@@ -1,0 +1,117 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "rooms": {
+      "$roomId": {
+        ".read": "auth != null && $roomId.matches(/^[A-Z0-9-]{4,24}$/) && (!data.exists() || data.child('players/yash/uid').val() === auth.uid || data.child('players/mukku/uid').val() === auth.uid || !data.child('players/yash/uid').exists() || !data.child('players/mukku/uid').exists() || data.child('players/yash/connected').val() === false || data.child('players/mukku/connected').val() === false)",
+        "createdAt": {
+          ".write": "auth != null && !data.exists()",
+          ".validate": "newData.isNumber()"
+        },
+        "status": {
+          ".write": "auth != null && (!data.exists() || root.child('rooms/' + $roomId + '/players/yash/uid').val() === auth.uid || root.child('rooms/' + $roomId + '/players/mukku/uid').val() === auth.uid)",
+          ".validate": "newData.isString() && (newData.val() === 'waiting' || newData.val() === 'active' || newData.val() === 'celebrating')"
+        },
+        "players": {
+          "$role": {
+            ".write": "auth != null && ($role === 'yash' || $role === 'mukku') && (!data.exists() || data.child('uid').val() === auth.uid || data.child('connected').val() === false)",
+            ".validate": "newData.hasChildren(['uid', 'name', 'position', 'rotation', 'animation', 'lastSeen', 'connected']) && newData.child('uid').val() === auth.uid && newData.child('name').isString() && newData.child('name').val().length <= 24",
+            "uid": {
+              ".validate": "newData.val() === auth.uid"
+            },
+            "name": {
+              ".validate": "newData.isString() && (($role === 'yash' && newData.val() === 'Yash') || ($role === 'mukku' && newData.val() === 'Mukku'))"
+            },
+            "position": {
+              "x": { ".validate": "newData.isNumber() && newData.val() >= -150 && newData.val() <= 150" },
+              "y": { ".validate": "newData.isNumber() && newData.val() >= -30 && newData.val() <= 80" },
+              "z": { ".validate": "newData.isNumber() && newData.val() >= -180 && newData.val() <= 240" }
+            },
+            "rotation": {
+              ".validate": "newData.isNumber() && newData.val() >= -20 && newData.val() <= 20"
+            },
+            "animation": {
+              ".validate": "newData.isString() && (newData.val() === 'idle' || newData.val() === 'walk' || newData.val() === 'run' || newData.val() === 'jump' || newData.val() === 'wave' || newData.val() === 'dance' || newData.val() === 'hug' || newData.val() === 'celebrate')"
+            },
+            "area": {
+              ".validate": "newData.isString() && (newData.val() === 'welcome' || newData.val() === 'garden' || newData.val() === 'bridge' || newData.val() === 'funfair' || newData.val() === 'kingdom')"
+            },
+            "lastSeen": {
+              ".validate": "newData.isNumber()"
+            },
+            "connected": {
+              ".validate": "newData.isBoolean()"
+            }
+          }
+        },
+        "world": {
+          ".write": "auth != null && (!data.exists() || root.child('rooms/' + $roomId + '/players/yash/uid').val() === auth.uid || root.child('rooms/' + $roomId + '/players/mukku/uid').val() === auth.uid)",
+          "collectedStars": {
+            "$starId": {
+              ".validate": "($starId === 'star-1' || $starId === 'star-2' || $starId === 'star-3') && newData.isBoolean() && (!data.exists() || data.val() === false || newData.val() === true)"
+            }
+          },
+          "collectedHearts": {
+            "$heartId": {
+              ".validate": "($heartId === 'heart-1' || $heartId === 'heart-2' || $heartId === 'heart-3' || $heartId === 'heart-4' || $heartId === 'heart-5') && newData.isBoolean() && (!data.exists() || data.val() === false || newData.val() === true)"
+            }
+          },
+          "discoveredMemories": {
+            "$memoryId": {
+              ".validate": "newData.isBoolean() && (!data.exists() || data.val() === false || newData.val() === true)"
+            }
+          },
+          "unlockedAreas": {
+            "welcome": { ".validate": "newData.isBoolean()" },
+            "garden": { ".validate": "newData.isBoolean()" },
+            "bridge": { ".validate": "newData.isBoolean()" },
+            "funfair": {
+              ".validate": "newData.isBoolean() && (newData.val() === false || (newData.parent().parent().child('collectedStars/star-1').val() === true && newData.parent().parent().child('collectedStars/star-2').val() === true && newData.parent().parent().child('collectedStars/star-3').val() === true))"
+            },
+            "kingdom": {
+              ".validate": "newData.isBoolean() && (newData.val() === false || (newData.parent().parent().child('collectedStars/star-1').val() === true && newData.parent().parent().child('collectedStars/star-2').val() === true && newData.parent().parent().child('collectedStars/star-3').val() === true && newData.parent().parent().child('collectedHearts/heart-1').val() === true && newData.parent().parent().child('collectedHearts/heart-2').val() === true && newData.parent().parent().child('collectedHearts/heart-3').val() === true && newData.parent().parent().child('collectedHearts/heart-4').val() === true && newData.parent().parent().child('collectedHearts/heart-5').val() === true))"
+            }
+          },
+          "birthdayUnlocked": {
+            ".validate": "newData.isBoolean() && (newData.val() === false || (newData.parent().child('collectedStars/star-1').val() === true && newData.parent().child('collectedStars/star-2').val() === true && newData.parent().child('collectedStars/star-3').val() === true && newData.parent().child('collectedHearts/heart-1').val() === true && newData.parent().child('collectedHearts/heart-2').val() === true && newData.parent().child('collectedHearts/heart-3').val() === true && newData.parent().child('collectedHearts/heart-4').val() === true && newData.parent().child('collectedHearts/heart-5').val() === true))"
+          },
+          "giftOpened": {
+            ".validate": "newData.isBoolean()"
+          },
+          "dancedTogether": {
+            ".validate": "newData.isBoolean()"
+          },
+          "currentEvent": {
+            ".validate": "newData.isString() && newData.val().length <= 64"
+          },
+          "countdownStartedAt": {
+            ".validate": "newData.isNumber() || newData.val() === null"
+          },
+          "finaleTriggered": {
+            ".validate": "newData.isBoolean() && (newData.val() === false || newData.parent().child('birthdayUnlocked').val() === true)"
+          }
+        },
+        "interactions": {
+          ".write": "auth != null && (root.child('rooms/' + $roomId + '/players/yash/uid').val() === auth.uid || root.child('rooms/' + $roomId + '/players/mukku/uid').val() === auth.uid)",
+          "hugRequest": {
+            "from": { ".validate": "newData.isString() && (newData.val() === 'yash' || newData.val() === 'mukku')" },
+            "to": { ".validate": "newData.isString() && (newData.val() === 'yash' || newData.val() === 'mukku')" },
+            "status": { ".validate": "newData.isString() && (newData.val() === 'pending' || newData.val() === 'accepted' || newData.val() === 'declined' || newData.val() === 'expired')" },
+            "createdAt": { ".validate": "newData.isNumber()" }
+          },
+          "lastEmote": {
+            "from": { ".validate": "newData.isString() && (newData.val() === 'yash' || newData.val() === 'mukku')" },
+            "type": { ".validate": "newData.isString() && (newData.val() === 'wave' || newData.val() === 'heart' || newData.val() === 'dance' || newData.val() === 'celebrate' || newData.val() === 'hug')" },
+            "timestamp": { ".validate": "newData.isNumber()" },
+            "position": {
+              "x": { ".validate": "newData.isNumber()" },
+              "y": { ".validate": "newData.isNumber()" },
+              "z": { ".validate": "newData.isNumber()" }
+            }
+          }
+        }
+      }
+    }
+  }
+}

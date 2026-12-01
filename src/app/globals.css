@@ -1,0 +1,56 @@
+@import "tailwindcss";
+
+:root {
+  --background: #231942;
+  --foreground: #fff8ef;
+  --pastel-lavender: #d8c7ff;
+  --pastel-pink: #ffb8d9;
+  --pastel-sky: #a9dcff;
+  --pastel-cream: #fff8ef;
+  --pastel-purple: #9b7ede;
+  --pastel-gold: #ffd86b;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-quicksand);
+}
+
+html,
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-quicksand), system-ui, -apple-system, sans-serif;
+  overscroll-behavior: none;
+}
+
+/* Mandatory native modal dialog scroll containment */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+@keyframes loadingSlide {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(220%);
+  }
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

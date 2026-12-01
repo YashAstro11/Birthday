@@ -1,0 +1,193 @@
+'use client';
+
+import { RoundedBox, Text } from '@react-three/drei';
+import { useFrame } from '@react-three/fiber';
+import { useRef } from 'react';
+import * as THREE from 'three';
+import { WELCOME_SIGN } from '@/config/world';
+
+const FLOWERS: Array<{ pos: [number, number, number]; color: string }> = [
+  { pos: [-5, 0.05, 7], color: '#ffb8d9' },
+  { pos: [-6.5, 0.05, 5], color: '#ffd86b' },
+  { pos: [5.5, 0.05, 7.5], color: '#d8c7ff' },
+  { pos: [7, 0.05, 4.5], color: '#ffb8d9' },
+  { pos: [-4, 0.05, -7], color: '#a9dcff' },
+  { pos: [4.5, 0.05, -8], color: '#ffd86b' },
+  { pos: [-10, 0.05, 2], color: '#ff8fb1' },
+  { pos: [9, 0.05, -9], color: '#d8c7ff' },
+];
+
+export function WelcomeIsland() {
+  const portalRingRef = useRef<THREE.Mesh>(null);
+  const waterRef = useRef<THREE.Mesh>(null);
+
+  useFrame(({ clock }) => {
+    const t = clock.getElapsedTime();
+    if (portalRingRef.current) {
+      portalRingRef.current.rotation.z = t * 0.7;
+    }
+    if (waterRef.current) {
+      waterRef.current.position.y = -0.9 + Math.sin(t * 4) * 0.06;
+    }
+  });
+
+  return (
+    <group>
+      {/* Main Floating Island Base */}
+      <mesh position={[0, -0.5, 0]} receiveShadow>
+        <cylinderGeometry args={[15.6, 14.5, 1.0, 24]} />
+        <meshStandardMaterial color="#b7e4c7" roughness={0.85} />
+      </mesh>
+      <mesh position={[0, -3.3, 0]}>
+        <coneGeometry args={[14.3, 4.8, 14]} />
+        <meshStandardMaterial color="#b79ced" roughness={0.9} />
+      </mesh>
+
+      {/* Cozy Pastel Pathway */}
+      <mesh position={[0, 0.02, -3.5]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+        <planeGeometry args={[3.2, 22]} />
+        <meshStandardMaterial color="#fff8ef" roughness={0.9} />
+      </mesh>
+
+      {/* Cozy Cottage Left */}
+      <group position={[-8.5, 0, -4.5]} rotation={[0, 0.45, 0]}>
+        <RoundedBox args={[3.2, 2.2, 3.0]} radius={0.1} position={[0, 1.1, 0]} castShadow receiveShadow>
+          <meshStandardMaterial color="#fff8ef" roughness={0.8} />
+        </RoundedBox>
+        <mesh position={[0, 2.9, 0]} rotation={[0, Math.PI / 4, 0]} castShadow>
+          <coneGeometry args={[2.6, 1.7, 4]} />
+          <meshStandardMaterial color="#ffb8d9" roughness={0.75} />
+        </mesh>
+        <mesh position={[0, 0.75, 1.52]}>
+          <boxGeometry args={[0.7, 1.4, 0.08]} />
+          <meshStandardMaterial color="#9b7ede" />
+        </mesh>
+        <mesh position={[0.9, 1.25, 1.52]}>
+          <boxGeometry args={[0.55, 0.55, 0.08]} />
+          <meshStandardMaterial color="#ffd86b" emissive="#ffd86b" emissiveIntensity={0.6} />
+        </mesh>
+      </group>
+
+      {/* Cozy Cottage Right */}
+      <group position={[8.5, 0, -3.5]} rotation={[0, -0.45, 0]}>
+        <RoundedBox args={[3.0, 2.0, 2.8]} radius={0.1} position={[0, 1.0, 0]} castShadow receiveShadow>
+          <meshStandardMaterial color="#f5ecff" roughness={0.8} />
+        </RoundedBox>
+        <mesh position={[0, 2.65, 0]} rotation={[0, Math.PI / 4, 0]} castShadow>
+          <coneGeometry args={[2.45, 1.6, 4]} />
+          <meshStandardMaterial color="#a9dcff" roughness={0.75} />
+        </mesh>
+        <mesh position={[0, 0.7, 1.42]}>
+          <boxGeometry args={[0.68, 1.3, 0.08]} />
+          <meshStandardMaterial color="#ff8fb1" />
+        </mesh>
+        <mesh position={[-0.85, 1.2, 1.42]}>
+          <boxGeometry args={[0.5, 0.5, 0.08]} />
+          <meshStandardMaterial color="#ffd86b" emissive="#ffd86b" emissiveIntensity={0.6} />
+        </mesh>
+      </group>
+
+      {/* Small Waterfall on East Cliff */}
+      <group position={[11.8, 0, 3]}>
+        <mesh position={[0, 1.1, 0]} castShadow>
+          <dodecahedronGeometry args={[1.6, 0]} />
+          <meshStandardMaterial color="#c9b6f5" roughness={0.85} />
+        </mesh>
+        <mesh ref={waterRef} position={[1.4, -0.9, 0]}>
+          <boxGeometry args={[1.4, 4.4, 1.9]} />
+          <meshStandardMaterial
+            color="#a9dcff"
+            emissive="#83c9ff"
+            emissiveIntensity={0.35}
+            transparent
+            opacity={0.82}
+          />
+        </mesh>
+      </group>
+
+      {/* Welcome Sign */}
+      <group position={[WELCOME_SIGN.position.x, 0, WELCOME_SIGN.position.z]}>
+        <mesh position={[0, 0.7, 0]} castShadow>
+          <cylinderGeometry args={[0.1, 0.12, 1.4, 8]} />
+          <meshStandardMaterial color="#9e7b66" roughness={0.9} />
+        </mesh>
+        <RoundedBox args={[3.8, 1.25, 0.16]} radius={0.08} position={[0, 1.5, 0]} castShadow>
+          <meshStandardMaterial color="#fff8ef" roughness={0.75} />
+        </RoundedBox>
+        <Text
+          position={[0, 1.52, 0.1]}
+          fontSize={0.16}
+          maxWidth={3.3}
+          textAlign="center"
+          color="#4c356e"
+          anchorX="center"
+          anchorY="middle"
+        >
+          {WELCOME_SIGN.text}
+        </Text>
+      </group>
+
+      {/* Colorful Low-Poly Flowers */}
+      {FLOWERS.map((f, i) => (
+        <group key={i} position={f.pos}>
+          <mesh position={[0, 0.18, 0]}>
+            <cylinderGeometry args={[0.04, 0.04, 0.36, 5]} />
+            <meshStandardMaterial color="#7bc98d" />
+          </mesh>
+          <mesh position={[0, 0.4, 0]}>
+            <dodecahedronGeometry args={[0.2, 0]} />
+            <meshStandardMaterial
+              color={f.color}
+              emissive={f.color}
+              emissiveIntensity={0.35}
+            />
+          </mesh>
+        </group>
+      ))}
+
+      {/* Glowing Portal Arch to Memory Garden */}
+      <group position={[0, 0, -13.2]}>
+        <mesh ref={portalRingRef} position={[0, 2.2, 0]}>
+          <torusGeometry args={[1.9, 0.16, 10, 28]} />
+          <meshStandardMaterial
+            color="#d8c7ff"
+            emissive="#b79ced"
+            emissiveIntensity={0.8}
+          />
+        </mesh>
+        <mesh position={[0, 2.2, 0]}>
+          <circleGeometry args={[1.7, 24]} />
+          <meshBasicMaterial color="#ffb8d9" transparent opacity={0.22} side={THREE.DoubleSide} />
+        </mesh>
+        <Text
+          position={[0, 4.45, 0]}
+          fontSize={0.28}
+          color="#fff8ef"
+          outlineWidth={0.02}
+          outlineColor="#4b3275"
+        >
+          Memory Garden →
+        </Text>
+      </group>
+
+      {/* Connecting Bridge: Welcome Island -> Memory Garden */}
+      <group position={[0, -0.15, -18]}>
+        <RoundedBox args={[5.8, 0.32, 9.6]} radius={0.08} receiveShadow>
+          <meshStandardMaterial color="#f3d9c6" roughness={0.85} />
+        </RoundedBox>
+        {[-15.5, -18, -20.5].map((zPos) => (
+          <group key={zPos}>
+            <mesh position={[-2.7, 0.55, zPos + 18]}>
+              <cylinderGeometry args={[0.1, 0.1, 1.1, 6]} />
+              <meshStandardMaterial color="#c99e85" />
+            </mesh>
+            <mesh position={[2.7, 0.55, zPos + 18]}>
+              <cylinderGeometry args={[0.1, 0.1, 1.1, 6]} />
+              <meshStandardMaterial color="#c99e85" />
+            </mesh>
+          </group>
+        ))}
+      </group>
+    </group>
+  );
+}
