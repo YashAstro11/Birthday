@@ -30,8 +30,11 @@ export function BirthdayFinaleOverlay({
     }
 
     const tick = () => {
-      const elapsedSec = (Date.now() - countdownStartedAt) / 1000;
-      const remaining = Math.ceil(CAKE_SPOT.countdownSeconds - elapsedSec);
+      const elapsedSec = Math.max(0, (Date.now() - countdownStartedAt) / 1000);
+      const remaining = Math.min(
+        CAKE_SPOT.countdownSeconds,
+        Math.ceil(CAKE_SPOT.countdownSeconds - elapsedSec)
+      );
       if (remaining > 0) {
         setCountdownNum(remaining);
       } else {

@@ -69,6 +69,7 @@ export function LocalPlayer({
   const rotYRef = useRef(Math.PI);
   const stepSoundCooldownRef = useRef(0);
   const blockedToastCooldownRef = useRef(0);
+  const cakeWaitToastCooldownRef = useRef(0);
   const interactActionRef = useRef<(() => void) | null>(null);
   const collectingIdsRef = useRef<Set<string>>(new Set());
   const danceTriggeredRef = useRef(false);
@@ -386,6 +387,14 @@ export function LocalPlayer({
       if (localNearCake && partnerNearCake) {
         countdownTriggeredRef.current = true;
         onStartCountdown();
+      } else if (
+        localNearCake &&
+        !partnerNearCake &&
+        performance.now() - cakeWaitToastCooldownRef.current > 6000
+      ) {
+        cakeWaitToastCooldownRef.current = performance.now();
+        const partnerLabel = partnerRole === 'yash' ? 'Yash' : 'Mukku';
+        showToast(`Waiting for ${partnerLabel} at the birthday cake!`, 'love');
       }
     }
 

@@ -1,6 +1,7 @@
 'use client';
 
 import { Heart, X } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { useGameStore } from '@/store/gameStore';
 
 export function HugRequestToast({
@@ -10,9 +11,27 @@ export function HugRequestToast({
 }) {
   const room = useGameStore((s) => s.room);
   const localRole = useGameStore((s) => s.localRole);
+  const [expiredReqId, setExpiredReqId] = useState<number | null>(null);
 
   const req = room?.interactions?.hugRequest;
-  if (!req || !localRole || req.to !== localRole || req.status !== 'pending') {
+  const reqTs = typeof req?.createdAt === 'number' ? req.createdAt : null;
+
+  useEffect(() => {
+    if (!req || req.status !== 'pending' || reqTs === null) return;
+    const msLeft = Math.max(0, reqTs + 45000 - Date.now());
+    const timer = window.setTimeout(() => {
+      setExpiredReqId(reqTs);
+    }, msLeft);
+    return () => window.clearTimeout(timer);
+  }, [req, reqTs]);
+
+  if (
+    !req ||
+    !localRole ||
+    req.to !== localRole ||
+    req.status !== 'pending' ||
+    (reqTs !== null && expiredReqId === reqTs)
+  ) {
     return null;
   }
 

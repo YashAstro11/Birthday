@@ -138,7 +138,7 @@ export function GameModals() {
           <h1 id={headingId} className="text-xl font-semibold text-[#ffe8f3] mb-3">
             {activeModal.memory.title}
           </h1>
-          <p className="text-sm sm:text-base leading-relaxed text-[#fff8ef]/90 whitespace-pre-line">
+          <p className="max-h-[55vh] overflow-y-auto pr-1 text-sm sm:text-base leading-relaxed text-[#fff8ef]/90 whitespace-pre-line">
             {activeModal.memory.message}
           </p>
           <div className="mt-5 flex justify-end">
