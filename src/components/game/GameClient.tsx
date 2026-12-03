@@ -86,6 +86,7 @@ export function GameClient() {
     markFoundAction,
     markEscapedAction,
     endHideAndSeekAction,
+    updateHomeAction,
   } = useMultiplayer(roomId || null, role);
 
   const handleExitWorld = () => {
@@ -165,7 +166,10 @@ export function GameClient() {
           <DesktopHints />
           <MobileControls />
           <HugRequestToast onRespond={respondHug} />
-          <GameModals onStartHideAndSeek={startHideAndSeekAction} />
+          <GameModals
+            onStartHideAndSeek={startHideAndSeekAction}
+            onUpdateHome={updateHomeAction}
+          />
           <HideAndSeekOverlay
             onAdvanceToSeeking={advanceToSeekingAction}
             onMarkEscaped={markEscapedAction}

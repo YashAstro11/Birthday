@@ -12,6 +12,7 @@ import { BirthdayKingdom } from '@/game/world/BirthdayKingdom';
 import { EnvironmentEffects } from '@/game/world/EnvironmentEffects';
 import { LoveFunfair } from '@/game/world/LoveFunfair';
 import { MemoryGarden } from '@/game/world/MemoryGarden';
+import { OurHome } from '@/game/world/OurHome';
 import { StarryBridge } from '@/game/world/StarryBridge';
 import { UndergroundRooms } from '@/game/world/UndergroundRooms';
 import { WelcomeIsland } from '@/game/world/WelcomeIsland';
@@ -117,27 +118,17 @@ export function GameWorld({
     showToast('You danced together on the stage!', 'love');
   };
 
+  const handleOpenDecorateHome = () => {
+    soundManager.play('click');
+    setActiveModal({ type: 'decorateHome' });
+  };
+
   return (
     <>
-      <ambientLight intensity={0.85} color="#fff5fa" />
-      <hemisphereLight args={['#ffd6eb', '#7e63b8', 0.65]} />
-      <directionalLight
-        position={[18, 28, 12]}
-        intensity={1.15}
-        color="#fff6e6"
-        castShadow
-        shadow-mapSize-width={1024}
-        shadow-mapSize-height={1024}
-        shadow-camera-far={90}
-        shadow-camera-left={-25}
-        shadow-camera-right={25}
-        shadow-camera-top={25}
-        shadow-camera-bottom={-25}
-      />
-
       <EnvironmentEffects />
 
       <WelcomeIsland />
+      <OurHome onOpenDecorate={handleOpenDecorateHome} />
       <MemoryGarden onSelectMemory={handleSelectMemory} />
       <UndergroundRooms />
       <StarryBridge />

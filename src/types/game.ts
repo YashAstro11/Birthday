@@ -68,6 +68,7 @@ export type ActiveModal =
   | { type: 'invite' }
   | { type: 'settings' }
   | { type: 'hideAndSeek' }
+  | { type: 'decorateHome' }
   | null;
 
 export interface FloatingEffectItem {

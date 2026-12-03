@@ -19,6 +19,7 @@ import {
 } from '@/types/game';
 import {
   HideAndSeekState,
+  HomeSyncData,
   HugRequestData,
   PlayerSyncData,
   Room,
@@ -71,6 +72,23 @@ export function createDefaultWorld(): WorldSyncData {
   };
 }
 
+export function createDefaultHome(): HomeSyncData {
+  return {
+    wallTheme: 'cream-blush',
+    rugStyle: 'heart-plush',
+    decor: {
+      fairyLights: true,
+      coupleSofa: true,
+      indoorTree: true,
+      bookshelf: false,
+      teaTable: true,
+      starLamp: true,
+      heartWallArt: true,
+      musicCorner: false,
+    },
+  };
+}
+
 export function createInitialPlayerData(role: PlayerRole, uid: string): PlayerSyncData {
   return {
     uid,
@@ -116,6 +134,7 @@ export async function createRoom(role: PlayerRole, uid: string): Promise<string>
     status: 'waiting',
     [`players/${role}`]: initialPlayer,
     world: createDefaultWorld(),
+    home: createDefaultHome(),
   });
 
   return roomId;
@@ -527,6 +546,16 @@ export async function endHideAndSeek(roomId: string): Promise<void> {
   await update(ref(services.db, `rooms/${roomId}/hideAndSeek`), {
     phase: 'idle',
   });
+}
+
+export async function updateHomeDecor(
+  roomId: string,
+  home: HomeSyncData
+): Promise<void> {
+  const services = getFirebaseServices();
+  if (!services) return;
+
+  await set(ref(services.db, `rooms/${roomId}/home`), home);
 }
 
 export function subscribeToRoom(

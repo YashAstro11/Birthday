@@ -135,6 +135,25 @@
           "round": {
             ".validate": "newData.isNumber()"
           }
+        },
+        "home": {
+          ".write": "auth != null && (!data.exists() || root.child('rooms/' + $roomId + '/players/yash/uid').val() === auth.uid || root.child('rooms/' + $roomId + '/players/mukku/uid').val() === auth.uid)",
+          "wallTheme": {
+            ".validate": "newData.isString() && (newData.val() === 'cream-blush' || newData.val() === 'lavender-dream' || newData.val() === 'sky-mint' || newData.val() === 'midnight-cozy')"
+          },
+          "rugStyle": {
+            ".validate": "newData.isString() && (newData.val() === 'heart-plush' || newData.val() === 'starry-wool' || newData.val() === 'pastel-stripes')"
+          },
+          "decor": {
+            "fairyLights": { ".validate": "newData.isBoolean()" },
+            "coupleSofa": { ".validate": "newData.isBoolean()" },
+            "indoorTree": { ".validate": "newData.isBoolean()" },
+            "bookshelf": { ".validate": "newData.isBoolean()" },
+            "teaTable": { ".validate": "newData.isBoolean()" },
+            "starLamp": { ".validate": "newData.isBoolean()" },
+            "heartWallArt": { ".validate": "newData.isBoolean()" },
+            "musicCorner": { ".validate": "newData.isBoolean()" }
+          }
         }
       }
     }

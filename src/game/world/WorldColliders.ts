@@ -41,6 +41,8 @@ const SURFACES: WalkableSurface[] = [
   // --- SURFACE LAYER ---
   // Area 1: Welcome Island
   { type: 'circle', cx: 0, cz: 0, radius: 15.2, y: 0, layer: 'surface' },
+  // Home Terrace (West of Welcome Island for Yash & Mukku's Home)
+  { type: 'box', minX: -30.5, maxX: -12.8, minZ: -2.0, maxZ: 11.5, y: 0, layer: 'surface' },
   // Bridge Welcome -> Memory Garden
   { type: 'box', minX: -3.2, maxX: 3.2, minZ: -22.5, maxZ: -13.0, y: 0, layer: 'surface' },
   // Area 2: Memory Garden
@@ -168,6 +170,13 @@ const WALL_BOXES: WallBox[] = [
   { minX: 3.3, maxX: 3.8, minZ: -112.8, maxZ: -111.5, layer: 'surface' },
   { minX: 3.3, maxX: 3.8, minZ: -109.5, maxZ: -108.2, layer: 'surface' },
 
+  // --- Our Home (-23.0, 4.5), size 9.4 x 8.4, doorway on East (+X) z: 3.2..5.8 ---
+  { minX: -27.9, maxX: -27.4, minZ: 0.1, maxZ: 8.9, layer: 'surface' }, // Back (West)
+  { minX: -27.9, maxX: -18.1, minZ: 0.1, maxZ: 0.6, layer: 'surface' }, // North wall
+  { minX: -27.9, maxX: -18.1, minZ: 8.4, maxZ: 8.9, layer: 'surface' }, // South wall
+  { minX: -18.6, maxX: -18.1, minZ: 0.1, maxZ: 3.3, layer: 'surface' }, // East-North jamb
+  { minX: -18.6, maxX: -18.1, minZ: 5.7, maxZ: 8.9, layer: 'surface' }, // East-South jamb
+
   // --- Surface Stairwell Side Guards (prevent falling through grass sideways) ---
   { minX: 5.0, maxX: 5.45, minZ: 4.3, maxZ: 10.6, layer: 'stairGuard' },
   { minX: 7.55, maxX: 8.0, minZ: 4.3, maxZ: 10.6, layer: 'stairGuard' },
@@ -189,6 +198,7 @@ export interface BuildingZone {
 export const BUILDING_ZONES: BuildingZone[] = [
   { id: 'welcome-library', minX: -11.8, maxX: -6.3, minZ: -7.1, maxZ: -1.9 },
   { id: 'welcome-bakery', minX: 6.3, maxX: 11.8, minZ: -6.1, maxZ: -0.9 },
+  { id: 'our-home', minX: -27.9, maxX: -18.1, minZ: 0.1, maxZ: 8.9 },
   { id: 'garden-greenhouse', minX: 7.7, maxX: 12.8, minZ: -38.5, maxZ: -33.5 },
   { id: 'funfair-candy', minX: -8.3, maxX: -3.3, minZ: -112.8, maxZ: -108.2 },
   { id: 'funfair-starlight', minX: 3.3, maxX: 8.3, minZ: -112.8, maxZ: -108.2 },

@@ -9,6 +9,7 @@ import {
   CAKE_SPOT,
   FUNFAIR_SPOTS,
   HEART_COLLECTIBLES,
+  HOME_SPOT,
   SPAWN_POSITIONS,
   STAR_COLLECTIBLES,
   WELCOME_SIGN,
@@ -404,6 +405,20 @@ export function LocalPlayer({
         nearestAction = onOpenPhotoSpot;
       }
 
+      // Our Home Decorate Easel
+      const homeDecorDist = Math.hypot(
+        pos.x - HOME_SPOT.decorPanel.x,
+        pos.z - HOME_SPOT.decorPanel.z
+      );
+      if (homeDecorDist < bestDist) {
+        bestDist = homeDecorDist;
+        nearestPrompt = { id: 'decorate-home', label: 'Decorate Our Home' };
+        nearestAction = () => {
+          soundManager.play('click');
+          store.setActiveModal({ type: 'decorateHome' });
+        };
+      }
+
       // Benches (Sit Together / Stand Up)
       if (sittingBenchIdRef.current) {
         nearestPrompt = { id: 'stand-up', label: 'Stand Up' };
@@ -413,6 +428,12 @@ export function LocalPlayer({
         };
       } else {
         for (const bench of BENCHES) {
+          if (
+            bench.id === 'bench-home-sofa' &&
+            room.home?.decor?.coupleSofa === false
+          ) {
+            continue;
+          }
           const d = Math.hypot(pos.x - bench.position.x, pos.z - bench.position.z);
           if (d < Math.min(bestDist, 2.8)) {
             bestDist = d;

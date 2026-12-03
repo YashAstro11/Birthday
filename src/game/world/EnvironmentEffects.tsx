@@ -5,6 +5,7 @@ import { useFrame } from '@react-three/fiber';
 import { useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { AREAS } from '@/config/world';
+import { localPlayerTransform } from '@/game/controls/inputState';
 import { useGameStore } from '@/store/gameStore';
 
 const CLOUDS = [
@@ -16,27 +17,109 @@ const CLOUDS = [
   { pos: [26, 15, -170] as [number, number, number], scale: 1.8, speed: 0.12 },
 ];
 
+const SKY_KEYFRAMES = [
+  { t: 0.0, sky: '#a8c4ff', fog: '#f5d8ed', sun: 0.75, amb: 0.78, label: 'Morning' },
+  { t: 0.28, sky: '#8ec8ff', fog: '#e3f3ff', sun: 1.2, amb: 0.92, label: 'Day' },
+  { t: 0.56, sky: '#8d6ad4', fog: '#ffbedb', sun: 0.9, amb: 0.78, label: 'Sunset' },
+  { t: 0.78, sky: '#120f2c', fog: '#271d52', sun: 0.35, amb: 0.52, label: 'Night' },
+  { t: 1.0, sky: '#a8c4ff', fog: '#f5d8ed', sun: 0.75, amb: 0.78, label: 'Morning' },
+];
+
+function sampleCycle(cycle: number) {
+  const c = ((cycle % 1) + 1) % 1;
+  for (let i = 0; i < SKY_KEYFRAMES.length - 1; i++) {
+    const a = SKY_KEYFRAMES[i];
+    const b = SKY_KEYFRAMES[i + 1];
+    if (c >= a.t && c <= b.t) {
+      const alpha = (c - a.t) / Math.max(0.0001, b.t - a.t);
+      return { a, b, alpha };
+    }
+  }
+  return { a: SKY_KEYFRAMES[0], b: SKY_KEYFRAMES[1], alpha: 0 };
+}
+
 export function EnvironmentEffects() {
   const bgRef = useRef<THREE.Color>(null);
   const fogRef = useRef<THREE.Fog>(null);
   const cloudsRef = useRef<THREE.Group>(null);
+  const sunMeshRef = useRef<THREE.Mesh>(null);
+  const moonMeshRef = useRef<THREE.Group>(null);
+  const nightStarsRef = useRef<THREE.Group>(null);
+  const ambientLightRef = useRef<THREE.AmbientLight>(null);
+  const dirLightRef = useRef<THREE.DirectionalLight>(null);
+
+  const colorA = useMemo(() => new THREE.Color(), []);
+  const colorB = useMemo(() => new THREE.Color(), []);
   const targetBg = useMemo(() => new THREE.Color('#9fc9ff'), []);
   const targetFog = useMemo(() => new THREE.Color('#e8dcff'), []);
+  const bridgeBg = useMemo(() => new THREE.Color(AREAS.bridge.skyTop), []);
+  const bridgeFog = useMemo(() => new THREE.Color(AREAS.bridge.fogColor), []);
 
   const floatingEffects = useGameStore((s) => s.floatingEffects);
   const pruneFloatingEffects = useGameStore((s) => s.pruneFloatingEffects);
   const lastPruneRef = useRef(0);
+  const lastLabelRef = useRef('');
 
   useFrame(({ clock }, delta) => {
     const t = clock.getElapsedTime();
-    const areaId = useGameStore.getState().currentArea;
-    const area = AREAS[areaId];
+    const store = useGameStore.getState();
+    const areaId = store.currentArea;
 
-    // Smooth sky & fog color transitions as player moves between areas
-    targetBg.set(area.skyTop);
-    targetFog.set(area.fogColor);
+    let cycle = ((Date.now() / 1000) % 240) / 240;
+    if (store.dayNightMode === 'morning') cycle = 0.08;
+    else if (store.dayNightMode === 'sunset') cycle = 0.58;
+    else if (store.dayNightMode === 'night') cycle = 0.82;
+
+    const { a, b, alpha } = sampleCycle(cycle);
+    colorA.set(a.sky);
+    colorB.set(b.sky);
+    targetBg.copy(colorA).lerp(colorB, alpha);
+
+    colorA.set(a.fog);
+    colorB.set(b.fog);
+    targetFog.copy(colorA).lerp(colorB, alpha);
+
+    if (areaId === 'bridge') {
+      targetBg.lerp(bridgeBg, 0.72);
+      targetFog.lerp(bridgeFog, 0.72);
+    }
+
     bgRef.current?.lerp(targetBg, Math.min(1, delta * 1.8));
     fogRef.current?.color.lerp(targetFog, Math.min(1, delta * 1.8));
+
+    const sunIntensity = THREE.MathUtils.lerp(a.sun, b.sun, alpha);
+    const ambIntensity = THREE.MathUtils.lerp(a.amb, b.amb, alpha);
+    if (ambientLightRef.current) {
+      ambientLightRef.current.intensity = ambIntensity;
+    }
+    if (dirLightRef.current) {
+      dirLightRef.current.intensity = sunIntensity;
+    }
+
+    const label = a.label;
+    if (label !== lastLabelRef.current) {
+      lastLabelRef.current = label;
+      store.setTimeOfDayLabel(label);
+    }
+
+    // Arc Sun & Moon across city skyline
+    const angle = cycle * Math.PI * 2;
+    const baseZ = localPlayerTransform.position.z - 28;
+    if (sunMeshRef.current) {
+      const sunY = Math.sin(angle) * 42;
+      sunMeshRef.current.position.set(Math.cos(angle) * 52, sunY, baseZ);
+      sunMeshRef.current.visible = sunY > -6;
+    }
+    if (moonMeshRef.current) {
+      const moonY = Math.sin(angle + Math.PI) * 42;
+      moonMeshRef.current.position.set(Math.cos(angle + Math.PI) * 52, moonY, baseZ);
+      moonMeshRef.current.visible = moonY > -6;
+    }
+    if (nightStarsRef.current) {
+      nightStarsRef.current.visible =
+        cycle > 0.66 || cycle < 0.08 || areaId === 'bridge';
+      nightStarsRef.current.position.z = localPlayerTransform.position.z - 12;
+    }
 
     // Gentle cloud drift
     if (cloudsRef.current) {
@@ -57,8 +140,49 @@ export function EnvironmentEffects() {
   return (
     <>
       <color ref={bgRef} attach="background" args={['#9fc9ff']} />
-      <fog ref={fogRef} attach="fog" args={['#e8dcff', 28, 105]} />
+      <fog ref={fogRef} attach="fog" args={['#e8dcff', 28, 115]} />
+      <ambientLight ref={ambientLightRef} intensity={0.85} color="#fff5fa" />
+      <hemisphereLight args={['#ffd6eb', '#7e63b8', 0.65]} />
+      <directionalLight
+        ref={dirLightRef}
+        position={[18, 28, 12]}
+        intensity={1.15}
+        color="#fff6e6"
+        castShadow
+        shadow-mapSize-width={1024}
+        shadow-mapSize-height={1024}
+        shadow-camera-far={95}
+        shadow-camera-left={-30}
+        shadow-camera-right={30}
+        shadow-camera-top={30}
+        shadow-camera-bottom={-30}
+      />
+
       <group>
+      {/* Celestial Sun & Moon */}
+      <mesh ref={sunMeshRef} position={[35, 25, -28]}>
+        <sphereGeometry args={[3.4, 16, 16]} />
+        <meshBasicMaterial color="#ffe58f" />
+      </mesh>
+      <group ref={moonMeshRef} position={[-35, 25, -28]}>
+        <mesh>
+          <sphereGeometry args={[2.8, 16, 16]} />
+          <meshBasicMaterial color="#fff7d6" />
+        </mesh>
+      </group>
+
+      {/* City Night Sky Stars */}
+      <group ref={nightStarsRef}>
+        <Sparkles
+          count={75}
+          scale={[65, 24, 65]}
+          position={[0, 18, 0]}
+          size={3.2}
+          speed={0.18}
+          color="#fff8ef"
+        />
+      </group>
+
       {/* Dreamy Pastel Clouds */}
       <group ref={cloudsRef}>
         {CLOUDS.map((cloud, i) => (

@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { createDefaultWorld } from '@/firebase/rooms';
+import { createDefaultHome, createDefaultWorld } from '@/firebase/rooms';
 import {
   ActiveModal,
   AnimationState,
@@ -10,7 +10,7 @@ import {
   PlayerRole,
   StarId,
 } from '@/types/game';
-import { Room } from '@/types/multiplayer';
+import { HomeSyncData, Room } from '@/types/multiplayer';
 
 export interface ToastNotification {
   id: string;
@@ -38,6 +38,8 @@ interface GameStoreState {
   graphicsQuality: 'balanced' | 'high';
   isUnderground: boolean;
   insideBuildingId: string | null;
+  dayNightMode: 'auto' | 'morning' | 'sunset' | 'night';
+  timeOfDayLabel: string;
   isMuted: boolean;
   audioUnlocked: boolean;
   sceneReady: boolean;
@@ -68,6 +70,8 @@ interface GameStoreState {
   setGraphicsQuality: (quality: 'balanced' | 'high') => void;
   setIsUnderground: (underground: boolean) => void;
   setInsideBuildingId: (id: string | null) => void;
+  setDayNightMode: (mode: 'auto' | 'morning' | 'sunset' | 'night') => void;
+  setTimeOfDayLabel: (label: string) => void;
   setMuted: (muted: boolean) => void;
   setAudioUnlocked: (unlocked: boolean) => void;
   setSceneReady: (ready: boolean) => void;
@@ -85,6 +89,7 @@ interface GameStoreState {
   demoFoundHideAndSeek: () => void;
   demoEscapedHideAndSeek: () => void;
   demoEndHideAndSeek: () => void;
+  demoUpdateHome: (home: HomeSyncData) => void;
   resetSession: () => void;
 }
 
@@ -108,6 +113,8 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
   graphicsQuality: 'balanced',
   isUnderground: false,
   insideBuildingId: null,
+  dayNightMode: 'auto',
+  timeOfDayLabel: 'Day',
   isMuted: false,
   audioUnlocked: false,
   sceneReady: false,
@@ -142,6 +149,7 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
             },
             world: createDefaultWorld(),
             interactions: {},
+            home: createDefaultHome(),
           }
         : get().room,
     }),
@@ -194,6 +202,8 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
   setGraphicsQuality: (graphicsQuality) => set({ graphicsQuality }),
   setIsUnderground: (isUnderground) => set({ isUnderground }),
   setInsideBuildingId: (insideBuildingId) => set({ insideBuildingId }),
+  setDayNightMode: (dayNightMode) => set({ dayNightMode }),
+  setTimeOfDayLabel: (timeOfDayLabel) => set({ timeOfDayLabel }),
   setMuted: (isMuted) => set({ isMuted }),
   setAudioUnlocked: (audioUnlocked) => set({ audioUnlocked }),
   setSceneReady: (sceneReady) => set({ sceneReady }),
@@ -399,6 +409,17 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
           ...room.hideAndSeek,
           phase: 'idle',
         },
+      },
+    });
+  },
+
+  demoUpdateHome: (home) => {
+    const room = get().room;
+    if (!room) return;
+    set({
+      room: {
+        ...room,
+        home,
       },
     });
   },

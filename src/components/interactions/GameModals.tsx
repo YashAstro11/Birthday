@@ -10,20 +10,32 @@ import {
   EyeOff,
   Gift,
   Heart,
+  Home,
+  Paintbrush,
   Sparkles,
   Users,
   X,
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { PHOTO_SPOT_CONTENT } from '@/config/memories';
-import { SPAWN_POSITIONS } from '@/config/world';
+import { HOME_SPOT, SPAWN_POSITIONS } from '@/config/world';
+import { createDefaultHome } from '@/firebase/rooms';
+import { soundManager } from '@/game/audio/soundManager';
 import { useGameStore } from '@/store/gameStore';
 import { PlayerRole } from '@/types/game';
+import {
+  HomeDecorItems,
+  HomeRugStyle,
+  HomeSyncData,
+  HomeWallTheme,
+} from '@/types/multiplayer';
 
 export function GameModals({
   onStartHideAndSeek,
+  onUpdateHome,
 }: {
   onStartHideAndSeek?: (seeker: PlayerRole, hider: PlayerRole, round: number) => void;
+  onUpdateHome?: (home: HomeSyncData) => Promise<void>;
 }) {
   const activeModal = useGameStore((s) => s.activeModal);
   const setActiveModal = useGameStore((s) => s.setActiveModal);
@@ -34,6 +46,8 @@ export function GameModals({
   const capturedPhotoUrl = useGameStore((s) => s.capturedPhotoUrl);
   const graphicsQuality = useGameStore((s) => s.graphicsQuality);
   const setGraphicsQuality = useGameStore((s) => s.setGraphicsQuality);
+  const dayNightMode = useGameStore((s) => s.dayNightMode);
+  const setDayNightMode = useGameStore((s) => s.setDayNightMode);
   const setTeleportTarget = useGameStore((s) => s.setTeleportTarget);
   const showToast = useGameStore((s) => s.showToast);
 
@@ -46,7 +60,8 @@ export function GameModals({
     activeModal?.type === 'photo' ||
     activeModal?.type === 'invite' ||
     activeModal?.type === 'settings' ||
-    activeModal?.type === 'hideAndSeek';
+    activeModal?.type === 'hideAndSeek' ||
+    activeModal?.type === 'decorateHome';
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -290,6 +305,35 @@ export function GameModals({
               </div>
             </div>
 
+            <div className="rounded-2xl border border-white/15 bg-white/5 p-3.5">
+              <div className="text-xs font-semibold uppercase tracking-wider text-[#a9dcff] mb-2">
+                City Day &amp; Night Time
+              </div>
+              <div className="grid grid-cols-4 gap-1.5">
+                {(
+                  [
+                    ['auto', 'Auto'],
+                    ['morning', 'Morning'],
+                    ['sunset', 'Sunset'],
+                    ['night', 'Night'],
+                  ] as const
+                ).map(([mode, label]) => (
+                  <button
+                    key={mode}
+                    type="button"
+                    onClick={() => setDayNightMode(mode)}
+                    className={`rounded-xl px-2 py-2 text-[11px] font-semibold transition ${
+                      dayNightMode === mode
+                        ? 'bg-[#ffd86b] text-[#291845]'
+                        : 'bg-white/10 text-white/80 hover:bg-white/20'
+                    }`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
             <div className="rounded-2xl border border-white/15 bg-white/5 p-3.5 space-y-2.5">
               <div className="text-xs font-semibold uppercase tracking-wider text-[#ffb8d9]">
                 Quick Travel
@@ -329,6 +373,30 @@ export function GameModals({
                   </button>
                 );
               })()}
+
+              <button
+                type="button"
+                onClick={() => {
+                  const hsLocked =
+                    room?.hideAndSeek?.phase === 'hiding' ||
+                    room?.hideAndSeek?.phase === 'seeking';
+                  if (hsLocked) {
+                    showToast('Finish Hide & Seek round first!', 'info');
+                    return;
+                  }
+                  setTeleportTarget({
+                    x: HOME_SPOT.center.x + (localRole === 'yash' ? -0.8 : 0.8),
+                    y: 0,
+                    z: HOME_SPOT.center.z + 1.0,
+                  });
+                  handleClose();
+                  showToast('Welcome home!', 'love');
+                }}
+                className="flex w-full items-center justify-center gap-2 rounded-xl border border-[#ffb8d9]/40 bg-[#ffb8d9]/20 py-2.5 text-xs font-semibold text-[#fff8ef] hover:bg-[#ffb8d9]/30"
+              >
+                <Home className="h-4 w-4 text-[#ffb8d9]" />
+                Go to Our Home ♥
+              </button>
 
               <button
                 type="button"
@@ -468,6 +536,156 @@ export function GameModals({
                     {partnerName} is blindfolded 20s
                   </span>
                 </button>
+              </div>
+            );
+          })()}
+        </div>
+      )}
+
+      {activeModal?.type === 'decorateHome' && (
+        <div>
+          <div className="mb-3 flex items-center justify-between">
+            <h1 id={headingId} className="text-lg font-semibold flex items-center gap-2">
+              <Paintbrush className="h-5 w-5 text-[#ffb8d9]" />
+              Decorate Our Home
+            </h1>
+            <button
+              type="button"
+              onClick={handleClose}
+              aria-label="Close decorate modal"
+              className="flex h-8 w-8 items-center justify-center rounded-full bg-white/10 hover:bg-white/20"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+
+          {(() => {
+            const currentHome = room?.home ?? createDefaultHome();
+            const updateHome = (next: HomeSyncData) => {
+              soundManager.play('click');
+              onUpdateHome?.(next);
+            };
+
+            const wallOptions: Array<{ id: HomeWallTheme; label: string; swatch: string }> = [
+              { id: 'cream-blush', label: 'Cream & Blush', swatch: '#ffb8d9' },
+              { id: 'lavender-dream', label: 'Lavender', swatch: '#9b7ede' },
+              { id: 'sky-mint', label: 'Sky & Mint', swatch: '#8fb8ff' },
+              { id: 'midnight-cozy', label: 'Cozy Night', swatch: '#483b75' },
+            ];
+
+            const rugOptions: Array<{ id: HomeRugStyle; label: string }> = [
+              { id: 'heart-plush', label: 'Heart Plush' },
+              { id: 'starry-wool', label: 'Starry Blue' },
+              { id: 'pastel-stripes', label: 'Lavender Mint' },
+            ];
+
+            const decorOptions: Array<{ key: keyof HomeDecorItems; label: string }> = [
+              { key: 'fairyLights', label: 'Fairy String Lights' },
+              { key: 'coupleSofa', label: 'Couple Living Sofa' },
+              { key: 'indoorTree', label: 'Cherry Bonsai' },
+              { key: 'bookshelf', label: 'Story Bookshelf' },
+              { key: 'teaTable', label: 'Tea & Cake Table' },
+              { key: 'starLamp', label: 'Star Floor Lamp' },
+              { key: 'heartWallArt', label: 'Y ♥ M Neon Sign' },
+              { key: 'musicCorner', label: 'Vinyl Music Corner' },
+            ];
+
+            return (
+              <div className="max-h-[65vh] overflow-y-auto pr-1 space-y-4">
+                <div>
+                  <div className="text-xs font-semibold uppercase tracking-wider text-[#ffd86b] mb-2">
+                    Wall Paint Theme
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    {wallOptions.map((opt) => (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => updateHome({ ...currentHome, wallTheme: opt.id })}
+                        className={`flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold border transition ${
+                          currentHome.wallTheme === opt.id
+                            ? 'border-[#ffd86b] bg-white/20 text-white'
+                            : 'border-white/15 bg-white/5 text-white/80 hover:bg-white/15'
+                        }`}
+                      >
+                        <span
+                          className="h-3.5 w-3.5 rounded-full border border-white/60"
+                          style={{ backgroundColor: opt.swatch }}
+                        />
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div>
+                  <div className="text-xs font-semibold uppercase tracking-wider text-[#a9dcff] mb-2">
+                    Living Room Rug
+                  </div>
+                  <div className="grid grid-cols-3 gap-2">
+                    {rugOptions.map((opt) => (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => updateHome({ ...currentHome, rugStyle: opt.id })}
+                        className={`rounded-xl px-2 py-2 text-[11px] font-semibold border transition ${
+                          currentHome.rugStyle === opt.id
+                            ? 'border-[#a9dcff] bg-[#a9dcff]/25 text-white'
+                            : 'border-white/15 bg-white/5 text-white/80 hover:bg-white/15'
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div>
+                  <div className="text-xs font-semibold uppercase tracking-wider text-[#ffb8d9] mb-2">
+                    Furniture &amp; Decor (Synced Live!)
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    {decorOptions.map((item) => {
+                      const active = Boolean(currentHome.decor[item.key]);
+                      return (
+                        <button
+                          key={item.key}
+                          type="button"
+                          onClick={() =>
+                            updateHome({
+                              ...currentHome,
+                              decor: {
+                                ...currentHome.decor,
+                                [item.key]: !active,
+                              },
+                            })
+                          }
+                          className={`flex items-center justify-between rounded-xl px-3 py-2 text-xs font-medium border transition ${
+                            active
+                              ? 'border-[#ffb8d9] bg-[#ffb8d9]/25 text-[#fff8ef]'
+                              : 'border-white/15 bg-white/5 text-white/65 hover:bg-white/15'
+                          }`}
+                        >
+                          <span>{item.label}</span>
+                          <span className="text-[10px] font-bold">
+                            {active ? 'ON' : 'OFF'}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="pt-1 flex justify-end">
+                  <button
+                    type="button"
+                    autoFocus
+                    onClick={handleClose}
+                    className="rounded-xl bg-[#ffd86b] px-5 py-2 text-xs font-bold text-[#291845]"
+                  >
+                    Done Decorating
+                  </button>
+                </div>
               </div>
             );
           })()}

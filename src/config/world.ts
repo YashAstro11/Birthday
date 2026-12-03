@@ -162,6 +162,26 @@ export const BENCHES: BenchConfig[] = [
     rotationY: Math.PI,
     seatY: 0.26,
   },
+  {
+    id: 'bench-home-sofa',
+    label: 'Living Room Sofa',
+    position: { x: -23.0, y: 0, z: 7.2 },
+    rotationY: Math.PI,
+    seatY: 0.28,
+  },
+  {
+    id: 'bench-home-bed',
+    label: 'Cozy Home Bed',
+    position: { x: -25.8, y: 0, z: 2.2 },
+    rotationY: Math.PI / 2,
+    seatY: 0.34,
+  },
 ];
+
+export const HOME_SPOT = {
+  center: { x: -23.0, y: 0, z: 4.5 } as PlayerPosition,
+  decorPanel: { x: -19.6, y: 0, z: 2.0 } as PlayerPosition,
+  signSpot: { x: -16.8, y: 0, z: 2.0 } as PlayerPosition,
+};
 
 export const STARRY_BRIDGE_COMPLETE_MESSAGE = 'Every little star brought us closer.';

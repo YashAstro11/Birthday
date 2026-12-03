@@ -73,11 +73,38 @@ export function WelcomeIsland() {
         </mesh>
       </group>
 
-      {/* Cozy Pastel Pathway */}
+      {/* Cozy Pastel City Avenue & Crosswalk */}
       <mesh position={[0, 0.02, -3.5]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-        <planeGeometry args={[3.2, 22]} />
+        <planeGeometry args={[3.4, 22]} />
         <meshStandardMaterial color="#fff8ef" roughness={0.9} />
       </mesh>
+      {[-1.2, -0.4, 0.4, 1.2].map((cx) => (
+        <mesh key={`cw-${cx}`} position={[cx, 0.028, 3.8]} rotation={[-Math.PI / 2, 0, 0]}>
+          <planeGeometry args={[0.42, 1.3]} />
+          <meshStandardMaterial color="#ffe2f0" />
+        </mesh>
+      ))}
+      <mesh position={[-6.8, 0.025, 4.5]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+        <planeGeometry args={[12.5, 2.1]} />
+        <meshStandardMaterial color="#fff3e6" roughness={0.9} />
+      </mesh>
+      {/* Street Sign pointing to Our Home */}
+      <group position={[-12.2, 0, 2.8]}>
+        <mesh position={[0, 0.85, 0]}>
+          <cylinderGeometry args={[0.07, 0.09, 1.7, 6]} />
+          <meshStandardMaterial color="#8f6b56" />
+        </mesh>
+        <RoundedBox args={[2.1, 0.55, 0.12]} radius={0.05} position={[0, 1.65, 0]}>
+          <meshStandardMaterial color="#ffb8d9" />
+        </RoundedBox>
+        <Text
+          position={[0, 1.65, 0.08]}
+          fontSize={0.2}
+          color="#2c1d4a"
+        >
+          ← Our Home ♥
+        </Text>
+      </group>
 
       {/* Walk-In Cozy Library (Left) */}
       <WalkInBuilding

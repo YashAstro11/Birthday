@@ -3,10 +3,14 @@
 import {
   EyeOff,
   Heart,
+  Home,
   LogOut,
+  Moon,
+  Paintbrush,
   Settings,
   Share2,
   Star,
+  Sun,
   Volume2,
   VolumeX,
   Wifi,
@@ -39,6 +43,8 @@ export function GameHUD({ onExitWorld }: { onExitWorld: () => void }) {
   const setMuted = useGameStore((s) => s.setMuted);
   const setActiveModal = useGameStore((s) => s.setActiveModal);
   const isUnderground = useGameStore((s) => s.isUnderground);
+  const insideBuildingId = useGameStore((s) => s.insideBuildingId);
+  const timeOfDayLabel = useGameStore((s) => s.timeOfDayLabel);
 
   useEffect(() => {
     if (!toast) return;
@@ -116,6 +122,19 @@ export function GameHUD({ onExitWorld }: { onExitWorld: () => void }) {
           >
             <EyeOff className="h-3.5 w-3.5" />
           </button>
+
+          {insideBuildingId === 'our-home' && (
+            <button
+              type="button"
+              onClick={() => setActiveModal({ type: 'decorateHome' })}
+              title="Decorate Our Home"
+              aria-label="Decorate Our Home"
+              className="flex h-8 items-center gap-1 rounded-full border border-[#ffb8d9]/50 bg-[#ffb8d9]/25 px-2.5 text-xs font-semibold text-[#fff8ef] transition hover:bg-[#ffb8d9]/40"
+            >
+              <Paintbrush className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">Decorate</span>
+            </button>
+          )}
         </div>
       </div>
 
@@ -170,8 +189,23 @@ export function GameHUD({ onExitWorld }: { onExitWorld: () => void }) {
         </div>
 
         <div className="max-w-[230px] sm:max-w-xs rounded-xl border border-white/25 bg-[#231942]/50 px-3 py-1.5 text-right text-[11px] sm:text-xs text-[#fff8ef]/90 backdrop-blur-md">
-          <div className="font-semibold text-[#ffd86b]">
-            {isUnderground ? `Underground • ${areaMeta.name}` : areaMeta.name}
+          <div className="flex items-center justify-end gap-1.5 font-semibold text-[#ffd86b]">
+            {insideBuildingId === 'our-home' && <Home className="h-3.5 w-3.5 text-[#ffb8d9]" />}
+            <span>
+              {insideBuildingId === 'our-home'
+                ? 'Our Home'
+                : isUnderground
+                  ? `Underground • ${areaMeta.name}`
+                  : areaMeta.name}
+            </span>
+            <span className="inline-flex items-center gap-0.5 rounded-full bg-white/15 px-1.5 py-0.5 text-[10px] text-[#ffeaf4]">
+              {timeOfDayLabel === 'Night' ? (
+                <Moon className="h-2.5 w-2.5 text-[#a9dcff]" />
+              ) : (
+                <Sun className="h-2.5 w-2.5 text-[#ffd86b]" />
+              )}
+              {timeOfDayLabel}
+            </span>
           </div>
           <div className="text-[#ffeaf4]/85">{currentMissionText}</div>
         </div>

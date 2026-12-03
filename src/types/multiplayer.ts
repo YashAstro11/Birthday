@@ -75,6 +75,31 @@ export interface HideAndSeekState {
   round: number;
 }
 
+export type HomeWallTheme =
+  | 'cream-blush'
+  | 'lavender-dream'
+  | 'sky-mint'
+  | 'midnight-cozy';
+
+export type HomeRugStyle = 'heart-plush' | 'starry-wool' | 'pastel-stripes';
+
+export interface HomeDecorItems {
+  fairyLights: boolean;
+  coupleSofa: boolean;
+  indoorTree: boolean;
+  bookshelf: boolean;
+  teaTable: boolean;
+  starLamp: boolean;
+  heartWallArt: boolean;
+  musicCorner: boolean;
+}
+
+export interface HomeSyncData {
+  wallTheme: HomeWallTheme;
+  rugStyle: HomeRugStyle;
+  decor: HomeDecorItems;
+}
+
 export interface Room {
   roomId: string;
   createdAt: number;
@@ -83,4 +108,5 @@ export interface Room {
   world: WorldSyncData;
   interactions?: InteractionSyncData;
   hideAndSeek?: HideAndSeekState | null;
+  home?: HomeSyncData | null;
 }

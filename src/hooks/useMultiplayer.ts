@@ -23,6 +23,7 @@ import {
   startHideAndSeek,
   subscribeToRoom,
   triggerBirthdayFinale,
+  updateHomeDecor,
   updatePlayerTransform,
 } from '@/firebase/rooms';
 import { soundManager } from '@/game/audio/soundManager';
@@ -37,6 +38,7 @@ import {
   PlayerRole,
   StarId,
 } from '@/types/game';
+import { HomeSyncData } from '@/types/multiplayer';
 
 const EMOTE_COOLDOWN_MS = 1800;
 const HUG_COOLDOWN_MS = 4000;
@@ -469,6 +471,18 @@ export function useMultiplayer(roomId: string | null, role: PlayerRole | null) {
     await endHideAndSeek(roomId);
   }, [roomId]);
 
+  const updateHomeAction = useCallback(
+    async (home: HomeSyncData) => {
+      if (!roomId) return;
+      if (useGameStore.getState().demoMode) {
+        useGameStore.getState().demoUpdateHome(home);
+        return;
+      }
+      await updateHomeDecor(roomId, home);
+    },
+    [roomId]
+  );
+
   return {
     syncLocalTransform,
     triggerEmote,
@@ -485,5 +499,6 @@ export function useMultiplayer(roomId: string | null, role: PlayerRole | null) {
     markFoundAction,
     markEscapedAction,
     endHideAndSeekAction,
+    updateHomeAction,
   };
 }
