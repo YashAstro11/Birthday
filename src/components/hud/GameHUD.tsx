@@ -38,6 +38,7 @@ export function GameHUD({ onExitWorld }: { onExitWorld: () => void }) {
   const isMuted = useGameStore((s) => s.isMuted);
   const setMuted = useGameStore((s) => s.setMuted);
   const setActiveModal = useGameStore((s) => s.setActiveModal);
+  const isUnderground = useGameStore((s) => s.isUnderground);
 
   useEffect(() => {
     if (!toast) return;
@@ -169,7 +170,9 @@ export function GameHUD({ onExitWorld }: { onExitWorld: () => void }) {
         </div>
 
         <div className="max-w-[230px] sm:max-w-xs rounded-xl border border-white/25 bg-[#231942]/50 px-3 py-1.5 text-right text-[11px] sm:text-xs text-[#fff8ef]/90 backdrop-blur-md">
-          <div className="font-semibold text-[#ffd86b]">{areaMeta.name}</div>
+          <div className="font-semibold text-[#ffd86b]">
+            {isUnderground ? `Underground • ${areaMeta.name}` : areaMeta.name}
+          </div>
           <div className="text-[#ffeaf4]/85">{currentMissionText}</div>
         </div>
       </div>

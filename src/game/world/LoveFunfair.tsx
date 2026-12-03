@@ -6,6 +6,7 @@ import { useRef } from 'react';
 import * as THREE from 'three';
 import { FUNFAIR_SPOTS, HEART_COLLECTIBLES } from '@/config/world';
 import { useGameStore } from '@/store/gameStore';
+import { WalkInBuilding } from './WalkInBuilding';
 import { HidingBush } from './WorldProps';
 
 const BALLOONS: Array<{ pos: [number, number, number]; color: string }> = [
@@ -254,6 +255,27 @@ export function LoveFunfair({
       <RoundedBox args={[6.4, 0.35, 13]} radius={0.1} position={[0, -0.15, -146.5]} receiveShadow>
         <meshStandardMaterial color="#ffe4f2" roughness={0.7} />
       </RoundedBox>
+
+      {/* Walk-In Carnival Tents */}
+      <WalkInBuilding
+        id="funfair-candy"
+        label="Candy Tent"
+        center={[-5.8, 0, -110.5]}
+        size={[5.0, 4.6]}
+        doorSide="east"
+        wallColor="#ffe6f2"
+        roofColor="#ff8fb1"
+      />
+      <WalkInBuilding
+        id="funfair-starlight"
+        label="Starlight Tent"
+        center={[5.8, 0, -110.5]}
+        size={[5.0, 4.6]}
+        doorSide="west"
+        wallColor="#efe8ff"
+        roofColor="#9b7ede"
+        trimColor="#a9dcff"
+      />
 
       {/* Funfair Hiding Bushes */}
       <HidingBush position={[-14.5, 0, -116]} color="#f5b8d9" />

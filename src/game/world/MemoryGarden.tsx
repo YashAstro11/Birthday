@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import { MEMORY_STONES } from '@/config/memories';
 import { BENCHES } from '@/config/world';
 import { useGameStore } from '@/store/gameStore';
+import { WalkInBuilding } from './WalkInBuilding';
 import { CozyBench, HidingBush, PathwayLantern } from './WorldProps';
 
 const TREES: Array<[number, number, number]> = [
@@ -32,6 +33,7 @@ export function MemoryGarden({
   onSelectMemory: (memoryId: string) => void;
 }) {
   const discoveredMemories = useGameStore((s) => s.room?.world?.discoveredMemories);
+  const isUnderground = useGameStore((s) => s.isUnderground);
   const heartsRef = useRef<THREE.Group>(null);
   const ripple1Ref = useRef<THREE.Mesh>(null);
   const ripple2Ref = useRef<THREE.Mesh>(null);
@@ -95,15 +97,29 @@ export function MemoryGarden({
 
   return (
     <group>
-      {/* Memory Garden Island Base */}
-      <mesh position={[0, -0.5, -36]} receiveShadow>
-        <cylinderGeometry args={[15.6, 14.4, 1.0, 24]} />
-        <meshStandardMaterial color="#c8e6c9" roughness={0.85} />
-      </mesh>
-      <mesh position={[0, -3.3, -36]}>
-        <coneGeometry args={[14.2, 4.8, 14]} />
-        <meshStandardMaterial color="#9b7ede" roughness={0.9} />
-      </mesh>
+      {/* Memory Garden Island Base (hidden when local player enters underground cavern) */}
+      <group visible={!isUnderground}>
+        <mesh position={[0, -0.5, -36]} receiveShadow>
+          <cylinderGeometry args={[15.6, 14.4, 1.0, 24]} />
+          <meshStandardMaterial color="#c8e6c9" roughness={0.85} />
+        </mesh>
+        <mesh position={[0, -3.3, -36]}>
+          <coneGeometry args={[14.2, 4.8, 14]} />
+          <meshStandardMaterial color="#9b7ede" roughness={0.9} />
+        </mesh>
+      </group>
+
+      {/* Walk-In Garden Conservatory */}
+      <WalkInBuilding
+        id="garden-greenhouse"
+        label="Conservatory"
+        center={[10.25, 0, -36]}
+        size={[5.1, 5.0]}
+        doorSide="west"
+        wallColor="#e3f7eb"
+        roofColor="#b8f2e6"
+        trimColor="#ff8fb1"
+      />
 
       {/* Reflective Pastel Pond + Expanding Ripples */}
       <mesh position={[0, 0.03, -36]} rotation={[-Math.PI / 2, 0, 0]}>
@@ -138,9 +154,8 @@ export function MemoryGarden({
       ))}
 
       {/* Cozy Hiding Bushes */}
-      <HidingBush position={[-10.5, 0, -35.5]} color="#f5b8d9" />
-      <HidingBush position={[10.5, 0, -36.5]} color="#c9b6f5" />
       <HidingBush position={[-5.5, 0, -47.2]} />
+      <HidingBush position={[5.5, 0, -47.2]} color="#f5b8d9" />
 
       {/* Drifting Cherry-Blossom Petals */}
       <instancedMesh ref={petalsRef} args={[undefined, undefined, PETAL_COUNT]}>

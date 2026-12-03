@@ -13,6 +13,7 @@ import { EnvironmentEffects } from '@/game/world/EnvironmentEffects';
 import { LoveFunfair } from '@/game/world/LoveFunfair';
 import { MemoryGarden } from '@/game/world/MemoryGarden';
 import { StarryBridge } from '@/game/world/StarryBridge';
+import { UndergroundRooms } from '@/game/world/UndergroundRooms';
 import { WelcomeIsland } from '@/game/world/WelcomeIsland';
 import { useGameStore } from '@/store/gameStore';
 import {
@@ -138,6 +139,7 @@ export function GameWorld({
 
       <WelcomeIsland />
       <MemoryGarden onSelectMemory={handleSelectMemory} />
+      <UndergroundRooms />
       <StarryBridge />
       <LoveFunfair
         onOpenGift={handleOpenGift}

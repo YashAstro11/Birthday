@@ -5,6 +5,8 @@ import { useFrame } from '@react-three/fiber';
 import { useRef } from 'react';
 import * as THREE from 'three';
 import { BENCHES, WELCOME_SIGN } from '@/config/world';
+import { useGameStore } from '@/store/gameStore';
+import { WalkInBuilding } from './WalkInBuilding';
 import { CozyBench, HidingBush, PathwayLantern } from './WorldProps';
 
 const WELCOME_LANTERNS: Array<[number, number, number]> = [
@@ -28,6 +30,7 @@ const FLOWERS: Array<{ pos: [number, number, number]; color: string }> = [
 ];
 
 export function WelcomeIsland() {
+  const isUnderground = useGameStore((s) => s.isUnderground);
   const portalRingRef = useRef<THREE.Mesh>(null);
   const waterRef = useRef<THREE.Mesh>(null);
   const splashRippleRef = useRef<THREE.Mesh>(null);
@@ -58,15 +61,17 @@ export function WelcomeIsland() {
 
   return (
     <group>
-      {/* Main Floating Island Base */}
-      <mesh position={[0, -0.5, 0]} receiveShadow>
-        <cylinderGeometry args={[15.6, 14.5, 1.0, 24]} />
-        <meshStandardMaterial color="#b7e4c7" roughness={0.85} />
-      </mesh>
-      <mesh position={[0, -3.3, 0]}>
-        <coneGeometry args={[14.3, 4.8, 14]} />
-        <meshStandardMaterial color="#b79ced" roughness={0.9} />
-      </mesh>
+      {/* Main Floating Island Base (hidden when local player enters underground rooms) */}
+      <group visible={!isUnderground}>
+        <mesh position={[0, -0.5, 0]} receiveShadow>
+          <cylinderGeometry args={[15.6, 14.5, 1.0, 24]} />
+          <meshStandardMaterial color="#b7e4c7" roughness={0.85} />
+        </mesh>
+        <mesh position={[0, -3.3, 0]}>
+          <coneGeometry args={[14.3, 4.8, 14]} />
+          <meshStandardMaterial color="#b79ced" roughness={0.9} />
+        </mesh>
+      </group>
 
       {/* Cozy Pastel Pathway */}
       <mesh position={[0, 0.02, -3.5]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
@@ -74,43 +79,29 @@ export function WelcomeIsland() {
         <meshStandardMaterial color="#fff8ef" roughness={0.9} />
       </mesh>
 
-      {/* Cozy Cottage Left */}
-      <group position={[-8.5, 0, -4.5]} rotation={[0, 0.45, 0]}>
-        <RoundedBox args={[3.2, 2.2, 3.0]} radius={0.1} position={[0, 1.1, 0]} castShadow receiveShadow>
-          <meshStandardMaterial color="#fff8ef" roughness={0.8} />
-        </RoundedBox>
-        <mesh position={[0, 2.9, 0]} rotation={[0, Math.PI / 4, 0]} castShadow>
-          <coneGeometry args={[2.6, 1.7, 4]} />
-          <meshStandardMaterial color="#ffb8d9" roughness={0.75} />
-        </mesh>
-        <mesh position={[0, 0.75, 1.52]}>
-          <boxGeometry args={[0.7, 1.4, 0.08]} />
-          <meshStandardMaterial color="#9b7ede" />
-        </mesh>
-        <mesh position={[0.9, 1.25, 1.52]}>
-          <boxGeometry args={[0.55, 0.55, 0.08]} />
-          <meshStandardMaterial color="#ffd86b" emissive="#ffd86b" emissiveIntensity={0.6} />
-        </mesh>
-      </group>
+      {/* Walk-In Cozy Library (Left) */}
+      <WalkInBuilding
+        id="welcome-library"
+        label="Cozy Library"
+        center={[-9.05, 0, -4.5]}
+        size={[5.5, 5.2]}
+        doorSide="east"
+        wallColor="#fff8ef"
+        roofColor="#ffb8d9"
+        interiorDividerOffset={[-1.25, 0]}
+      />
 
-      {/* Cozy Cottage Right */}
-      <group position={[8.5, 0, -3.5]} rotation={[0, -0.45, 0]}>
-        <RoundedBox args={[3.0, 2.0, 2.8]} radius={0.1} position={[0, 1.0, 0]} castShadow receiveShadow>
-          <meshStandardMaterial color="#f5ecff" roughness={0.8} />
-        </RoundedBox>
-        <mesh position={[0, 2.65, 0]} rotation={[0, Math.PI / 4, 0]} castShadow>
-          <coneGeometry args={[2.45, 1.6, 4]} />
-          <meshStandardMaterial color="#a9dcff" roughness={0.75} />
-        </mesh>
-        <mesh position={[0, 0.7, 1.42]}>
-          <boxGeometry args={[0.68, 1.3, 0.08]} />
-          <meshStandardMaterial color="#ff8fb1" />
-        </mesh>
-        <mesh position={[-0.85, 1.2, 1.42]}>
-          <boxGeometry args={[0.5, 0.5, 0.08]} />
-          <meshStandardMaterial color="#ffd86b" emissive="#ffd86b" emissiveIntensity={0.6} />
-        </mesh>
-      </group>
+      {/* Walk-In Pastel Bakery (Right) */}
+      <WalkInBuilding
+        id="welcome-bakery"
+        label="Pastel Bakery"
+        center={[9.05, 0, -3.5]}
+        size={[5.5, 5.2]}
+        doorSide="west"
+        wallColor="#f5ecff"
+        roofColor="#a9dcff"
+        interiorDividerOffset={[1.05, 0]}
+      />
 
       {/* Small Waterfall on East Cliff with Ripples & Mist */}
       <group position={[11.8, 0, 3]}>

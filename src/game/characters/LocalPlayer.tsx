@@ -19,7 +19,11 @@ import {
   localPlayerTransform,
   subscribeInputActions,
 } from '@/game/controls/inputState';
-import { getAreaForZ, resolveWorldMovement } from '@/game/world/WorldColliders';
+import {
+  getAreaForZ,
+  getInsideBuildingId,
+  resolveWorldMovement,
+} from '@/game/world/WorldColliders';
 import { useGameStore } from '@/store/gameStore';
 import { AnimationState, AreaId, HeartId, PlayerPosition, PlayerRole, StarId } from '@/types/game';
 import { AvatarModel } from './AvatarModel';
@@ -296,113 +300,129 @@ export function LocalPlayer({
       setCurrentArea(area);
     }
 
-    // Collectibles proximity check (Stars)
-    for (const star of STAR_COLLECTIBLES) {
-      if (room.world.collectedStars?.[star.id] || collectingIdsRef.current.has(star.id)) {
-        continue;
-      }
-      const d = Math.hypot(pos.x - star.position.x, pos.z - star.position.z);
-      if (d < 1.85) {
-        collectingIdsRef.current.add(star.id);
-        onCollectStar(star.id).then((newly) => {
-          if (newly) {
-            soundManager.play('collect');
-            addFloatingEffect('star', star.position);
-            showToast(`Collected ${star.label}!`, 'magic');
-          }
-          collectingIdsRef.current.delete(star.id);
-        });
+    const undergroundNow = pos.y < -1.6;
+    if (undergroundNow !== store.isUnderground) {
+      store.setIsUnderground(undergroundNow);
+    }
+
+    const insideId = getInsideBuildingId(pos.x, pos.y, pos.z);
+    if (insideId !== store.insideBuildingId) {
+      store.setInsideBuildingId(insideId);
+    }
+
+    // Collectibles proximity check (Stars — surface only)
+    if (!undergroundNow) {
+      for (const star of STAR_COLLECTIBLES) {
+        if (room.world.collectedStars?.[star.id] || collectingIdsRef.current.has(star.id)) {
+          continue;
+        }
+        const d = Math.hypot(pos.x - star.position.x, pos.z - star.position.z);
+        if (d < 1.85) {
+          collectingIdsRef.current.add(star.id);
+          onCollectStar(star.id).then((newly) => {
+            if (newly) {
+              soundManager.play('collect');
+              addFloatingEffect('star', star.position);
+              showToast(`Collected ${star.label}!`, 'magic');
+            }
+            collectingIdsRef.current.delete(star.id);
+          });
+        }
       }
     }
 
-    // Collectibles proximity check (Hearts)
-    for (const heart of HEART_COLLECTIBLES) {
-      if (room.world.collectedHearts?.[heart.id] || collectingIdsRef.current.has(heart.id)) {
-        continue;
-      }
-      const d = Math.hypot(pos.x - heart.position.x, pos.z - heart.position.z);
-      if (d < 1.85) {
-        collectingIdsRef.current.add(heart.id);
-        onCollectHeart(heart.id).then((newly) => {
-          if (newly) {
-            soundManager.play('heart');
-            addFloatingEffect('heart', heart.position);
-            showToast(`Collected ${heart.label}!`, 'love');
-          }
-          collectingIdsRef.current.delete(heart.id);
-        });
+    // Collectibles proximity check (Hearts — surface only)
+    if (!undergroundNow) {
+      for (const heart of HEART_COLLECTIBLES) {
+        if (room.world.collectedHearts?.[heart.id] || collectingIdsRef.current.has(heart.id)) {
+          continue;
+        }
+        const d = Math.hypot(pos.x - heart.position.x, pos.z - heart.position.z);
+        if (d < 1.85) {
+          collectingIdsRef.current.add(heart.id);
+          onCollectHeart(heart.id).then((newly) => {
+            if (newly) {
+              soundManager.play('heart');
+              addFloatingEffect('heart', heart.position);
+              showToast(`Collected ${heart.label}!`, 'love');
+            }
+            collectingIdsRef.current.delete(heart.id);
+          });
+        }
       }
     }
 
-    // Nearby interactive prompt check
+    // Nearby interactive prompt check (surface only)
     let nearestPrompt: { id: string; label: string } | null = null;
     let nearestAction: (() => void) | null = null;
     let bestDist = 3.2;
 
-    // Welcome sign
-    const signDist = Math.hypot(
-      pos.x - WELCOME_SIGN.position.x,
-      pos.z - WELCOME_SIGN.position.z
-    );
-    if (signDist < bestDist) {
-      bestDist = signDist;
-      nearestPrompt = { id: 'welcome-sign', label: 'Read Welcome Sign' };
-      nearestAction = () => {
-        soundManager.play('click');
-        showToast(WELCOME_SIGN.text, 'magic');
-      };
-    }
-
-    // Memory Stones
-    for (const mem of MEMORY_STONES) {
-      const d = Math.hypot(pos.x - mem.position.x, pos.z - mem.position.z);
-      if (d < bestDist) {
-        bestDist = d;
-        nearestPrompt = { id: mem.id, label: `Inspect ${mem.title}` };
-        nearestAction = () => onInteractMemory(mem.id);
+    if (!undergroundNow && !isSeekerBlindfolded) {
+      // Welcome sign
+      const signDist = Math.hypot(
+        pos.x - WELCOME_SIGN.position.x,
+        pos.z - WELCOME_SIGN.position.z
+      );
+      if (signDist < bestDist) {
+        bestDist = signDist;
+        nearestPrompt = { id: 'welcome-sign', label: 'Read Welcome Sign' };
+        nearestAction = () => {
+          soundManager.play('click');
+          showToast(WELCOME_SIGN.text, 'magic');
+        };
       }
-    }
 
-    // Funfair Gift Box
-    const giftDist = Math.hypot(
-      pos.x - FUNFAIR_SPOTS.giftBox.x,
-      pos.z - FUNFAIR_SPOTS.giftBox.z
-    );
-    if (giftDist < bestDist) {
-      bestDist = giftDist;
-      nearestPrompt = { id: 'gift-box', label: 'Open Birthday Gift Box' };
-      nearestAction = onOpenGift;
-    }
-
-    // Funfair Photo Spot
-    const photoDist = Math.hypot(
-      pos.x - FUNFAIR_SPOTS.photoSpot.x,
-      pos.z - FUNFAIR_SPOTS.photoSpot.z
-    );
-    if (photoDist < bestDist) {
-      bestDist = photoDist;
-      nearestPrompt = { id: 'photo-spot', label: 'Take Funfair Snapshot' };
-      nearestAction = onOpenPhotoSpot;
-    }
-
-    // Benches (Sit Together / Stand Up)
-    if (sittingBenchIdRef.current) {
-      nearestPrompt = { id: 'stand-up', label: 'Stand Up' };
-      nearestAction = () => {
-        sittingBenchIdRef.current = null;
-        soundManager.play('click');
-      };
-    } else {
-      for (const bench of BENCHES) {
-        const d = Math.hypot(pos.x - bench.position.x, pos.z - bench.position.z);
-        if (d < Math.min(bestDist, 2.8)) {
+      // Memory Stones
+      for (const mem of MEMORY_STONES) {
+        const d = Math.hypot(pos.x - mem.position.x, pos.z - mem.position.z);
+        if (d < bestDist) {
           bestDist = d;
-          nearestPrompt = { id: bench.id, label: `Sit on ${bench.label}` };
-          nearestAction = () => {
-            sittingBenchIdRef.current = bench.id;
-            soundManager.play('click');
-            showToast('Sitting together — enjoy the view!', 'love');
-          };
+          nearestPrompt = { id: mem.id, label: `Inspect ${mem.title}` };
+          nearestAction = () => onInteractMemory(mem.id);
+        }
+      }
+
+      // Funfair Gift Box
+      const giftDist = Math.hypot(
+        pos.x - FUNFAIR_SPOTS.giftBox.x,
+        pos.z - FUNFAIR_SPOTS.giftBox.z
+      );
+      if (giftDist < bestDist) {
+        bestDist = giftDist;
+        nearestPrompt = { id: 'gift-box', label: 'Open Birthday Gift Box' };
+        nearestAction = onOpenGift;
+      }
+
+      // Funfair Photo Spot
+      const photoDist = Math.hypot(
+        pos.x - FUNFAIR_SPOTS.photoSpot.x,
+        pos.z - FUNFAIR_SPOTS.photoSpot.z
+      );
+      if (photoDist < bestDist) {
+        bestDist = photoDist;
+        nearestPrompt = { id: 'photo-spot', label: 'Take Funfair Snapshot' };
+        nearestAction = onOpenPhotoSpot;
+      }
+
+      // Benches (Sit Together / Stand Up)
+      if (sittingBenchIdRef.current) {
+        nearestPrompt = { id: 'stand-up', label: 'Stand Up' };
+        nearestAction = () => {
+          sittingBenchIdRef.current = null;
+          soundManager.play('click');
+        };
+      } else {
+        for (const bench of BENCHES) {
+          const d = Math.hypot(pos.x - bench.position.x, pos.z - bench.position.z);
+          if (d < Math.min(bestDist, 2.8)) {
+            bestDist = d;
+            nearestPrompt = { id: bench.id, label: `Sit on ${bench.label}` };
+            nearestAction = () => {
+              sittingBenchIdRef.current = bench.id;
+              soundManager.play('click');
+              showToast('Sitting together — enjoy the view!', 'love');
+            };
+          }
         }
       }
     }

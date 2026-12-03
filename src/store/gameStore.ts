@@ -36,6 +36,8 @@ interface GameStoreState {
   teleportTarget: PlayerPosition | null;
   capturedPhotoUrl: string | null;
   graphicsQuality: 'balanced' | 'high';
+  isUnderground: boolean;
+  insideBuildingId: string | null;
   isMuted: boolean;
   audioUnlocked: boolean;
   sceneReady: boolean;
@@ -64,6 +66,8 @@ interface GameStoreState {
   setTeleportTarget: (pos: PlayerPosition | null) => void;
   setCapturedPhotoUrl: (url: string | null) => void;
   setGraphicsQuality: (quality: 'balanced' | 'high') => void;
+  setIsUnderground: (underground: boolean) => void;
+  setInsideBuildingId: (id: string | null) => void;
   setMuted: (muted: boolean) => void;
   setAudioUnlocked: (unlocked: boolean) => void;
   setSceneReady: (ready: boolean) => void;
@@ -102,6 +106,8 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
   teleportTarget: null,
   capturedPhotoUrl: null,
   graphicsQuality: 'balanced',
+  isUnderground: false,
+  insideBuildingId: null,
   isMuted: false,
   audioUnlocked: false,
   sceneReady: false,
@@ -186,6 +192,8 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
   setTeleportTarget: (teleportTarget) => set({ teleportTarget }),
   setCapturedPhotoUrl: (capturedPhotoUrl) => set({ capturedPhotoUrl }),
   setGraphicsQuality: (graphicsQuality) => set({ graphicsQuality }),
+  setIsUnderground: (isUnderground) => set({ isUnderground }),
+  setInsideBuildingId: (insideBuildingId) => set({ insideBuildingId }),
   setMuted: (isMuted) => set({ isMuted }),
   setAudioUnlocked: (audioUnlocked) => set({ audioUnlocked }),
   setSceneReady: (sceneReady) => set({ sceneReady }),

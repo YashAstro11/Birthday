@@ -62,6 +62,7 @@ export function ThirdPersonCamera() {
   }, [gl]);
 
   useFrame((_, delta) => {
+    const store = useGameStore.getState();
     const targetPos = localPlayerTransform.position;
     const lookTarget = new THREE.Vector3(
       targetPos.x,
@@ -72,16 +73,18 @@ export function ThirdPersonCamera() {
     const yaw = inputState.cameraYaw;
     const pitch = inputState.cameraPitch;
 
-    const horizDist = Math.cos(pitch) * CAMERA_DISTANCE;
-    const vertOffset = Math.sin(pitch) * CAMERA_DISTANCE;
+    const camDist =
+      store.isUnderground || store.insideBuildingId ? 4.9 : CAMERA_DISTANCE;
+    const horizDist = Math.cos(pitch) * camDist;
+    const vertOffset = Math.sin(pitch) * camDist;
 
     const desiredCamX = targetPos.x + Math.sin(yaw) * horizDist;
     let desiredCamZ = targetPos.z + Math.cos(yaw) * horizDist;
     let desiredCamY = targetPos.y + LOOK_HEIGHT + vertOffset;
 
-    // Prevent camera from passing beneath ground / islands
-    const groundAtCam = getGroundHeight(desiredCamX, desiredCamZ);
-    const minCamY = (groundAtCam ?? targetPos.y) + 1.15;
+    // Prevent camera from passing beneath current layer's ground
+    const groundAtCam = getGroundHeight(desiredCamX, desiredCamZ, targetPos.y);
+    const minCamY = (groundAtCam ?? targetPos.y) + 1.05;
     if (desiredCamY < minCamY) {
       desiredCamY = minCamY;
     }
