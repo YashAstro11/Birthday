@@ -4,7 +4,17 @@ import { RoundedBox, Text } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
 import { useRef } from 'react';
 import * as THREE from 'three';
-import { WELCOME_SIGN } from '@/config/world';
+import { BENCHES, WELCOME_SIGN } from '@/config/world';
+import { CozyBench, PathwayLantern } from './WorldProps';
+
+const WELCOME_LANTERNS: Array<[number, number, number]> = [
+  [-2.4, 0, 2.5],
+  [2.4, 0, 2.5],
+  [-2.4, 0, -6.5],
+  [2.4, 0, -6.5],
+  [-2.7, 0, -16],
+  [2.7, 0, -16],
+];
 
 const FLOWERS: Array<{ pos: [number, number, number]; color: string }> = [
   { pos: [-5, 0.05, 7], color: '#ffb8d9' },
@@ -20,6 +30,8 @@ const FLOWERS: Array<{ pos: [number, number, number]; color: string }> = [
 export function WelcomeIsland() {
   const portalRingRef = useRef<THREE.Mesh>(null);
   const waterRef = useRef<THREE.Mesh>(null);
+  const splashRippleRef = useRef<THREE.Mesh>(null);
+  const mistRef = useRef<THREE.Group>(null);
 
   useFrame(({ clock }) => {
     const t = clock.getElapsedTime();
@@ -28,6 +40,19 @@ export function WelcomeIsland() {
     }
     if (waterRef.current) {
       waterRef.current.position.y = -0.9 + Math.sin(t * 4) * 0.06;
+    }
+    if (splashRippleRef.current) {
+      const cycle = (t * 0.9) % 1;
+      splashRippleRef.current.scale.setScalar(0.6 + cycle * 1.4);
+      const mat = splashRippleRef.current.material as THREE.MeshBasicMaterial;
+      mat.opacity = (1 - cycle) * 0.65;
+    }
+    if (mistRef.current) {
+      mistRef.current.children.forEach((p, idx) => {
+        const c = (t * 0.8 + idx * 0.33) % 1;
+        p.position.y = 0.25 + c * 1.25;
+        p.scale.setScalar(0.65 + (1 - c) * 0.55);
+      });
     }
   });
 
@@ -87,12 +112,28 @@ export function WelcomeIsland() {
         </mesh>
       </group>
 
-      {/* Small Waterfall on East Cliff */}
+      {/* Small Waterfall on East Cliff with Ripples & Mist */}
       <group position={[11.8, 0, 3]}>
         <mesh position={[0, 1.1, 0]} castShadow>
           <dodecahedronGeometry args={[1.6, 0]} />
           <meshStandardMaterial color="#c9b6f5" roughness={0.85} />
         </mesh>
+        <mesh position={[1.1, 0.04, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+          <circleGeometry args={[1.4, 18]} />
+          <meshStandardMaterial color="#a9dcff" emissive="#83c9ff" emissiveIntensity={0.3} />
+        </mesh>
+        <mesh ref={splashRippleRef} position={[1.4, 0.07, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+          <ringGeometry args={[0.6, 0.85, 20]} />
+          <meshBasicMaterial color="#fff8ef" transparent opacity={0.5} />
+        </mesh>
+        <group ref={mistRef} position={[1.5, 0, 0]}>
+          {[-0.45, 0, 0.45].map((zOff, i) => (
+            <mesh key={i} position={[0.15 * (i % 2), 0.3, zOff]}>
+              <dodecahedronGeometry args={[0.24, 0]} />
+              <meshBasicMaterial color="#e6f5ff" transparent opacity={0.45} />
+            </mesh>
+          ))}
+        </group>
         <mesh ref={waterRef} position={[1.4, -0.9, 0]}>
           <boxGeometry args={[1.4, 4.4, 1.9]} />
           <meshStandardMaterial
@@ -104,6 +145,14 @@ export function WelcomeIsland() {
           />
         </mesh>
       </group>
+
+      {/* Sunset Lookout Bench */}
+      <CozyBench bench={BENCHES[0]} />
+
+      {/* Warm Pathway Lanterns */}
+      {WELCOME_LANTERNS.map((pos, i) => (
+        <PathwayLantern key={`wl-${i}`} position={pos} />
+      ))}
 
       {/* Welcome Sign */}
       <group position={[WELCOME_SIGN.position.x, 0, WELCOME_SIGN.position.z]}>

@@ -2,10 +2,12 @@
 
 import { RoundedBox, Text } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
-import { useRef } from 'react';
+import { useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { MEMORY_STONES } from '@/config/memories';
+import { BENCHES } from '@/config/world';
 import { useGameStore } from '@/store/gameStore';
+import { CozyBench, PathwayLantern } from './WorldProps';
 
 const TREES: Array<[number, number, number]> = [
   [-11.5, 0, -28],
@@ -15,6 +17,15 @@ const TREES: Array<[number, number, number]> = [
   [0, 0, -25.5],
 ];
 
+const GARDEN_LANTERNS: Array<[number, number, number]> = [
+  [-4.2, 0, -26],
+  [4.2, 0, -26],
+  [-4.4, 0, -46],
+  [4.4, 0, -46],
+];
+
+const PETAL_COUNT = 34;
+
 export function MemoryGarden({
   onSelectMemory,
 }: {
@@ -22,6 +33,29 @@ export function MemoryGarden({
 }) {
   const discoveredMemories = useGameStore((s) => s.room?.world?.discoveredMemories);
   const heartsRef = useRef<THREE.Group>(null);
+  const ripple1Ref = useRef<THREE.Mesh>(null);
+  const ripple2Ref = useRef<THREE.Mesh>(null);
+  const petalsRef = useRef<THREE.InstancedMesh>(null);
+
+  const petalDummy = useMemo(() => new THREE.Object3D(), []);
+  const petalSeeds = useMemo(
+    () =>
+      Array.from({ length: PETAL_COUNT }, (_, i) => {
+        const frac = (seed: number) => {
+          const x = Math.sin(seed * 12.9898) * 43758.5453;
+          return x - Math.floor(x);
+        };
+        return {
+          x: (frac(i + 1) - 0.5) * 26,
+          z: -36 + (frac(i + 37) - 0.5) * 26,
+          yOffset: frac(i + 73) * 6,
+          speed: 0.45 + frac(i + 111) * 0.45,
+          sway: 0.6 + frac(i + 149) * 0.8,
+          phase: frac(i + 193) * Math.PI * 2,
+        };
+      }),
+    []
+  );
 
   useFrame(({ clock }) => {
     const t = clock.getElapsedTime();
@@ -30,6 +64,32 @@ export function MemoryGarden({
         c.position.y = 2.4 + Math.sin(t * 1.8 + idx) * 0.35;
         c.rotation.y = t * 0.9 + idx;
       });
+    }
+
+    // Concentric Pond Ripples
+    [ripple1Ref.current, ripple2Ref.current].forEach((mesh, idx) => {
+      if (!mesh) return;
+      const cycle = (t * 0.42 + idx * 0.5) % 1;
+      mesh.scale.setScalar(0.35 + cycle * 2.65);
+      const mat = mesh.material as THREE.MeshBasicMaterial;
+      mat.opacity = (1 - cycle) * 0.45;
+    });
+
+    // Drifting Pink Cherry-Blossom Petals (single InstancedMesh draw call)
+    const petals = petalsRef.current;
+    if (petals) {
+      for (let i = 0; i < PETAL_COUNT; i++) {
+        const s = petalSeeds[i];
+        const fall = (t * s.speed + s.yOffset) % 6.2;
+        const y = 6.4 - fall;
+        const x = s.x + Math.sin(t * s.sway + s.phase) * 0.9;
+        const z = s.z + Math.cos(t * s.sway * 0.8 + s.phase) * 0.7;
+        petalDummy.position.set(x, y, z);
+        petalDummy.rotation.set(t * 1.2 + s.phase, t * 0.9, Math.sin(t + s.phase));
+        petalDummy.updateMatrix();
+        petals.setMatrixAt(i, petalDummy.matrix);
+      }
+      petals.instanceMatrix.needsUpdate = true;
     }
   });
 
@@ -45,7 +105,7 @@ export function MemoryGarden({
         <meshStandardMaterial color="#9b7ede" roughness={0.9} />
       </mesh>
 
-      {/* Reflective Pastel Pond */}
+      {/* Reflective Pastel Pond + Expanding Ripples */}
       <mesh position={[0, 0.03, -36]} rotation={[-Math.PI / 2, 0, 0]}>
         <circleGeometry args={[3.3, 24]} />
         <meshStandardMaterial
@@ -56,10 +116,32 @@ export function MemoryGarden({
           metalness={0.35}
         />
       </mesh>
+      <mesh ref={ripple1Ref} position={[0, 0.045, -36]} rotation={[-Math.PI / 2, 0, 0]}>
+        <ringGeometry args={[0.85, 0.98, 24]} />
+        <meshBasicMaterial color="#fff8ef" transparent opacity={0.4} />
+      </mesh>
+      <mesh ref={ripple2Ref} position={[0, 0.045, -36]} rotation={[-Math.PI / 2, 0, 0]}>
+        <ringGeometry args={[0.85, 0.98, 24]} />
+        <meshBasicMaterial color="#ffd6eb" transparent opacity={0.4} />
+      </mesh>
       <mesh position={[0, 0.04, -36]} rotation={[-Math.PI / 2, 0, 0]}>
         <ringGeometry args={[3.25, 3.65, 24]} />
         <meshStandardMaterial color="#e8dff5" roughness={0.85} />
       </mesh>
+
+      {/* Pondside Memory Bench */}
+      <CozyBench bench={BENCHES[1]} />
+
+      {/* Garden Pathway Lanterns */}
+      {GARDEN_LANTERNS.map((pos, i) => (
+        <PathwayLantern key={`gl-${i}`} position={pos} glowColor="#ffb8d9" />
+      ))}
+
+      {/* Drifting Cherry-Blossom Petals */}
+      <instancedMesh ref={petalsRef} args={[undefined, undefined, PETAL_COUNT]}>
+        <planeGeometry args={[0.22, 0.14]} />
+        <meshBasicMaterial color="#ffb8d9" side={THREE.DoubleSide} transparent opacity={0.88} />
+      </instancedMesh>
 
       {/* Glowing Trees */}
       {TREES.map((pos, idx) => (

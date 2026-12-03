@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { MEMORY_STONES } from '@/config/memories';
 import {
+  BENCHES,
   CAKE_SPOT,
   FUNFAIR_SPOTS,
   HEART_COLLECTIBLES,
@@ -68,6 +69,9 @@ export function LocalPlayer({
   const groundedRef = useRef(true);
   const rotYRef = useRef(Math.PI);
   const stepSoundCooldownRef = useRef(0);
+  const dustCooldownRef = useRef(0);
+  const wasGroundedRef = useRef(true);
+  const sittingBenchIdRef = useRef<string | null>(null);
   const blockedToastCooldownRef = useRef(0);
   const cakeWaitToastCooldownRef = useRef(0);
   const interactActionRef = useRef<(() => void) | null>(null);
@@ -115,6 +119,7 @@ export function LocalPlayer({
     const pos = posRef.current;
     const teleportTarget = store.teleportTarget;
     if (teleportTarget) {
+      sittingBenchIdRef.current = null;
       pos.set(teleportTarget.x, teleportTarget.y, teleportTarget.z);
       velYRef.current = 0;
       groundedRef.current = true;
@@ -126,6 +131,7 @@ export function LocalPlayer({
     let nextAnim: AnimationState = 'idle';
 
     if (hugTarget) {
+      sittingBenchIdRef.current = null;
       // Glide smoothly into hugging position
       pos.x = THREE.MathUtils.lerp(pos.x, hugTarget.x, 0.14);
       pos.z = THREE.MathUtils.lerp(pos.z, hugTarget.z, 0.14);
@@ -148,80 +154,119 @@ export function LocalPlayer({
 
       const mag = Math.hypot(moveX, moveZ);
       const isMoving = mag > 0.08;
-      const isRunning = inputState.run || mag > 0.92;
-      const speed = isRunning ? RUN_SPEED : WALK_SPEED;
 
-      let candidateX = pos.x;
-      let candidateZ = pos.z;
-
-      if (isMoving) {
-        const nx = moveX / Math.max(1, mag);
-        const nz = moveZ / Math.max(1, mag);
-        // Rotate movement relative to camera yaw (yaw=0 looks along -Z)
-        const cos = Math.cos(inputState.cameraYaw);
-        const sin = Math.sin(inputState.cameraYaw);
-        const worldDirX = nx * cos + nz * sin;
-        const worldDirZ = -nx * sin + nz * cos;
-
-        candidateX += worldDirX * speed * dt;
-        candidateZ += worldDirZ * speed * dt;
-
-        const targetRot = Math.atan2(worldDirX, worldDirZ);
-        let diff = targetRot - rotYRef.current;
-        while (diff > Math.PI) diff -= Math.PI * 2;
-        while (diff < -Math.PI) diff += Math.PI * 2;
-        rotYRef.current += diff * Math.min(1, dt * 12);
-
-        if (groundedRef.current && performance.now() - stepSoundCooldownRef.current > (isRunning ? 260 : 380)) {
-          stepSoundCooldownRef.current = performance.now();
-          soundManager.play('footstep');
-        }
+      if (sittingBenchIdRef.current && (isMoving || inputState.jumpPressed)) {
+        sittingBenchIdRef.current = null;
       }
 
-      const resolved = resolveWorldMovement(
-        { x: pos.x, y: pos.y, z: pos.z },
-        candidateX,
-        candidateZ,
-        room.world
-      );
+      const activeBench = sittingBenchIdRef.current
+        ? BENCHES.find((b) => b.id === sittingBenchIdRef.current) ?? null
+        : null;
 
-      pos.x = resolved.x;
-      pos.z = resolved.z;
-
-      if (resolved.blockedReason && performance.now() - blockedToastCooldownRef.current > 2800) {
-        blockedToastCooldownRef.current = performance.now();
-        showToast(resolved.blockedReason, 'magic');
-      }
-
-      // Vertical jump & gravity
-      if (inputState.jumpPressed && groundedRef.current) {
-        velYRef.current = JUMP_VELOCITY;
-        groundedRef.current = false;
-      }
-      velYRef.current += GRAVITY * dt;
-      pos.y += velYRef.current * dt;
-
-      if (pos.y <= resolved.groundY) {
-        pos.y = resolved.groundY;
+      if (activeBench) {
+        const seatOffset = role === 'yash' ? -0.52 : 0.52;
+        const seatX =
+          activeBench.position.x + Math.cos(activeBench.rotationY) * seatOffset;
+        const seatZ =
+          activeBench.position.z - Math.sin(activeBench.rotationY) * seatOffset;
+        pos.x = THREE.MathUtils.lerp(pos.x, seatX, 0.24);
+        pos.z = THREE.MathUtils.lerp(pos.z, seatZ, 0.24);
+        pos.y = THREE.MathUtils.lerp(pos.y, activeBench.seatY, 0.28);
+        rotYRef.current = activeBench.rotationY;
         velYRef.current = 0;
         groundedRef.current = true;
+        nextAnim = 'sit';
       } else {
-        groundedRef.current = false;
-      }
+        const isRunning = inputState.run || mag > 0.92;
+        const speed = isRunning ? RUN_SPEED : WALK_SPEED;
 
-      const activeEmote =
-        store.localEmote && store.localEmote.until > Date.now()
-          ? store.localEmote.animation
-          : null;
+        let candidateX = pos.x;
+        let candidateZ = pos.z;
 
-      if (!groundedRef.current) {
-        nextAnim = 'jump';
-      } else if (isMoving) {
-        nextAnim = isRunning ? 'run' : 'walk';
-      } else if (activeEmote) {
-        nextAnim = activeEmote;
-      } else {
-        nextAnim = 'idle';
+        if (isMoving) {
+          const nx = moveX / Math.max(1, mag);
+          const nz = moveZ / Math.max(1, mag);
+          // Rotate movement relative to camera yaw (yaw=0 looks along -Z)
+          const cos = Math.cos(inputState.cameraYaw);
+          const sin = Math.sin(inputState.cameraYaw);
+          const worldDirX = nx * cos + nz * sin;
+          const worldDirZ = -nx * sin + nz * cos;
+
+          candidateX += worldDirX * speed * dt;
+          candidateZ += worldDirZ * speed * dt;
+
+          const targetRot = Math.atan2(worldDirX, worldDirZ);
+          let diff = targetRot - rotYRef.current;
+          while (diff > Math.PI) diff -= Math.PI * 2;
+          while (diff < -Math.PI) diff += Math.PI * 2;
+          rotYRef.current += diff * Math.min(1, dt * 12);
+
+          if (
+            groundedRef.current &&
+            performance.now() - stepSoundCooldownRef.current > (isRunning ? 260 : 380)
+          ) {
+            stepSoundCooldownRef.current = performance.now();
+            soundManager.play('footstep');
+          }
+
+          if (
+            groundedRef.current &&
+            performance.now() - dustCooldownRef.current > (isRunning ? 280 : 480)
+          ) {
+            dustCooldownRef.current = performance.now();
+            addFloatingEffect('dust', { x: pos.x, y: pos.y + 0.05, z: pos.z });
+          }
+        }
+
+        const resolved = resolveWorldMovement(
+          { x: pos.x, y: pos.y, z: pos.z },
+          candidateX,
+          candidateZ,
+          room.world
+        );
+
+        pos.x = resolved.x;
+        pos.z = resolved.z;
+
+        if (resolved.blockedReason && performance.now() - blockedToastCooldownRef.current > 2800) {
+          blockedToastCooldownRef.current = performance.now();
+          showToast(resolved.blockedReason, 'magic');
+        }
+
+        // Vertical jump & gravity
+        if (inputState.jumpPressed && groundedRef.current) {
+          velYRef.current = JUMP_VELOCITY;
+          groundedRef.current = false;
+        }
+        velYRef.current += GRAVITY * dt;
+        pos.y += velYRef.current * dt;
+
+        if (pos.y <= resolved.groundY) {
+          pos.y = resolved.groundY;
+          velYRef.current = 0;
+          groundedRef.current = true;
+          if (!wasGroundedRef.current) {
+            addFloatingEffect('dust', { x: pos.x, y: pos.y + 0.08, z: pos.z });
+          }
+        } else {
+          groundedRef.current = false;
+        }
+        wasGroundedRef.current = groundedRef.current;
+
+        const activeEmote =
+          store.localEmote && store.localEmote.until > Date.now()
+            ? store.localEmote.animation
+            : null;
+
+        if (!groundedRef.current) {
+          nextAnim = 'jump';
+        } else if (isMoving) {
+          nextAnim = isRunning ? 'run' : 'walk';
+        } else if (activeEmote) {
+          nextAnim = activeEmote;
+        } else {
+          nextAnim = 'idle';
+        }
       }
     }
 
@@ -330,6 +375,28 @@ export function LocalPlayer({
       bestDist = photoDist;
       nearestPrompt = { id: 'photo-spot', label: 'Take Funfair Snapshot' };
       nearestAction = onOpenPhotoSpot;
+    }
+
+    // Benches (Sit Together / Stand Up)
+    if (sittingBenchIdRef.current) {
+      nearestPrompt = { id: 'stand-up', label: 'Stand Up' };
+      nearestAction = () => {
+        sittingBenchIdRef.current = null;
+        soundManager.play('click');
+      };
+    } else {
+      for (const bench of BENCHES) {
+        const d = Math.hypot(pos.x - bench.position.x, pos.z - bench.position.z);
+        if (d < Math.min(bestDist, 2.8)) {
+          bestDist = d;
+          nearestPrompt = { id: bench.id, label: `Sit on ${bench.label}` };
+          nearestAction = () => {
+            sittingBenchIdRef.current = bench.id;
+            soundManager.play('click');
+            showToast('Sitting together — enjoy the view!', 'love');
+          };
+        }
+      }
     }
 
     interactActionRef.current = nearestAction;

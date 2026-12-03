@@ -26,13 +26,13 @@
             "position": {
               "x": { ".validate": "newData.isNumber() && newData.val() >= -150 && newData.val() <= 150" },
               "y": { ".validate": "newData.isNumber() && newData.val() >= -30 && newData.val() <= 80" },
-              "z": { ".validate": "newData.isNumber() && newData.val() >= -180 && newData.val() <= 240" }
+              "z": { ".validate": "newData.isNumber() && newData.val() >= -220 && newData.val() <= 240" }
             },
             "rotation": {
               ".validate": "newData.isNumber() && newData.val() >= -20 && newData.val() <= 20"
             },
             "animation": {
-              ".validate": "newData.isString() && (newData.val() === 'idle' || newData.val() === 'walk' || newData.val() === 'run' || newData.val() === 'jump' || newData.val() === 'wave' || newData.val() === 'dance' || newData.val() === 'hug' || newData.val() === 'celebrate')"
+              ".validate": "newData.isString() && (newData.val() === 'idle' || newData.val() === 'walk' || newData.val() === 'run' || newData.val() === 'jump' || newData.val() === 'wave' || newData.val() === 'dance' || newData.val() === 'hug' || newData.val() === 'celebrate' || newData.val() === 'sit')"
             },
             "area": {
               ".validate": "newData.isString() && (newData.val() === 'welcome' || newData.val() === 'garden' || newData.val() === 'bridge' || newData.val() === 'funfair' || newData.val() === 'kingdom')"

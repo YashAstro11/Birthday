@@ -8,7 +8,8 @@ export type AnimationState =
   | 'wave'
   | 'dance'
   | 'hug'
-  | 'celebrate';
+  | 'celebrate'
+  | 'sit';
 
 export type EmoteType = 'wave' | 'heart' | 'dance' | 'celebrate' | 'hug';
 
@@ -70,7 +71,7 @@ export type ActiveModal =
 
 export interface FloatingEffectItem {
   id: string;
-  kind: 'heart' | 'star' | 'sparkle' | 'hug';
+  kind: 'heart' | 'star' | 'sparkle' | 'hug' | 'dust';
   position: PlayerPosition;
   createdAt: number;
 }

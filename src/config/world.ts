@@ -139,4 +139,29 @@ export const CAKE_SPOT = {
   countdownSeconds: 3,
 };
 
+export interface BenchConfig {
+  id: string;
+  label: string;
+  position: PlayerPosition;
+  rotationY: number;
+  seatY: number;
+}
+
+export const BENCHES: BenchConfig[] = [
+  {
+    id: 'bench-welcome',
+    label: 'Sunset Lookout Bench',
+    position: { x: -5.4, y: 0, z: 9.8 },
+    rotationY: 0.25,
+    seatY: 0.26,
+  },
+  {
+    id: 'bench-garden',
+    label: 'Pondside Memory Bench',
+    position: { x: 0, y: 0, z: -31.2 },
+    rotationY: Math.PI,
+    seatY: 0.26,
+  },
+];
+
 export const STARRY_BRIDGE_COMPLETE_MESSAGE = 'Every little star brought us closer.';

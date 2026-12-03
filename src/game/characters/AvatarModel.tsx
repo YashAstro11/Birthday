@@ -4,6 +4,8 @@ import { Billboard, RoundedBox, Text } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
 import { useRef } from 'react';
 import * as THREE from 'three';
+import { localPlayerTransform } from '@/game/controls/inputState';
+import { useGameStore } from '@/store/gameStore';
 import { AnimationState, PlayerRole } from '@/types/game';
 
 interface AvatarModelProps {
@@ -128,6 +130,18 @@ export function AvatarModel({
         rLegX = -Math.sin(t * 9) * 0.25;
         break;
       }
+      case 'sit': {
+        bodyY = -0.26 + Math.sin(t * 1.8) * 0.015;
+        bodyTiltX = -0.04;
+        headTiltZ = Math.sin(t * 1.1) * 0.04;
+        lLegX = -1.35;
+        rLegX = -1.35;
+        lArmX = -0.55;
+        rArmX = -0.55;
+        lArmZ = 0.12;
+        rArmZ = -0.12;
+        break;
+      }
       case 'idle':
       default: {
         bodyY = Math.sin(t * 2.2) * 0.03;
@@ -138,10 +152,41 @@ export function AvatarModel({
       }
     }
 
+    // Gentle head turn toward partner when standing or sitting close together
+    let headTurnY = 0;
+    if (showLabel && (animation === 'idle' || animation === 'wave' || animation === 'sit')) {
+      const store = useGameStore.getState();
+      const partnerRole: PlayerRole = role === 'yash' ? 'mukku' : 'yash';
+      const partner = store.room?.players?.[partnerRole];
+      if (partner?.connected && partner.position) {
+        const isLocal = store.localRole === role;
+        const selfPos = isLocal
+          ? localPlayerTransform.position
+          : store.room?.players?.[role]?.position;
+        const selfRot = isLocal
+          ? localPlayerTransform.rotation
+          : store.room?.players?.[role]?.rotation ?? 0;
+
+        if (selfPos) {
+          const dx = partner.position.x - selfPos.x;
+          const dz = partner.position.z - selfPos.z;
+          const dist = Math.hypot(dx, dz);
+          if (dist > 0.25 && dist < 6.0) {
+            const worldAngle = Math.atan2(dx, dz);
+            let relAngle = worldAngle - selfRot;
+            while (relAngle > Math.PI) relAngle -= Math.PI * 2;
+            while (relAngle < -Math.PI) relAngle += Math.PI * 2;
+            headTurnY = THREE.MathUtils.clamp(relAngle, -0.65, 0.65);
+          }
+        }
+      }
+    }
+
     const lerpRate = 0.22;
     body.position.y = THREE.MathUtils.lerp(body.position.y, bodyY, lerpRate);
     body.rotation.x = THREE.MathUtils.lerp(body.rotation.x, bodyTiltX, lerpRate);
     body.rotation.y = THREE.MathUtils.lerp(body.rotation.y, bodyRotY, lerpRate);
+    head.rotation.y = THREE.MathUtils.lerp(head.rotation.y, headTurnY, 0.12);
     head.rotation.z = THREE.MathUtils.lerp(head.rotation.z, headTiltZ, lerpRate);
     head.rotation.x = THREE.MathUtils.lerp(head.rotation.x, headTiltX, lerpRate);
     lArm.rotation.x = THREE.MathUtils.lerp(lArm.rotation.x, lArmX, lerpRate);

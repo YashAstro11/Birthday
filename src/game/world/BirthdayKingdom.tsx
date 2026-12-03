@@ -6,6 +6,7 @@ import { useRef } from 'react';
 import * as THREE from 'three';
 import { CAKE_SPOT } from '@/config/world';
 import { useGameStore } from '@/store/gameStore';
+import { PathwayLantern } from './WorldProps';
 
 const FIREWORK_ORIGINS: Array<{ pos: [number, number, number]; color: string; phase: number }> = [
   { pos: [-8, 12, -176], color: '#ffd86b', phase: 0 },
@@ -95,6 +96,13 @@ export function BirthdayKingdom() {
           emissiveIntensity={0.28}
         />
       </mesh>
+
+      {/* Golden Pathway Lanterns */}
+      {[-2.6, 2.6].map((lx) =>
+        [-154, -160, -166].map((lz) => (
+          <PathwayLantern key={`kl-${lx}-${lz}`} position={[lx, 0, lz]} glowColor="#ffd86b" />
+        ))
+      )}
 
       {/* Castle Gate (Locked until 3 Stars + 5 Hearts) */}
       <group position={[0, 0, -149.5]}>

@@ -119,27 +119,56 @@ function FloatingBurst({
   position,
   createdAt,
 }: {
-  kind: 'heart' | 'star' | 'sparkle' | 'hug';
+  kind: 'heart' | 'star' | 'sparkle' | 'hug' | 'dust';
   position: { x: number; y: number; z: number };
   createdAt: number;
 }) {
   const groupRef = useRef<THREE.Group>(null);
+  const isDust = kind === 'dust';
   const color =
     kind === 'heart' || kind === 'hug'
       ? '#ff6fa5'
       : kind === 'star'
         ? '#ffd86b'
-        : '#d8c7ff';
+        : isDust
+          ? '#fff3e6'
+          : '#d8c7ff';
 
   useFrame(() => {
     const g = groupRef.current;
     if (!g) return;
     const elapsed = (Date.now() - createdAt) / 1000;
+    if (isDust) {
+      g.position.y = position.y + elapsed * 0.45;
+      const expand = 0.65 + elapsed * 1.1;
+      const fade = Math.max(0.01, 1 - elapsed / 0.9);
+      g.scale.set(expand * fade, fade * 0.85, expand * fade);
+      return;
+    }
     g.position.y = position.y + elapsed * 1.15;
     g.rotation.y = elapsed * 2.5;
     const scale = Math.max(0.01, 1 - elapsed / 2.6);
     g.scale.setScalar(scale);
   });
+
+  if (isDust) {
+    return (
+      <group ref={groupRef} position={[position.x, position.y, position.z]}>
+        {[0, 1, 2].map((i) => {
+          const angle = (i / 3) * Math.PI * 2;
+          return (
+            <mesh
+              key={i}
+              position={[Math.cos(angle) * 0.24, i * 0.04, Math.sin(angle) * 0.24]}
+            >
+              <dodecahedronGeometry args={[0.1, 0]} />
+              <meshBasicMaterial color={color} transparent opacity={0.55} />
+            </mesh>
+          );
+        })}
+      </group>
+    );
+  }
 
   return (
     <group ref={groupRef} position={[position.x, position.y, position.z]}>
