@@ -5,6 +5,7 @@
     "rooms": {
       "$roomId": {
         ".read": "auth != null && $roomId.matches(/^[A-Z0-9-]{4,24}$/) && (!data.exists() || data.child('players/yash/uid').val() === auth.uid || data.child('players/mukku/uid').val() === auth.uid || !data.child('players/yash/uid').exists() || !data.child('players/mukku/uid').exists() || data.child('players/yash/connected').val() === false || data.child('players/mukku/connected').val() === false)",
+        ".write": "auth != null && !data.exists() && $roomId.matches(/^[A-Z0-9-]{4,24}$/)",
         "createdAt": {
           ".write": "auth != null && !data.exists()",
           ".validate": "newData.isNumber()"

@@ -110,17 +110,11 @@ export async function createRoom(role: PlayerRole, uid: string): Promise<string>
     lastSeen: serverTimestamp(),
   };
 
-  await set(roomRef, {
+  await update(roomRef, {
     createdAt: serverTimestamp(),
     status: 'waiting',
-    players: {
-      [role]: initialPlayer,
-    },
+    [`players/${role}`]: initialPlayer,
     world: createDefaultWorld(),
-    interactions: {
-      hugRequest: null,
-      lastEmote: null,
-    },
   });
 
   return roomId;

@@ -200,6 +200,8 @@ export function LocalPlayer({
           while (diff > Math.PI) diff -= Math.PI * 2;
           while (diff < -Math.PI) diff += Math.PI * 2;
           rotYRef.current += diff * Math.min(1, dt * 12);
+          while (rotYRef.current > Math.PI) rotYRef.current -= Math.PI * 2;
+          while (rotYRef.current < -Math.PI) rotYRef.current += Math.PI * 2;
 
           if (
             groundedRef.current &&
