@@ -7,9 +7,11 @@ import { MEMORY_STONES } from '@/config/memories';
 import {
   BENCHES,
   CAKE_SPOT,
+  DOWNTOWN_SPOTS,
   FUNFAIR_SPOTS,
   HEART_COLLECTIBLES,
   HOME_SPOT,
+  RIDES_CONFIG,
   SPAWN_POSITIONS,
   STAR_COLLECTIBLES,
   WELCOME_SIGN,
@@ -79,6 +81,7 @@ export function LocalPlayer({
   const dustCooldownRef = useRef(0);
   const wasGroundedRef = useRef(true);
   const sittingBenchIdRef = useRef<string | null>(null);
+  const ridingRideRef = useRef<'ferris' | 'carousel' | null>(null);
   const blockedToastCooldownRef = useRef(0);
   const cakeWaitToastCooldownRef = useRef(0);
   const interactActionRef = useRef<(() => void) | null>(null);
@@ -128,6 +131,7 @@ export function LocalPlayer({
     const teleportTarget = store.teleportTarget;
     if (teleportTarget) {
       sittingBenchIdRef.current = null;
+      ridingRideRef.current = null;
       pos.set(teleportTarget.x, teleportTarget.y, teleportTarget.z);
       velYRef.current = 0;
       groundedRef.current = true;
@@ -143,6 +147,7 @@ export function LocalPlayer({
 
     if (hugTarget) {
       sittingBenchIdRef.current = null;
+      ridingRideRef.current = null;
       // Glide smoothly into hugging position
       pos.x = THREE.MathUtils.lerp(pos.x, hugTarget.x, 0.14);
       pos.z = THREE.MathUtils.lerp(pos.z, hugTarget.z, 0.14);
@@ -170,11 +175,48 @@ export function LocalPlayer({
         sittingBenchIdRef.current = null;
       }
 
+      if (ridingRideRef.current && inputState.jumpPressed) {
+        const exitPos =
+          ridingRideRef.current === 'ferris'
+            ? RIDES_CONFIG.ferris.exitPos
+            : RIDES_CONFIG.carousel.exitPos;
+        ridingRideRef.current = null;
+        pos.set(exitPos.x, exitPos.y, exitPos.z);
+      }
+
       const activeBench = sittingBenchIdRef.current
         ? BENCHES.find((b) => b.id === sittingBenchIdRef.current) ?? null
         : null;
 
-      if (activeBench) {
+      if (ridingRideRef.current === 'ferris') {
+        const syncSec = Date.now() / 1000;
+        const gondolaIdx = role === 'yash' ? 0 : 1;
+        const angle =
+          syncSec * RIDES_CONFIG.ferris.speed + (gondolaIdx / 6) * Math.PI * 2;
+        const gx = RIDES_CONFIG.ferris.cx + Math.cos(angle) * RIDES_CONFIG.ferris.radius;
+        const gy =
+          RIDES_CONFIG.ferris.cy + Math.sin(angle) * RIDES_CONFIG.ferris.radius - 0.35;
+        pos.set(gx, gy, RIDES_CONFIG.ferris.cz);
+        rotYRef.current = 0;
+        velYRef.current = 0;
+        groundedRef.current = true;
+        nextAnim = 'sit';
+      } else if (ridingRideRef.current === 'carousel') {
+        const syncSec = Date.now() / 1000;
+        const slotIdx = role === 'yash' ? 0 : 2;
+        const baseA = (slotIdx / 4) * Math.PI * 2;
+        const carouselRot = syncSec * RIDES_CONFIG.carousel.speed;
+        const worldAngle = baseA - carouselRot;
+        const cx =
+          RIDES_CONFIG.carousel.cx + Math.cos(worldAngle) * RIDES_CONFIG.carousel.radius;
+        const cz =
+          RIDES_CONFIG.carousel.cz + Math.sin(worldAngle) * RIDES_CONFIG.carousel.radius;
+        pos.set(cx, RIDES_CONFIG.carousel.seatY, cz);
+        rotYRef.current = -worldAngle;
+        velYRef.current = 0;
+        groundedRef.current = true;
+        nextAnim = 'sit';
+      } else if (activeBench) {
         const seatOffset = role === 'yash' ? -0.52 : 0.52;
         const seatX =
           activeBench.position.x + Math.cos(activeBench.rotationY) * seatOffset;
@@ -419,30 +461,114 @@ export function LocalPlayer({
         };
       }
 
-      // Benches (Sit Together / Stand Up)
-      if (sittingBenchIdRef.current) {
-        nearestPrompt = { id: 'stand-up', label: 'Stand Up' };
+      // Sky Tower Rooftop Elevator (Downstairs <-> Rooftop y=7.5)
+      const elevDownDist = Math.hypot(
+        pos.x - DOWNTOWN_SPOTS.elevatorDown.x,
+        pos.z - DOWNTOWN_SPOTS.elevatorDown.z
+      );
+      if (pos.y < 3 && elevDownDist < 2.2) {
+        nearestPrompt = { id: 'elev-up', label: 'Ride Elevator to Rooftop' };
         nearestAction = () => {
-          sittingBenchIdRef.current = null;
+          soundManager.play('collect');
+          pos.set(
+            DOWNTOWN_SPOTS.rooftopSpawn.x,
+            DOWNTOWN_SPOTS.rooftopSpawn.y,
+            DOWNTOWN_SPOTS.rooftopSpawn.z
+          );
+          velYRef.current = 0;
+          showToast('Skyline Rooftop Observatory!', 'magic');
+        };
+      }
+
+      const elevUpDist = Math.hypot(
+        pos.x - DOWNTOWN_SPOTS.elevatorUp.x,
+        pos.z - DOWNTOWN_SPOTS.elevatorUp.z
+      );
+      if (pos.y > 4.5 && elevUpDist < 2.2) {
+        nearestPrompt = { id: 'elev-down', label: 'Elevator Down to Street' };
+        nearestAction = () => {
+          soundManager.play('click');
+          pos.set(
+            DOWNTOWN_SPOTS.skyTowerLobby.x - 1.5,
+            0,
+            DOWNTOWN_SPOTS.skyTowerLobby.z
+          );
+          velYRef.current = 0;
+        };
+      }
+
+      // Rideable Ferris Wheel & Carousel
+      if (ridingRideRef.current) {
+        nearestPrompt = {
+          id: 'exit-ride',
+          label:
+            ridingRideRef.current === 'ferris'
+              ? 'Exit Ferris Wheel'
+              : 'Exit Carousel',
+        };
+        nearestAction = () => {
+          const exitPos =
+            ridingRideRef.current === 'ferris'
+              ? RIDES_CONFIG.ferris.exitPos
+              : RIDES_CONFIG.carousel.exitPos;
+          ridingRideRef.current = null;
+          pos.set(exitPos.x, exitPos.y, exitPos.z);
           soundManager.play('click');
         };
       } else {
-        for (const bench of BENCHES) {
-          if (
-            bench.id === 'bench-home-sofa' &&
-            room.home?.decor?.coupleSofa === false
-          ) {
-            continue;
-          }
-          const d = Math.hypot(pos.x - bench.position.x, pos.z - bench.position.z);
-          if (d < Math.min(bestDist, 2.8)) {
-            bestDist = d;
-            nearestPrompt = { id: bench.id, label: `Sit on ${bench.label}` };
-            nearestAction = () => {
-              sittingBenchIdRef.current = bench.id;
-              soundManager.play('click');
-              showToast('Sitting together — enjoy the view!', 'love');
-            };
+        const ferrisDist = Math.hypot(
+          pos.x - RIDES_CONFIG.ferris.cx,
+          pos.z - RIDES_CONFIG.ferris.cz
+        );
+        if (ferrisDist < 4.5) {
+          nearestPrompt = { id: 'ride-ferris', label: 'Ride Ferris Wheel' };
+          nearestAction = () => {
+            ridingRideRef.current = 'ferris';
+            soundManager.play('collect');
+            showToast('Enjoy the skyline view from the Ferris Wheel!', 'love');
+          };
+        }
+
+        const carouselDist = Math.hypot(
+          pos.x - RIDES_CONFIG.carousel.cx,
+          pos.z - RIDES_CONFIG.carousel.cz
+        );
+        if (carouselDist < 4.5) {
+          nearestPrompt = { id: 'ride-carousel', label: 'Ride Carousel' };
+          nearestAction = () => {
+            ridingRideRef.current = 'carousel';
+            soundManager.play('collect');
+            showToast('Wheee! Spinning on the Carousel!', 'love');
+          };
+        }
+      }
+
+      // Benches (Sit Together / Stand Up)
+      if (!ridingRideRef.current) {
+        if (sittingBenchIdRef.current) {
+          nearestPrompt = { id: 'stand-up', label: 'Stand Up' };
+          nearestAction = () => {
+            sittingBenchIdRef.current = null;
+            soundManager.play('click');
+          };
+        } else {
+          for (const bench of BENCHES) {
+            if (
+              bench.id === 'bench-home-sofa' &&
+              room.home?.decor?.coupleSofa === false
+            ) {
+              continue;
+            }
+            const d = Math.hypot(pos.x - bench.position.x, pos.z - bench.position.z);
+            if (d < Math.min(bestDist, 2.8)) {
+              bestDist = d;
+              nearestPrompt = { id: bench.id, label: `Sit on ${bench.label}` };
+              nearestAction = () => {
+                sittingBenchIdRef.current = bench.id;
+                soundManager.play('click');
+                showToast('Sitting together — enjoy the view!', 'love');
+              };
+            }
           }
         }
       }

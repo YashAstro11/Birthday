@@ -184,4 +184,49 @@ export const HOME_SPOT = {
   signSpot: { x: -16.8, y: 0, z: 2.0 } as PlayerPosition,
 };
 
+export const DOWNTOWN_SPOTS = {
+  skyTowerLobby: { x: 26.0, y: 0, z: -6.0 } as PlayerPosition,
+  elevatorDown: { x: 28.2, y: 0, z: -6.0 } as PlayerPosition,
+  elevatorUp: { x: 28.2, y: 7.5, z: -6.0 } as PlayerPosition,
+  rooftopSpawn: { x: 25.5, y: 7.5, z: -6.0 } as PlayerPosition,
+  fountain: { x: 23.5, y: 0, z: 7.5 } as PlayerPosition,
+};
+
+export const RIDES_CONFIG = {
+  ferris: {
+    cx: -11.5,
+    cy: 6.8,
+    cz: -122,
+    radius: 4.4,
+    speed: 0.28,
+    exitPos: { x: -11.5, y: 0, z: -117.2 } as PlayerPosition,
+  },
+  carousel: {
+    cx: 11.5,
+    cz: -120,
+    radius: 2.2,
+    speed: 0.65,
+    seatY: 1.35,
+    exitPos: { x: 11.5, y: 0, z: -115.6 } as PlayerPosition,
+  },
+};
+
+export interface CityLandmark {
+  id: string;
+  label: string;
+  areaId: AreaId;
+  position: PlayerPosition;
+  color: string;
+}
+
+export const CITY_LANDMARKS: CityLandmark[] = [
+  { id: 'home', label: 'Our Home ♥', areaId: 'welcome', position: { x: -17.0, y: 0, z: 4.5 }, color: '#ffb8d9' },
+  { id: 'welcome', label: 'Welcome Plaza', areaId: 'welcome', position: { x: 0, y: 0, z: 5.5 }, color: '#a9dcff' },
+  { id: 'downtown', label: 'Downtown Sky Tower', areaId: 'welcome', position: { x: 20.5, y: 0, z: 2.0 }, color: '#ffd86b' },
+  { id: 'garden', label: 'Memory Park', areaId: 'garden', position: { x: 0, y: 0, z: -29.0 }, color: '#b8f2e6' },
+  { id: 'bridge', label: 'Starry Skyway', areaId: 'bridge', position: { x: 0, y: 0.5, z: -58.0 }, color: '#9b7ede' },
+  { id: 'funfair', label: 'Love Funfair', areaId: 'funfair', position: { x: 0, y: 0, z: -116.0 }, color: '#ff8fb1' },
+  { id: 'kingdom', label: 'Birthday Castle', areaId: 'kingdom', position: { x: 0, y: 0, z: -162.0 }, color: '#ffd86b' },
+];
+
 export const STARRY_BRIDGE_COMPLETE_MESSAGE = 'Every little star brought us closer.';

@@ -11,6 +11,8 @@ import {
   Gift,
   Heart,
   Home,
+  MapPin,
+  Navigation,
   Paintbrush,
   Sparkles,
   Users,
@@ -18,9 +20,10 @@ import {
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { PHOTO_SPOT_CONTENT } from '@/config/memories';
-import { HOME_SPOT, SPAWN_POSITIONS } from '@/config/world';
+import { CITY_LANDMARKS, HOME_SPOT, SPAWN_POSITIONS } from '@/config/world';
 import { createDefaultHome } from '@/firebase/rooms';
 import { soundManager } from '@/game/audio/soundManager';
+import { localPlayerTransform } from '@/game/controls/inputState';
 import { useGameStore } from '@/store/gameStore';
 import { PlayerRole } from '@/types/game';
 import {
@@ -61,7 +64,8 @@ export function GameModals({
     activeModal?.type === 'invite' ||
     activeModal?.type === 'settings' ||
     activeModal?.type === 'hideAndSeek' ||
-    activeModal?.type === 'decorateHome';
+    activeModal?.type === 'decorateHome' ||
+    activeModal?.type === 'cityMap';
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -685,6 +689,159 @@ export function GameModals({
                   >
                     Done Decorating
                   </button>
+                </div>
+              </div>
+            );
+          })()}
+        </div>
+      )}
+
+      {activeModal?.type === 'cityMap' && (
+        <div>
+          <div className="mb-3 flex items-center justify-between">
+            <h1 id={headingId} className="text-lg font-semibold flex items-center gap-2">
+              <MapPin className="h-5 w-5 text-[#ffd86b]" />
+              The Mukku City Map
+            </h1>
+            <button
+              type="button"
+              onClick={handleClose}
+              aria-label="Close city map"
+              className="flex h-8 w-8 items-center justify-center rounded-full bg-white/10 hover:bg-white/20"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+
+          {(() => {
+            const myPos = localPlayerTransform.position;
+            const partnerRole: PlayerRole = localRole === 'yash' ? 'mukku' : 'yash';
+            const partner = room?.players?.[partnerRole];
+            const hsLocked =
+              room?.hideAndSeek?.phase === 'hiding' ||
+              room?.hideAndSeek?.phase === 'seeking';
+            const unlocked = room?.world?.unlockedAreas;
+
+            const isLandmarkUnlocked = (areaId: string) => {
+              if (areaId === 'funfair') return Boolean(unlocked?.funfair);
+              if (areaId === 'kingdom') return Boolean(unlocked?.kingdom || room?.world?.birthdayUnlocked);
+              return true;
+            };
+
+            return (
+              <div className="space-y-3">
+                <div className="rounded-2xl border border-white/20 bg-[#181030] p-2 overflow-hidden">
+                  <svg viewBox="-46 -198 94 220" className="w-full h-56 sm:h-64">
+                    {/* Districts */}
+                    <rect x={-30.5} y={-2} width={17.7} height={13.5} rx={2} fill="#88c9a1" opacity={0.85} />
+                    <rect x={-27.7} y={0.3} width={9.4} height={8.4} rx={1} fill="#ffb8d9" />
+                    <circle cx={0} cy={0} r={15.2} fill="#9ed9b5" opacity={0.85} />
+                    <rect x={12.8} y={-15} width={29.7} height={31} rx={2} fill="#c4b8e8" opacity={0.9} />
+                    <rect x={22} y={-10} width={8} height={8} fill="#ffd86b" />
+                    <rect x={-3.2} y={-22.5} width={6.4} height={9.5} fill="#e6cbb8" />
+                    <circle cx={0} cy={-36} r={15.2} fill="#9ed9b5" opacity={0.85} />
+                    <circle cx={0} cy={-36} r={3.3} fill="#83c9ff" />
+                    {/* Underground tunnel dotted path */}
+                    <line
+                      x1={3}
+                      y1={10}
+                      x2={3}
+                      y2={-40}
+                      stroke="#ffd86b"
+                      strokeWidth={1.2}
+                      strokeDasharray="3 3"
+                      opacity={0.55}
+                    />
+                    {/* Starry Bridge */}
+                    <rect x={-3.3} y={-104.5} width={6.6} height={52} fill="#5e4bb0" />
+                    <circle cx={-7} cy={-64} r={3.6} fill="#6b56c2" />
+                    <circle cx={7} cy={-78} r={3.6} fill="#6b56c2" />
+                    {/* Love Funfair */}
+                    <rect x={-17.5} y={-140.5} width={35} height={37} rx={2} fill="#f2b8d8" opacity={0.88} />
+                    {/* Birthday Kingdom */}
+                    <rect x={-3.4} y={-153.5} width={6.8} height={14} fill="#ffe4f2" />
+                    <circle cx={0} cy={-172} r={19.2} fill="#dec2ff" opacity={0.9} />
+
+                    {/* District Labels */}
+                    <text x={-23} y={16} fontSize={5.5} fill="#ffb8d9" textAnchor="middle">
+                      Our Home
+                    </text>
+                    <text x={0} y={19} fontSize={5.5} fill="#fff8ef" textAnchor="middle">
+                      Welcome
+                    </text>
+                    <text x={28} y={20} fontSize={5.5} fill="#ffd86b" textAnchor="middle">
+                      Downtown
+                    </text>
+                    <text x={20} y={-35} fontSize={5.5} fill="#b8f2e6" textAnchor="start">
+                      Memory Park
+                    </text>
+                    <text x={12} y={-76} fontSize={5.5} fill="#d8c7ff" textAnchor="start">
+                      Starry Skyway
+                    </text>
+                    <text x={21} y={-120} fontSize={5.5} fill="#ff8fb1" textAnchor="start">
+                      Funfair
+                    </text>
+                    <text x={22} y={-170} fontSize={5.5} fill="#ffd86b" textAnchor="start">
+                      Castle
+                    </text>
+
+                    {/* Partner Pin (hidden during Hide & Seek) */}
+                    {!hsLocked && partner?.connected && partner.position && (
+                      <circle
+                        cx={partner.position.x}
+                        cy={partner.position.z}
+                        r={3.5}
+                        fill={partnerRole === 'yash' ? '#8fb8ff' : '#ffb8d9'}
+                        stroke="#ffffff"
+                        strokeWidth={1.4}
+                      />
+                    )}
+
+                    {/* My Live Pin */}
+                    <circle
+                      cx={myPos.x}
+                      cy={myPos.z}
+                      r={4.2}
+                      fill={localRole === 'yash' ? '#8fb8ff' : '#ffb8d9'}
+                      stroke="#ffd86b"
+                      strokeWidth={1.8}
+                    />
+                  </svg>
+                </div>
+
+                <div>
+                  <div className="mb-2 flex items-center justify-between text-xs text-[#ffeaf4]/80">
+                    <span className="font-semibold text-[#ffd86b] uppercase tracking-wider">
+                      Fast Travel Waypoints
+                    </span>
+                    {hsLocked && (
+                      <span className="text-[11px] text-amber-200">
+                        Locked during Hide &amp; Seek
+                      </span>
+                    )}
+                  </div>
+                  <div className="grid grid-cols-2 gap-2 max-h-40 overflow-y-auto pr-1">
+                    {CITY_LANDMARKS.map((lm) => {
+                      const canTravel = !hsLocked && isLandmarkUnlocked(lm.areaId);
+                      return (
+                        <button
+                          key={lm.id}
+                          type="button"
+                          disabled={!canTravel}
+                          onClick={() => {
+                            setTeleportTarget({ ...lm.position });
+                            handleClose();
+                            soundManager.play('collect');
+                            showToast(`Arrived at ${lm.label}!`, 'magic');
+                          }}
+                          className="flex items-center gap-2 rounded-xl border border-white/15 bg-white/10 px-3 py-2 text-left text-xs font-medium text-[#fff8ef] hover:bg-white/20 disabled:opacity-40"
+                        >
+                          <Navigation className="h-3.5 w-3.5 shrink-0" style={{ color: lm.color }} />
+                          <span className="truncate">{lm.label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
               </div>
             );

@@ -69,6 +69,7 @@ export type ActiveModal =
   | { type: 'settings' }
   | { type: 'hideAndSeek' }
   | { type: 'decorateHome' }
+  | { type: 'cityMap' }
   | null;
 
 export interface FloatingEffectItem {

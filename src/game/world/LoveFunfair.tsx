@@ -4,7 +4,7 @@ import { RoundedBox, Text } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
 import { useRef } from 'react';
 import * as THREE from 'three';
-import { FUNFAIR_SPOTS, HEART_COLLECTIBLES } from '@/config/world';
+import { FUNFAIR_SPOTS, HEART_COLLECTIBLES, RIDES_CONFIG } from '@/config/world';
 import { useGameStore } from '@/store/gameStore';
 import { WalkInBuilding } from './WalkInBuilding';
 import { HidingBush } from './WorldProps';
@@ -30,16 +30,22 @@ export function LoveFunfair({
   const dancedTogether = useGameStore((s) => s.room?.world?.dancedTogether);
 
   const ferrisWheelRef = useRef<THREE.Group>(null);
+  const gondolaRefs = useRef<Array<THREE.Mesh | null>>([]);
   const carouselRef = useRef<THREE.Group>(null);
   const heartsRef = useRef<THREE.Group>(null);
 
   useFrame(({ clock }) => {
     const t = clock.getElapsedTime();
+    const syncSec = Date.now() / 1000;
+    const wheelAngle = syncSec * RIDES_CONFIG.ferris.speed;
     if (ferrisWheelRef.current) {
-      ferrisWheelRef.current.rotation.z = t * 0.28;
+      ferrisWheelRef.current.rotation.z = wheelAngle;
     }
+    gondolaRefs.current.forEach((g) => {
+      if (g) g.rotation.z = -wheelAngle;
+    });
     if (carouselRef.current) {
-      carouselRef.current.rotation.y = t * 0.65;
+      carouselRef.current.rotation.y = syncSec * RIDES_CONFIG.carousel.speed;
     }
     if (heartsRef.current) {
       heartsRef.current.children.forEach((child, idx) => {
@@ -109,6 +115,9 @@ export function LoveFunfair({
                   <meshStandardMaterial color="#fff8ef" />
                 </mesh>
                 <RoundedBox
+                  ref={(el) => {
+                    gondolaRefs.current[i] = el;
+                  }}
                   args={[0.9, 0.8, 0.8]}
                   radius={0.12}
                   position={[gx, gy, 0]}
@@ -123,6 +132,15 @@ export function LoveFunfair({
             );
           })}
         </group>
+        <Text
+          position={[0, 1.4, 2.8]}
+          fontSize={0.22}
+          color="#fff8ef"
+          outlineWidth={0.02}
+          outlineColor="#4b295e"
+        >
+          Ride Ferris Wheel (E)
+        </Text>
       </group>
 
       {/* Carousel (Right) */}
@@ -157,6 +175,15 @@ export function LoveFunfair({
             );
           })}
         </group>
+        <Text
+          position={[0, 1.4, 3.6]}
+          fontSize={0.22}
+          color="#fff8ef"
+          outlineWidth={0.02}
+          outlineColor="#4b295e"
+        >
+          Ride Carousel (E)
+        </Text>
       </group>
 
       {/* Interactive Gift Box */}

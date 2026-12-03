@@ -130,8 +130,8 @@ export function WelcomeIsland() {
         interiorDividerOffset={[1.05, 0]}
       />
 
-      {/* Small Waterfall on East Cliff with Ripples & Mist */}
-      <group position={[11.8, 0, 3]}>
+      {/* Small Waterfall on South-East Cliff with Ripples & Mist */}
+      <group position={[11.2, 0, 10.6]}>
         <mesh position={[0, 1.1, 0]} castShadow>
           <dodecahedronGeometry args={[1.6, 0]} />
           <meshStandardMaterial color="#c9b6f5" roughness={0.85} />
@@ -162,6 +162,24 @@ export function WelcomeIsland() {
             opacity={0.82}
           />
         </mesh>
+      </group>
+
+      {/* Boulevard East -> Downtown Sky Tower */}
+      <mesh position={[7.8, 0.025, 2.0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+        <planeGeometry args={[12.0, 2.8]} />
+        <meshStandardMaterial color="#f5eefc" roughness={0.9} />
+      </mesh>
+      <group position={[12.4, 0, -0.2]}>
+        <mesh position={[0, 0.85, 0]}>
+          <cylinderGeometry args={[0.07, 0.09, 1.7, 6]} />
+          <meshStandardMaterial color="#8f6b56" />
+        </mesh>
+        <RoundedBox args={[2.2, 0.55, 0.12]} radius={0.05} position={[0, 1.65, 0]}>
+          <meshStandardMaterial color="#a9dcff" />
+        </RoundedBox>
+        <Text position={[0, 1.65, 0.08]} fontSize={0.2} color="#2c1d4a">
+          Downtown City →
+        </Text>
       </group>
 
       {/* Sunset Lookout Bench */}

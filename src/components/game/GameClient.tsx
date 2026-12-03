@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect } from 'react';
 import { BirthdayFinaleOverlay } from '@/components/birthday/BirthdayFinaleOverlay';
 import { LoadingScreen } from '@/components/game/LoadingScreen';
+import { CityMinimap } from '@/components/hud/CityMinimap';
 import { DesktopHints } from '@/components/hud/DesktopHints';
 import { GameHUD } from '@/components/hud/GameHUD';
 import { MobileControls } from '@/components/hud/MobileControls';
@@ -163,6 +164,7 @@ export function GameClient() {
       {room && (
         <>
           <GameHUD onExitWorld={handleExitWorld} />
+          <CityMinimap />
           <DesktopHints />
           <MobileControls />
           <HugRequestToast onRespond={respondHug} />

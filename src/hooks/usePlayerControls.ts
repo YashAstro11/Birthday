@@ -38,6 +38,14 @@ export function usePlayerControls() {
         return;
       }
 
+      if (e.code === 'KeyM' && !e.repeat) {
+        const cur = useGameStore.getState().activeModal;
+        useGameStore
+          .getState()
+          .setActiveModal(cur?.type === 'cityMap' ? null : { type: 'cityMap' });
+        return;
+      }
+
       if (useGameStore.getState().activeModal) return;
 
       switch (e.code) {

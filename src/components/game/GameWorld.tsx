@@ -9,6 +9,7 @@ import { LocalPlayer } from '@/game/characters/LocalPlayer';
 import { RemotePlayer } from '@/game/characters/RemotePlayer';
 import { inputState, subscribeInputActions } from '@/game/controls/inputState';
 import { BirthdayKingdom } from '@/game/world/BirthdayKingdom';
+import { DowntownCity } from '@/game/world/DowntownCity';
 import { EnvironmentEffects } from '@/game/world/EnvironmentEffects';
 import { LoveFunfair } from '@/game/world/LoveFunfair';
 import { MemoryGarden } from '@/game/world/MemoryGarden';
@@ -129,6 +130,7 @@ export function GameWorld({
 
       <WelcomeIsland />
       <OurHome onOpenDecorate={handleOpenDecorateHome} />
+      <DowntownCity />
       <MemoryGarden onSelectMemory={handleSelectMemory} />
       <UndergroundRooms />
       <StarryBridge />

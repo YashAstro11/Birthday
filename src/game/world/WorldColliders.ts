@@ -8,7 +8,7 @@ interface WalkableCircle {
   cz: number;
   radius: number;
   y: number;
-  layer: 'surface' | 'underground';
+  layer: 'surface' | 'underground' | 'rooftop';
 }
 
 interface WalkableBox {
@@ -18,7 +18,7 @@ interface WalkableBox {
   minZ: number;
   maxZ: number;
   y: number;
-  layer: 'surface' | 'underground';
+  layer: 'surface' | 'underground' | 'rooftop';
 }
 
 interface StairRamp {
@@ -43,6 +43,10 @@ const SURFACES: WalkableSurface[] = [
   { type: 'circle', cx: 0, cz: 0, radius: 15.2, y: 0, layer: 'surface' },
   // Home Terrace (West of Welcome Island for Yash & Mukku's Home)
   { type: 'box', minX: -30.5, maxX: -12.8, minZ: -2.0, maxZ: 11.5, y: 0, layer: 'surface' },
+  // Downtown East District (Tall City Towers, Skyscraper & Fountain Plaza)
+  { type: 'box', minX: 12.8, maxX: 42.5, minZ: -15.0, maxZ: 16.0, y: 0, layer: 'surface' },
+  // Sky Tower Rooftop Observatory Deck (y = 7.5)
+  { type: 'box', minX: 22.4, maxX: 29.6, minZ: -9.6, maxZ: -2.4, y: 7.5, layer: 'rooftop' },
   // Bridge Welcome -> Memory Garden
   { type: 'box', minX: -3.2, maxX: 3.2, minZ: -22.5, maxZ: -13.0, y: 0, layer: 'surface' },
   // Area 2: Memory Garden
@@ -118,6 +122,8 @@ const SOLID_OBSTACLES: ObstacleCircle[] = [
   { cx: 11.5, cz: -120, radius: 3.0, layer: 'surface' },
   // Birthday Cake core
   { cx: 0, cz: -170, radius: 2.3, layer: 'surface' },
+  // Downtown Fountain
+  { cx: 23.5, cz: 7.5, radius: 2.3, layer: 'surface' },
   // Underground crystal pillars (great to peek/hide behind!)
   { cx: 5.5, cz: 11.8, radius: 0.75, layer: 'underground' },
   { cx: -5.5, cz: -40.2, radius: 0.85, layer: 'underground' },
@@ -177,6 +183,17 @@ const WALL_BOXES: WallBox[] = [
   { minX: -18.6, maxX: -18.1, minZ: 0.1, maxZ: 3.3, layer: 'surface' }, // East-North jamb
   { minX: -18.6, maxX: -18.1, minZ: 5.7, maxZ: 8.9, layer: 'surface' }, // East-South jamb
 
+  // --- Downtown Sky Tower Lobby (26.0, -6.0), size 8.0 x 8.0, door on West (-X) z:-7.2..-4.8 ---
+  { minX: 29.7, maxX: 30.2, minZ: -10.1, maxZ: -1.9, layer: 'surface' }, // Back (East)
+  { minX: 21.9, maxX: 30.2, minZ: -10.1, maxZ: -9.6, layer: 'surface' }, // North wall
+  { minX: 21.9, maxX: 30.2, minZ: -2.4, maxZ: -1.9, layer: 'surface' }, // South wall
+  { minX: 21.9, maxX: 22.4, minZ: -10.1, maxZ: -7.2, layer: 'surface' }, // West-North jamb
+  { minX: 21.9, maxX: 22.4, minZ: -4.8, maxZ: -1.9, layer: 'surface' }, // West-South jamb
+
+  // --- Downtown Skyline Towers (solid exteriors) ---
+  { minX: 33.4, maxX: 40.4, minZ: -12.2, maxZ: -3.8, layer: 'surface' },
+  { minX: 33.4, maxX: 40.4, minZ: 3.2, maxZ: 12.2, layer: 'surface' },
+
   // --- Surface Stairwell Side Guards (prevent falling through grass sideways) ---
   { minX: 5.0, maxX: 5.45, minZ: 4.3, maxZ: 10.6, layer: 'stairGuard' },
   { minX: 7.55, maxX: 8.0, minZ: 4.3, maxZ: 10.6, layer: 'stairGuard' },
@@ -199,13 +216,14 @@ export const BUILDING_ZONES: BuildingZone[] = [
   { id: 'welcome-library', minX: -11.8, maxX: -6.3, minZ: -7.1, maxZ: -1.9 },
   { id: 'welcome-bakery', minX: 6.3, maxX: 11.8, minZ: -6.1, maxZ: -0.9 },
   { id: 'our-home', minX: -27.9, maxX: -18.1, minZ: 0.1, maxZ: 8.9 },
+  { id: 'downtown-skytower', minX: 21.9, maxX: 30.2, minZ: -10.1, maxZ: -1.9 },
   { id: 'garden-greenhouse', minX: 7.7, maxX: 12.8, minZ: -38.5, maxZ: -33.5 },
   { id: 'funfair-candy', minX: -8.3, maxX: -3.3, minZ: -112.8, maxZ: -108.2 },
   { id: 'funfair-starlight', minX: 3.3, maxX: 8.3, minZ: -112.8, maxZ: -108.2 },
 ];
 
 export function getInsideBuildingId(x: number, y: number, z: number): string | null {
-  if (y < -1.5) return null;
+  if (y < -1.5 || y > 4.5) return null;
   for (const b of BUILDING_ZONES) {
     if (x >= b.minX && x <= b.maxX && z >= b.minZ && z <= b.maxZ) {
       return b.id;
@@ -232,6 +250,7 @@ function getSurfaceHeight(s: WalkableSurface, x: number, z: number): number | nu
 
 export function getGroundHeight(x: number, z: number, currentY = 0): number | null {
   const preferUnderground = currentY < -1.8;
+  const preferRooftop = currentY > 4.5;
 
   // Check staircase ramps first so transitions between layers are seamless
   for (const s of SURFACES) {
@@ -247,7 +266,8 @@ export function getGroundHeight(x: number, z: number, currentY = 0): number | nu
   for (const s of SURFACES) {
     if (s.type === 'ramp') continue;
     if (preferUnderground && s.layer !== 'underground') continue;
-    if (!preferUnderground && s.layer !== 'surface') continue;
+    if (preferRooftop && s.layer !== 'rooftop') continue;
+    if (!preferUnderground && !preferRooftop && s.layer !== 'surface') continue;
 
     const h = getSurfaceHeight(s, x, z);
     if (h !== null && (best === null || h > best)) {
@@ -274,8 +294,13 @@ function pushOutOfWallBoxes(
   y: number,
   pad = 0.34
 ): { x: number; z: number } {
-  let rx = x;
-  let rz = z;
+  const rx0 = x;
+  const rz0 = z;
+  if (y > 4.5) {
+    return { x: rx0, z: rz0 };
+  }
+  let rx = rx0;
+  let rz = rz0;
   const isUnderground = y < -1.8;
 
   for (const w of WALL_BOXES) {
@@ -314,6 +339,7 @@ export function resolveWorldMovement(
   let blockedReason: string | undefined;
 
   const isUnderground = prev.y < -1.8;
+  const isRooftop = prev.y > 4.5;
 
   // Enforce Starry Bridge -> Love Funfair barrier until 3 stars collected
   const allStars = Boolean(
@@ -321,13 +347,13 @@ export function resolveWorldMovement(
       world.collectedStars['star-2'] &&
       world.collectedStars['star-3']
   );
-  if (!isUnderground && !allStars && !world.unlockedAreas?.funfair && z < -99.8) {
+  if (!isUnderground && !isRooftop && !allStars && !world.unlockedAreas?.funfair && z < -99.8) {
     z = -99.8;
     blockedReason = 'Collect all 3 glowing stars on the bridge to enter Love Funfair!';
   }
 
   // Enforce Birthday Kingdom Castle Gate until birthdayUnlocked (3 stars + 5 hearts)
-  if (!isUnderground && !world.birthdayUnlocked && z < -148.5) {
+  if (!isUnderground && !isRooftop && !world.birthdayUnlocked && z < -148.5) {
     z = -148.5;
     blockedReason =
       'Collect all 3 stars and 5 hearts to unlock the Birthday Kingdom gate!';
@@ -335,6 +361,7 @@ export function resolveWorldMovement(
 
   // Push out of solid circular obstacles on the active layer
   for (const obs of SOLID_OBSTACLES) {
+    if (isRooftop) continue;
     if (obs.layer === 'surface' && isUnderground) continue;
     if (obs.layer === 'underground' && !isUnderground) continue;
 

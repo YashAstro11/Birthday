@@ -70,7 +70,7 @@ export function DesktopHints() {
         >
           <kbd className="rounded bg-white/15 px-1.5 py-0.5 font-mono">5</kbd> Celebrate
         </button>
-        <span className="text-white/45">• Drag sky to look</span>
+        <span className="text-white/45">• M Map • Drag sky to look</span>
       </div>
     </div>
   );
