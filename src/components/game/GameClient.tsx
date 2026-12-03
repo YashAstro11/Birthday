@@ -9,6 +9,7 @@ import { DesktopHints } from '@/components/hud/DesktopHints';
 import { GameHUD } from '@/components/hud/GameHUD';
 import { MobileControls } from '@/components/hud/MobileControls';
 import { GameModals } from '@/components/interactions/GameModals';
+import { HideAndSeekOverlay } from '@/components/interactions/HideAndSeekOverlay';
 import { HugRequestToast } from '@/components/interactions/HugRequestToast';
 import { normalizeRoomId } from '@/firebase/rooms';
 import { soundManager } from '@/game/audio/soundManager';
@@ -80,6 +81,11 @@ export function GameClient() {
     danceTogetherAction,
     startCountdownAction,
     triggerFinaleAction,
+    startHideAndSeekAction,
+    advanceToSeekingAction,
+    markFoundAction,
+    markEscapedAction,
+    endHideAndSeekAction,
   } = useMultiplayer(roomId || null, role);
 
   const handleExitWorld = () => {
@@ -150,6 +156,7 @@ export function GameClient() {
         onOpenGift={openGiftAction}
         onDanceTogether={danceTogetherAction}
         onStartCountdown={startCountdownAction}
+        onHideAndSeekFound={markFoundAction}
       />
 
       {room && (
@@ -158,7 +165,13 @@ export function GameClient() {
           <DesktopHints />
           <MobileControls />
           <HugRequestToast onRespond={respondHug} />
-          <GameModals />
+          <GameModals onStartHideAndSeek={startHideAndSeekAction} />
+          <HideAndSeekOverlay
+            onAdvanceToSeeking={advanceToSeekingAction}
+            onMarkEscaped={markEscapedAction}
+            onPlayAgain={startHideAndSeekAction}
+            onEndGame={endHideAndSeekAction}
+          />
           <BirthdayFinaleOverlay onCompleteCountdown={triggerFinaleAction} />
         </>
       )}

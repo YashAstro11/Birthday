@@ -18,6 +18,7 @@ import {
   StarId,
 } from '@/types/game';
 import {
+  HideAndSeekState,
   HugRequestData,
   PlayerSyncData,
   Room,
@@ -449,6 +450,82 @@ export async function respondToHugRequest(
 
   await update(ref(services.db, `rooms/${roomId}/interactions/hugRequest`), {
     status,
+  });
+}
+
+export async function startHideAndSeek(
+  roomId: string,
+  seeker: PlayerRole,
+  hider: PlayerRole,
+  round: number
+): Promise<void> {
+  const services = getFirebaseServices();
+  if (!services) return;
+
+  const payload: HideAndSeekState = {
+    phase: 'hiding',
+    seeker,
+    hider,
+    startedAt: Date.now(),
+    hideDurationSec: 20,
+    seekDurationSec: 90,
+    round,
+  };
+
+  await set(ref(services.db, `rooms/${roomId}/hideAndSeek`), payload);
+}
+
+export async function advanceHideAndSeekToSeeking(roomId: string): Promise<void> {
+  const services = getFirebaseServices();
+  if (!services) return;
+
+  const hsRef = ref(services.db, `rooms/${roomId}/hideAndSeek`);
+  await runTransaction(hsRef, (current: HideAndSeekState | null) => {
+    if (!current || current.phase !== 'hiding') return current;
+    return {
+      ...current,
+      phase: 'seeking',
+      startedAt: Date.now(),
+    };
+  });
+}
+
+export async function markHideAndSeekFound(roomId: string): Promise<void> {
+  const services = getFirebaseServices();
+  if (!services) return;
+
+  const hsRef = ref(services.db, `rooms/${roomId}/hideAndSeek`);
+  await runTransaction(hsRef, (current: HideAndSeekState | null) => {
+    if (!current || current.phase !== 'seeking') return current;
+    return {
+      ...current,
+      phase: 'found',
+      startedAt: Date.now(),
+    };
+  });
+}
+
+export async function markHideAndSeekEscaped(roomId: string): Promise<void> {
+  const services = getFirebaseServices();
+  if (!services) return;
+
+  const hsRef = ref(services.db, `rooms/${roomId}/hideAndSeek`);
+  await runTransaction(hsRef, (current: HideAndSeekState | null) => {
+    if (!current || current.phase !== 'seeking') return current;
+    return {
+      ...current,
+      phase: 'escaped',
+      startedAt: Date.now(),
+    };
+  });
+}
+
+export async function endHideAndSeek(roomId: string): Promise<void> {
+  const services = getFirebaseServices();
+  if (!services) return;
+
+  await update(ref(services.db, `rooms/${roomId}/hideAndSeek`), {
+    phase: 'idle',
   });
 }
 

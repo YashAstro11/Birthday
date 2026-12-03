@@ -1,6 +1,7 @@
 'use client';
 
 import {
+  EyeOff,
   Heart,
   LogOut,
   Settings,
@@ -104,6 +105,16 @@ export function GameHUD({ onExitWorld }: { onExitWorld: () => void }) {
               <Share2 className="h-3.5 w-3.5" />
             </button>
           )}
+
+          <button
+            type="button"
+            onClick={() => setActiveModal({ type: 'hideAndSeek' })}
+            title="Play Hide & Seek (Chupan Chupai)"
+            aria-label="Play Hide and Seek"
+            className="flex h-8 w-8 items-center justify-center rounded-full border border-[#ffd86b]/40 bg-[#ffd86b]/20 text-[#ffd86b] transition hover:bg-[#ffd86b]/35"
+          >
+            <EyeOff className="h-3.5 w-3.5" />
+          </button>
         </div>
       </div>
 

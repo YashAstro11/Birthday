@@ -10,9 +10,14 @@ import { AvatarModel } from './AvatarModel';
 interface RemotePlayerProps {
   role: PlayerRole;
   player: PlayerSyncData;
+  showLabel?: boolean;
 }
 
-export function RemotePlayer({ role, player }: RemotePlayerProps) {
+export function RemotePlayer({
+  role,
+  player,
+  showLabel = true,
+}: RemotePlayerProps) {
   const groupRef = useRef<THREE.Group>(null);
   const initializedRef = useRef(false);
 
@@ -49,6 +54,7 @@ export function RemotePlayer({ role, player }: RemotePlayerProps) {
         name={player.name}
         animation={player.connected ? player.animation : 'idle'}
         connected={player.connected}
+        showLabel={showLabel}
       />
     </group>
   );

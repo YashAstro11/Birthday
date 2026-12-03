@@ -71,3 +71,31 @@ export function PathwayLantern({
     </group>
   );
 }
+
+/**
+ * Cozy tall pastel hedge/bush cluster that doubles as a Hide & Seek cover spot.
+ */
+export function HidingBush({
+  position,
+  color = '#9ed9b5',
+}: {
+  position: [number, number, number];
+  color?: string;
+}) {
+  return (
+    <group position={position}>
+      <mesh position={[0, 0.95, 0]} castShadow>
+        <dodecahedronGeometry args={[1.15, 0]} />
+        <meshStandardMaterial color={color} roughness={0.88} />
+      </mesh>
+      <mesh position={[-0.75, 0.7, 0.35]} castShadow>
+        <dodecahedronGeometry args={[0.82, 0]} />
+        <meshStandardMaterial color={color} roughness={0.88} />
+      </mesh>
+      <mesh position={[0.75, 0.72, -0.3]} castShadow>
+        <dodecahedronGeometry args={[0.85, 0]} />
+        <meshStandardMaterial color="#b9e6cb" roughness={0.88} />
+      </mesh>
+    </group>
+  );
+}

@@ -67,6 +67,7 @@ export type ActiveModal =
   | { type: 'letter' }
   | { type: 'invite' }
   | { type: 'settings' }
+  | { type: 'hideAndSeek' }
   | null;
 
 export interface FloatingEffectItem {

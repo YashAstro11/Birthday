@@ -6,6 +6,7 @@ import { useRef } from 'react';
 import * as THREE from 'three';
 import { FUNFAIR_SPOTS, HEART_COLLECTIBLES } from '@/config/world';
 import { useGameStore } from '@/store/gameStore';
+import { HidingBush } from './WorldProps';
 
 const BALLOONS: Array<{ pos: [number, number, number]; color: string }> = [
   { pos: [-14, 3.4, -109], color: '#ffb8d9' },
@@ -253,6 +254,12 @@ export function LoveFunfair({
       <RoundedBox args={[6.4, 0.35, 13]} radius={0.1} position={[0, -0.15, -146.5]} receiveShadow>
         <meshStandardMaterial color="#ffe4f2" roughness={0.7} />
       </RoundedBox>
+
+      {/* Funfair Hiding Bushes */}
+      <HidingBush position={[-14.5, 0, -116]} color="#f5b8d9" />
+      <HidingBush position={[14.5, 0, -114]} color="#b4e7c8" />
+      <HidingBush position={[-14.2, 0, -135]} color="#d8c7ff" />
+      <HidingBush position={[14.2, 0, -135]} color="#f5b8d9" />
     </group>
   );
 }

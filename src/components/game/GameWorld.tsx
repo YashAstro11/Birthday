@@ -40,6 +40,7 @@ interface GameWorldProps {
   onOpenGift: () => Promise<void>;
   onDanceTogether: () => Promise<void>;
   onStartCountdown: () => Promise<void>;
+  onHideAndSeekFound: () => Promise<void>;
 }
 
 export function GameWorld({
@@ -52,6 +53,7 @@ export function GameWorld({
   onOpenGift,
   onDanceTogether,
   onStartCountdown,
+  onHideAndSeekFound,
 }: GameWorldProps) {
   const room = useGameStore((s) => s.room);
   const setActiveModal = useGameStore((s) => s.setActiveModal);
@@ -153,9 +155,25 @@ export function GameWorld({
         onOpenPhotoSpot={handleOpenPhotoSpot}
         onDanceTogether={handleDanceTogether}
         onStartCountdown={onStartCountdown}
+        onHideAndSeekFound={onHideAndSeekFound}
       />
 
-      {partner && <RemotePlayer role={partnerRole} player={partner} />}
+      {partner &&
+        !(
+          room?.hideAndSeek?.phase === 'hiding' &&
+          role === room.hideAndSeek.seeker
+        ) && (
+          <RemotePlayer
+            role={partnerRole}
+            player={partner}
+            showLabel={
+              !(
+                room?.hideAndSeek?.phase === 'hiding' ||
+                room?.hideAndSeek?.phase === 'seeking'
+              )
+            }
+          />
+        )}
 
       <ThirdPersonCamera />
     </>

@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import { MEMORY_STONES } from '@/config/memories';
 import { BENCHES } from '@/config/world';
 import { useGameStore } from '@/store/gameStore';
-import { CozyBench, PathwayLantern } from './WorldProps';
+import { CozyBench, HidingBush, PathwayLantern } from './WorldProps';
 
 const TREES: Array<[number, number, number]> = [
   [-11.5, 0, -28],
@@ -136,6 +136,11 @@ export function MemoryGarden({
       {GARDEN_LANTERNS.map((pos, i) => (
         <PathwayLantern key={`gl-${i}`} position={pos} glowColor="#ffb8d9" />
       ))}
+
+      {/* Cozy Hiding Bushes */}
+      <HidingBush position={[-10.5, 0, -35.5]} color="#f5b8d9" />
+      <HidingBush position={[10.5, 0, -36.5]} color="#c9b6f5" />
+      <HidingBush position={[-5.5, 0, -47.2]} />
 
       {/* Drifting Cherry-Blossom Petals */}
       <instancedMesh ref={petalsRef} args={[undefined, undefined, PETAL_COUNT]}>

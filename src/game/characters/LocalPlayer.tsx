@@ -39,6 +39,7 @@ interface LocalPlayerProps {
   onOpenPhotoSpot: () => void;
   onDanceTogether: () => void;
   onStartCountdown: () => void;
+  onHideAndSeekFound: () => void;
 }
 
 const WALK_SPEED = 5.4;
@@ -56,6 +57,7 @@ export function LocalPlayer({
   onOpenPhotoSpot,
   onDanceTogether,
   onStartCountdown,
+  onHideAndSeekFound,
 }: LocalPlayerProps) {
   const groupRef = useRef<THREE.Group>(null);
   const posRef = useRef<THREE.Vector3>(
@@ -78,6 +80,7 @@ export function LocalPlayer({
   const collectingIdsRef = useRef<Set<string>>(new Set());
   const danceTriggeredRef = useRef(false);
   const countdownTriggeredRef = useRef(false);
+  const foundRoundRef = useRef<number>(0);
 
   const [animState, setAnimState] = useState<AnimationState>('idle');
   const animRef = useRef<AnimationState>('idle');
@@ -130,6 +133,9 @@ export function LocalPlayer({
 
     let nextAnim: AnimationState = 'idle';
 
+    const hs = room.hideAndSeek;
+    const isSeekerBlindfolded = Boolean(hs?.phase === 'hiding' && role === hs.seeker);
+
     if (hugTarget) {
       sittingBenchIdRef.current = null;
       // Glide smoothly into hugging position
@@ -139,7 +145,7 @@ export function LocalPlayer({
       const facePartner = role === 'yash' ? Math.PI / 2 : -Math.PI / 2;
       rotYRef.current = facePartner;
       nextAnim = 'hug';
-    } else if (!store.activeModal) {
+    } else if (!store.activeModal && !isSeekerBlindfolded) {
       // Combine keyboard and mobile joystick input
       let moveX = (inputState.right ? 1 : 0) - (inputState.left ? 1 : 0);
       let moveZ = (inputState.backward ? 1 : 0) - (inputState.forward ? 1 : 0);
@@ -464,6 +470,26 @@ export function LocalPlayer({
         cakeWaitToastCooldownRef.current = performance.now();
         const partnerLabel = partnerRole === 'yash' ? 'Yash' : 'Mukku';
         showToast(`Waiting for ${partnerLabel} at the birthday cake!`, 'love');
+      }
+    }
+
+    // Hide & Seek catch detection (Seeker gets within 2.2 units of Hider)
+    if (
+      hs?.phase === 'seeking' &&
+      role === hs.seeker &&
+      partner?.connected &&
+      partner.position &&
+      foundRoundRef.current !== hs.round
+    ) {
+      const distToHider = Math.hypot(
+        pos.x - partner.position.x,
+        pos.y - partner.position.y,
+        pos.z - partner.position.z
+      );
+      if (distToHider < 2.2) {
+        foundRoundRef.current = hs.round;
+        addFloatingEffect('heart', { x: pos.x, y: pos.y + 1.8, z: pos.z });
+        onHideAndSeekFound();
       }
     }
 

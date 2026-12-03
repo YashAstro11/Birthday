@@ -6,16 +6,21 @@ import { ensureAnonymousAuth } from '@/firebase/auth';
 import { isFirebaseConfigured } from '@/firebase/config';
 import { setupPlayerPresence } from '@/firebase/presence';
 import {
+  advanceHideAndSeekToSeeking,
   collectHeart,
   collectStar,
   discoverMemory,
+  endHideAndSeek,
   joinRoom,
   markDancedTogether,
   markGiftOpened,
+  markHideAndSeekEscaped,
+  markHideAndSeekFound,
   respondToHugRequest,
   sendEmoteEvent,
   sendHugRequest,
   startCakeCountdown,
+  startHideAndSeek,
   subscribeToRoom,
   triggerBirthdayFinale,
   updatePlayerTransform,
@@ -145,6 +150,9 @@ export function useMultiplayer(roomId: string | null, role: PlayerRole | null) {
     const partnerRole: PlayerRole = role === 'yash' ? 'mukku' : 'yash';
     const partnerName = partnerRole === 'yash' ? 'Yash' : 'Mukku';
 
+    const hsActive =
+      room.hideAndSeek?.phase === 'hiding' || room.hideAndSeek?.phase === 'seeking';
+
     const lastEmote = room.interactions?.lastEmote;
     if (
       lastEmote &&
@@ -153,23 +161,25 @@ export function useMultiplayer(roomId: string | null, role: PlayerRole | null) {
       lastEmote.timestamp > seenEmoteTsRef.current
     ) {
       seenEmoteTsRef.current = lastEmote.timestamp;
-      const fxKind =
-        lastEmote.type === 'heart'
-          ? 'heart'
-          : lastEmote.type === 'hug'
-            ? 'hug'
-            : 'sparkle';
-      addFloatingEffect(fxKind, lastEmote.position);
-      soundManager.play(lastEmote.type === 'heart' ? 'heart' : 'collect');
+      if (!hsActive) {
+        const fxKind =
+          lastEmote.type === 'heart'
+            ? 'heart'
+            : lastEmote.type === 'hug'
+              ? 'hug'
+              : 'sparkle';
+        addFloatingEffect(fxKind, lastEmote.position);
+        soundManager.play(lastEmote.type === 'heart' ? 'heart' : 'collect');
 
-      if (lastEmote.type === 'heart') {
-        showToast(`${partnerName} sent you a floating heart!`, 'love');
-      } else if (lastEmote.type === 'wave') {
-        showToast(`${partnerName} is waving at you!`, 'info');
-      } else if (lastEmote.type === 'dance') {
-        showToast(`${partnerName} started dancing!`, 'magic');
-      } else if (lastEmote.type === 'celebrate') {
-        showToast(`${partnerName} is celebrating!`, 'magic');
+        if (lastEmote.type === 'heart') {
+          showToast(`${partnerName} sent you a floating heart!`, 'love');
+        } else if (lastEmote.type === 'wave') {
+          showToast(`${partnerName} is waving at you!`, 'info');
+        } else if (lastEmote.type === 'dance') {
+          showToast(`${partnerName} started dancing!`, 'magic');
+        } else if (lastEmote.type === 'celebrate') {
+          showToast(`${partnerName} is celebrating!`, 'magic');
+        }
       }
     }
 
@@ -275,6 +285,11 @@ export function useMultiplayer(roomId: string | null, role: PlayerRole | null) {
       if (!roomId || !role) return;
 
       if (type === 'hug') {
+        const curHs = useGameStore.getState().room?.hideAndSeek;
+        if (curHs?.phase === 'hiding' || curHs?.phase === 'seeking') {
+          showToast('Wait until the Hide & Seek round finishes to hug!', 'info');
+          return;
+        }
         const now = Date.now();
         if (now - lastHugAtRef.current < HUG_COOLDOWN_MS) {
           showToast('Take a breath before sending another hug request!', 'info');
@@ -404,6 +419,56 @@ export function useMultiplayer(roomId: string | null, role: PlayerRole | null) {
     await triggerBirthdayFinale(roomId);
   }, [roomId]);
 
+  const startHideAndSeekAction = useCallback(
+    async (seeker: PlayerRole, hider: PlayerRole, round: number) => {
+      if (!roomId) return;
+      if (useGameStore.getState().demoMode) {
+        useGameStore.getState().demoStartHideAndSeek(seeker, hider, round);
+        return;
+      }
+      await startHideAndSeek(roomId, seeker, hider, round);
+    },
+    [roomId]
+  );
+
+  const advanceToSeekingAction = useCallback(async () => {
+    if (!roomId) return;
+    if (useGameStore.getState().demoMode) {
+      useGameStore.getState().demoAdvanceHideAndSeek();
+      return;
+    }
+    await advanceHideAndSeekToSeeking(roomId);
+  }, [roomId]);
+
+  const markFoundAction = useCallback(async () => {
+    if (!roomId) return;
+    soundManager.play('collect');
+    if (useGameStore.getState().demoMode) {
+      useGameStore.getState().demoFoundHideAndSeek();
+      return;
+    }
+    await markHideAndSeekFound(roomId);
+  }, [roomId]);
+
+  const markEscapedAction = useCallback(async () => {
+    if (!roomId) return;
+    soundManager.play('collect');
+    if (useGameStore.getState().demoMode) {
+      useGameStore.getState().demoEscapedHideAndSeek();
+      return;
+    }
+    await markHideAndSeekEscaped(roomId);
+  }, [roomId]);
+
+  const endHideAndSeekAction = useCallback(async () => {
+    if (!roomId) return;
+    if (useGameStore.getState().demoMode) {
+      useGameStore.getState().demoEndHideAndSeek();
+      return;
+    }
+    await endHideAndSeek(roomId);
+  }, [roomId]);
+
   return {
     syncLocalTransform,
     triggerEmote,
@@ -415,5 +480,10 @@ export function useMultiplayer(roomId: string | null, role: PlayerRole | null) {
     danceTogetherAction,
     startCountdownAction,
     triggerFinaleAction,
+    startHideAndSeekAction,
+    advanceToSeekingAction,
+    markFoundAction,
+    markEscapedAction,
+    endHideAndSeekAction,
   };
 }

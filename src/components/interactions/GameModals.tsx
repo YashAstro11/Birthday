@@ -6,6 +6,8 @@ import {
   Compass,
   Copy,
   Download,
+  Eye,
+  EyeOff,
   Gift,
   Heart,
   Sparkles,
@@ -16,8 +18,13 @@ import { useEffect, useRef, useState } from 'react';
 import { PHOTO_SPOT_CONTENT } from '@/config/memories';
 import { SPAWN_POSITIONS } from '@/config/world';
 import { useGameStore } from '@/store/gameStore';
+import { PlayerRole } from '@/types/game';
 
-export function GameModals() {
+export function GameModals({
+  onStartHideAndSeek,
+}: {
+  onStartHideAndSeek?: (seeker: PlayerRole, hider: PlayerRole, round: number) => void;
+}) {
   const activeModal = useGameStore((s) => s.activeModal);
   const setActiveModal = useGameStore((s) => s.setActiveModal);
   const roomId = useGameStore((s) => s.roomId);
@@ -38,7 +45,8 @@ export function GameModals() {
     activeModal?.type === 'gift' ||
     activeModal?.type === 'photo' ||
     activeModal?.type === 'invite' ||
-    activeModal?.type === 'settings';
+    activeModal?.type === 'settings' ||
+    activeModal?.type === 'hideAndSeek';
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -289,11 +297,14 @@ export function GameModals() {
               {(() => {
                 const partnerRole = localRole === 'yash' ? 'mukku' : 'yash';
                 const partner = room?.players?.[partnerRole];
+                const hsLocked =
+                  room?.hideAndSeek?.phase === 'hiding' ||
+                  room?.hideAndSeek?.phase === 'seeking';
                 const partnerOnline = Boolean(partner?.connected && partner?.position);
                 return (
                   <button
                     type="button"
-                    disabled={!partnerOnline}
+                    disabled={!partnerOnline || hsLocked}
                     onClick={() => {
                       if (!partner?.position) return;
                       setTeleportTarget({
@@ -310,9 +321,11 @@ export function GameModals() {
                     className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#ffb8d9] to-[#d8c7ff] py-2.5 text-xs font-bold text-[#291845] disabled:opacity-40"
                   >
                     <Users className="h-4 w-4" />
-                    {partnerOnline
-                      ? `Meet ${partnerRole === 'yash' ? 'Yash' : 'Mukku'}`
-                      : `${partnerRole === 'yash' ? 'Yash' : 'Mukku'} is not connected`}
+                    {hsLocked
+                      ? 'Disabled during Hide & Seek'
+                      : partnerOnline
+                        ? `Meet ${partnerRole === 'yash' ? 'Yash' : 'Mukku'}`
+                        : `${partnerRole === 'yash' ? 'Yash' : 'Mukku'} is not connected`}
                   </button>
                 );
               })()}
@@ -383,6 +396,81 @@ export function GameModals() {
               {copied ? 'Copied' : 'Copy'}
             </button>
           </div>
+        </div>
+      )}
+
+      {activeModal?.type === 'hideAndSeek' && (
+        <div>
+          <div className="mb-3 flex items-center justify-between">
+            <h1 id={headingId} className="text-lg font-semibold flex items-center gap-2">
+              <EyeOff className="h-5 w-5 text-[#ffd86b]" />
+              Chupan Chupai (Hide &amp; Seek)
+            </h1>
+            <button
+              type="button"
+              onClick={handleClose}
+              aria-label="Close Hide and Seek"
+              className="flex h-8 w-8 items-center justify-center rounded-full bg-white/10 hover:bg-white/20"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+
+          <p className="text-sm text-[#ffeaf4]/85 mb-4">
+            The Seeker&apos;s screen is completely blindfolded for <strong>20 seconds</strong> while
+            the Hider runs to a secret spot. All nametags stay hidden — 90 seconds to find each other!
+          </p>
+
+          {(() => {
+            const partnerRole: PlayerRole = localRole === 'yash' ? 'mukku' : 'yash';
+            const partnerName = partnerRole === 'yash' ? 'Yash' : 'Mukku';
+            const partnerOnline = Boolean(room?.players?.[partnerRole]?.connected);
+            const nextRound = (room?.hideAndSeek?.round ?? 0) + 1;
+            const myRole = localRole ?? 'yash';
+
+            if (!partnerOnline && !demoMode) {
+              return (
+                <div className="rounded-2xl border border-amber-300/40 bg-amber-400/15 p-3.5 text-xs text-amber-100">
+                  Wait for {partnerName} to join the room first so you can play together!
+                </div>
+              );
+            }
+
+            return (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <button
+                  type="button"
+                  autoFocus
+                  onClick={() => {
+                    onStartHideAndSeek?.(myRole, partnerRole, nextRound);
+                    handleClose();
+                  }}
+                  className="flex flex-col items-center gap-1.5 rounded-2xl border border-[#a9dcff]/50 bg-[#a9dcff]/15 p-4 text-center hover:bg-[#a9dcff]/25"
+                >
+                  <Eye className="h-6 w-6 text-[#a9dcff]" />
+                  <span className="text-sm font-bold">I&apos;ll Seek First</span>
+                  <span className="text-[11px] text-[#ffeaf4]/75">
+                    {partnerName} hides for 20s
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    onStartHideAndSeek?.(partnerRole, myRole, nextRound);
+                    handleClose();
+                  }}
+                  className="flex flex-col items-center gap-1.5 rounded-2xl border border-[#ffb8d9]/50 bg-[#ffb8d9]/15 p-4 text-center hover:bg-[#ffb8d9]/25"
+                >
+                  <EyeOff className="h-6 w-6 text-[#ffb8d9]" />
+                  <span className="text-sm font-bold">I&apos;ll Hide First</span>
+                  <span className="text-[11px] text-[#ffeaf4]/75">
+                    {partnerName} is blindfolded 20s
+                  </span>
+                </button>
+              </div>
+            );
+          })()}
         </div>
       )}
     </dialog>

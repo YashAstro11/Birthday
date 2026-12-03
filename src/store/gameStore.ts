@@ -76,6 +76,11 @@ interface GameStoreState {
   demoMarkDancedTogether: () => void;
   demoStartCountdown: () => void;
   demoTriggerFinale: () => void;
+  demoStartHideAndSeek: (seeker: PlayerRole, hider: PlayerRole, round: number) => void;
+  demoAdvanceHideAndSeek: () => void;
+  demoFoundHideAndSeek: () => void;
+  demoEscapedHideAndSeek: () => void;
+  demoEndHideAndSeek: () => void;
   resetSession: () => void;
 }
 
@@ -308,6 +313,84 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
         ...room,
         status: 'celebrating',
         world: { ...room.world, finaleTriggered: true },
+      },
+    });
+  },
+
+  demoStartHideAndSeek: (seeker, hider, round) => {
+    const room = get().room;
+    if (!room) return;
+    set({
+      room: {
+        ...room,
+        hideAndSeek: {
+          phase: 'hiding',
+          seeker,
+          hider,
+          startedAt: Date.now(),
+          hideDurationSec: 20,
+          seekDurationSec: 90,
+          round,
+        },
+      },
+    });
+  },
+
+  demoAdvanceHideAndSeek: () => {
+    const room = get().room;
+    if (!room?.hideAndSeek || room.hideAndSeek.phase !== 'hiding') return;
+    set({
+      room: {
+        ...room,
+        hideAndSeek: {
+          ...room.hideAndSeek,
+          phase: 'seeking',
+          startedAt: Date.now(),
+        },
+      },
+    });
+  },
+
+  demoFoundHideAndSeek: () => {
+    const room = get().room;
+    if (!room?.hideAndSeek || room.hideAndSeek.phase !== 'seeking') return;
+    set({
+      room: {
+        ...room,
+        hideAndSeek: {
+          ...room.hideAndSeek,
+          phase: 'found',
+          startedAt: Date.now(),
+        },
+      },
+    });
+  },
+
+  demoEscapedHideAndSeek: () => {
+    const room = get().room;
+    if (!room?.hideAndSeek || room.hideAndSeek.phase !== 'seeking') return;
+    set({
+      room: {
+        ...room,
+        hideAndSeek: {
+          ...room.hideAndSeek,
+          phase: 'escaped',
+          startedAt: Date.now(),
+        },
+      },
+    });
+  },
+
+  demoEndHideAndSeek: () => {
+    const room = get().room;
+    if (!room?.hideAndSeek) return;
+    set({
+      room: {
+        ...room,
+        hideAndSeek: {
+          ...room.hideAndSeek,
+          phase: 'idle',
+        },
       },
     });
   },

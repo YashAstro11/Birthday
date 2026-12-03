@@ -111,6 +111,30 @@
               "z": { ".validate": "newData.isNumber()" }
             }
           }
+        },
+        "hideAndSeek": {
+          ".write": "auth != null && (root.child('rooms/' + $roomId + '/players/yash/uid').val() === auth.uid || root.child('rooms/' + $roomId + '/players/mukku/uid').val() === auth.uid)",
+          "phase": {
+            ".validate": "newData.isString() && (newData.val() === 'idle' || newData.val() === 'hiding' || newData.val() === 'seeking' || newData.val() === 'found' || newData.val() === 'escaped')"
+          },
+          "seeker": {
+            ".validate": "newData.isString() && (newData.val() === 'yash' || newData.val() === 'mukku')"
+          },
+          "hider": {
+            ".validate": "newData.isString() && (newData.val() === 'yash' || newData.val() === 'mukku')"
+          },
+          "startedAt": {
+            ".validate": "newData.isNumber()"
+          },
+          "hideDurationSec": {
+            ".validate": "newData.isNumber()"
+          },
+          "seekDurationSec": {
+            ".validate": "newData.isNumber()"
+          },
+          "round": {
+            ".validate": "newData.isNumber()"
+          }
         }
       }
     }

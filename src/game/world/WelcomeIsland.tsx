@@ -5,7 +5,7 @@ import { useFrame } from '@react-three/fiber';
 import { useRef } from 'react';
 import * as THREE from 'three';
 import { BENCHES, WELCOME_SIGN } from '@/config/world';
-import { CozyBench, PathwayLantern } from './WorldProps';
+import { CozyBench, HidingBush, PathwayLantern } from './WorldProps';
 
 const WELCOME_LANTERNS: Array<[number, number, number]> = [
   [-2.4, 0, 2.5],
@@ -153,6 +153,11 @@ export function WelcomeIsland() {
       {WELCOME_LANTERNS.map((pos, i) => (
         <PathwayLantern key={`wl-${i}`} position={pos} />
       ))}
+
+      {/* Cozy Hiding Bushes */}
+      <HidingBush position={[-10.5, 0, -9.2]} />
+      <HidingBush position={[10.8, 0, -7.8]} color="#b4e7c8" />
+      <HidingBush position={[9.2, 0, 8.2]} />
 
       {/* Welcome Sign */}
       <group position={[WELCOME_SIGN.position.x, 0, WELCOME_SIGN.position.z]}>

@@ -63,6 +63,18 @@ export interface InteractionSyncData {
   lastEmote?: EmoteEventData | null;
 }
 
+export type HideAndSeekPhase = 'idle' | 'hiding' | 'seeking' | 'found' | 'escaped';
+
+export interface HideAndSeekState {
+  phase: HideAndSeekPhase;
+  seeker: PlayerRole;
+  hider: PlayerRole;
+  startedAt: number;
+  hideDurationSec: number;
+  seekDurationSec: number;
+  round: number;
+}
+
 export interface Room {
   roomId: string;
   createdAt: number;
@@ -70,4 +82,5 @@ export interface Room {
   players: Partial<Record<PlayerRole, PlayerSyncData>>;
   world: WorldSyncData;
   interactions?: InteractionSyncData;
+  hideAndSeek?: HideAndSeekState | null;
 }

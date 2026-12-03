@@ -29,6 +29,7 @@ interface GameCanvasProps {
   onOpenGift: () => Promise<void>;
   onDanceTogether: () => Promise<void>;
   onStartCountdown: () => Promise<void>;
+  onHideAndSeekFound: () => Promise<void>;
 }
 
 export default function GameCanvas(props: GameCanvasProps) {
