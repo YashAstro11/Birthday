@@ -39,10 +39,14 @@ export function usePlayerControls() {
       }
 
       if (e.code === 'KeyM' && !e.repeat) {
-        const cur = useGameStore.getState().activeModal;
-        useGameStore
-          .getState()
-          .setActiveModal(cur?.type === 'cityMap' ? null : { type: 'cityMap' });
+        const store = useGameStore.getState();
+        const hsPhase = store.room?.hideAndSeek?.phase;
+        if (hsPhase === 'hiding' || hsPhase === 'seeking') {
+          store.showToast('Map is hidden during Hide & Seek!', 'info');
+          return;
+        }
+        const cur = store.activeModal;
+        store.setActiveModal(cur?.type === 'cityMap' ? null : { type: 'cityMap' });
         return;
       }
 

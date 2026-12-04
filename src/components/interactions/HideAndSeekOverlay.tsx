@@ -31,6 +31,11 @@ export function HideAndSeekOverlay({
       return;
     }
 
+    const store = useGameStore.getState();
+    if (store.activeModal?.type === 'cityMap') {
+      store.setActiveModal(null);
+    }
+
     const duration =
       hs.phase === 'hiding' ? hs.hideDurationSec : hs.seekDurationSec;
 

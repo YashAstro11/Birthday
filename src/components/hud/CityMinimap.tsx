@@ -25,10 +25,12 @@ export function CityMinimap() {
     return () => window.clearInterval(id);
   }, []);
 
-  if (activeModal) return null;
-
   const hs = room?.hideAndSeek;
-  const hidePartnerBlip = hs?.phase === 'hiding' || hs?.phase === 'seeking';
+  const isHideAndSeekActive =
+    hs?.phase === 'hiding' || hs?.phase === 'seeking';
+  if (activeModal || isHideAndSeekActive) return null;
+
+  const hidePartnerBlip = false;
   const partnerRole = localRole === 'yash' ? 'mukku' : 'yash';
   const partner = room?.players?.[partnerRole];
 
