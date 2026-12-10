@@ -12,6 +12,7 @@ import {
   HEART_COLLECTIBLES,
   HOME_SPOT,
   RIDES_CONFIG,
+  SCOOTER_DEFAULT_POS,
   SPAWN_POSITIONS,
   STAR_COLLECTIBLES,
   WELCOME_SIGN,
@@ -19,11 +20,13 @@ import {
 import { soundManager } from '@/game/audio/soundManager';
 import {
   inputState,
+  liveScooterTransform,
   localPlayerTransform,
   subscribeInputActions,
 } from '@/game/controls/inputState';
 import {
   getAreaForZ,
+  getGroundHeight,
   getInsideBuildingId,
   resolveWorldMovement,
 } from '@/game/world/WorldColliders';
@@ -47,10 +50,15 @@ interface LocalPlayerProps {
   onDanceTogether: () => void;
   onStartCountdown: () => void;
   onHideAndSeekFound: () => void;
+  syncScooterTransform: (position: PlayerPosition, rotation: number) => void;
+  onBoardScooter: (seat: 'driver' | 'passenger') => Promise<'driver' | 'passenger' | null>;
+  onLeaveScooter: () => Promise<void>;
 }
 
 const WALK_SPEED = 5.4;
 const RUN_SPEED = 8.6;
+const SCOOTER_SPEED = 13.4;
+const SCOOTER_BOOST_SPEED = 16.0;
 const GRAVITY = -22;
 const JUMP_VELOCITY = 7.6;
 
@@ -65,6 +73,9 @@ export function LocalPlayer({
   onDanceTogether,
   onStartCountdown,
   onHideAndSeekFound,
+  syncScooterTransform,
+  onBoardScooter,
+  onLeaveScooter,
 }: LocalPlayerProps) {
   const groupRef = useRef<THREE.Group>(null);
   const posRef = useRef<THREE.Vector3>(
@@ -89,6 +100,8 @@ export function LocalPlayer({
   const danceTriggeredRef = useRef(false);
   const countdownTriggeredRef = useRef(false);
   const foundRoundRef = useRef<number>(0);
+  const wasScooterDriverRef = useRef(false);
+  const scooterActionCooldownRef = useRef(0);
 
   const [animState, setAnimState] = useState<AnimationState>('idle');
   const animRef = useRef<AnimationState>('idle');
@@ -131,10 +144,34 @@ export function LocalPlayer({
     if (!room) return;
 
     const pos = posRef.current;
+    const scooter = room.scooter ?? {
+      position: SCOOTER_DEFAULT_POS,
+      rotation: 0.4,
+      driver: 'none' as const,
+      passenger: 'none' as const,
+    };
+    const hs = room.hideAndSeek;
+    const hsActive = hs?.phase === 'hiding' || hs?.phase === 'seeking';
+    const isScooterDriver = Boolean(!hsActive && scooter?.driver === role);
+    const isScooterPassenger = Boolean(!hsActive && scooter?.passenger === role);
+    const onScooter = isScooterDriver || isScooterPassenger;
+
+    if (
+      hsActive &&
+      (scooter?.driver === role || scooter?.passenger === role) &&
+      performance.now() - scooterActionCooldownRef.current > 600
+    ) {
+      scooterActionCooldownRef.current = performance.now();
+      void onLeaveScooter();
+    }
+
     const teleportTarget = store.teleportTarget;
     if (teleportTarget) {
       sittingBenchIdRef.current = null;
       ridingRideRef.current = null;
+      if (onScooter) {
+        void onLeaveScooter();
+      }
       pos.set(teleportTarget.x, teleportTarget.y, teleportTarget.z);
       velYRef.current = 0;
       groundedRef.current = true;
@@ -145,12 +182,14 @@ export function LocalPlayer({
 
     let nextAnim: AnimationState = 'idle';
 
-    const hs = room.hideAndSeek;
     const isSeekerBlindfolded = Boolean(hs?.phase === 'hiding' && role === hs.seeker);
 
     if (hugTarget) {
       sittingBenchIdRef.current = null;
       ridingRideRef.current = null;
+      if (onScooter) {
+        void onLeaveScooter();
+      }
       // Glide smoothly into hugging position
       pos.x = THREE.MathUtils.lerp(pos.x, hugTarget.x, 0.14);
       pos.z = THREE.MathUtils.lerp(pos.z, hugTarget.z, 0.14);
@@ -191,7 +230,166 @@ export function LocalPlayer({
         ? BENCHES.find((b) => b.id === sittingBenchIdRef.current) ?? null
         : null;
 
-      if (ridingRideRef.current === 'ferris') {
+      if (isScooterDriver && scooter) {
+        if (!wasScooterDriverRef.current) {
+          wasScooterDriverRef.current = true;
+          liveScooterTransform.position = { ...scooter.position };
+          liveScooterTransform.rotation = scooter.rotation;
+        }
+
+        if (
+          inputState.jumpPressed &&
+          performance.now() - scooterActionCooldownRef.current > 500
+        ) {
+          scooterActionCooldownRef.current = performance.now();
+          wasScooterDriverRef.current = false;
+          const exitX =
+            liveScooterTransform.position.x +
+            Math.cos(liveScooterTransform.rotation) * 1.15;
+          const exitZ =
+            liveScooterTransform.position.z -
+            Math.sin(liveScooterTransform.rotation) * 1.15;
+          pos.set(exitX, liveScooterTransform.position.y, exitZ);
+          velYRef.current = 0;
+          groundedRef.current = true;
+          soundManager.play('click');
+          void onLeaveScooter();
+        } else {
+          const isBoost = inputState.run || mag > 0.92;
+          const driveSpeed = isBoost ? SCOOTER_BOOST_SPEED : SCOOTER_SPEED;
+          let candX = liveScooterTransform.position.x;
+          let candZ = liveScooterTransform.position.z;
+
+          if (isMoving) {
+            const nx = moveX / Math.max(1, mag);
+            const nz = moveZ / Math.max(1, mag);
+            const cos = Math.cos(inputState.cameraYaw);
+            const sin = Math.sin(inputState.cameraYaw);
+            const worldDirX = nx * cos + nz * sin;
+            const worldDirZ = -nx * sin + nz * cos;
+
+            candX += worldDirX * driveSpeed * dt;
+            candZ += worldDirZ * driveSpeed * dt;
+
+            const targetRot = Math.atan2(worldDirX, worldDirZ);
+            let diff = targetRot - liveScooterTransform.rotation;
+            while (diff > Math.PI) diff -= Math.PI * 2;
+            while (diff < -Math.PI) diff += Math.PI * 2;
+            liveScooterTransform.rotation += diff * Math.min(1, dt * 8.5);
+            while (liveScooterTransform.rotation > Math.PI) {
+              liveScooterTransform.rotation -= Math.PI * 2;
+            }
+            while (liveScooterTransform.rotation < -Math.PI) {
+              liveScooterTransform.rotation += Math.PI * 2;
+            }
+          }
+
+          const resolved = resolveWorldMovement(
+            {
+              x: liveScooterTransform.position.x,
+              y: liveScooterTransform.position.y,
+              z: liveScooterTransform.position.z,
+            },
+            candX,
+            candZ,
+            room.world
+          );
+
+          const candGround = getGroundHeight(
+            resolved.x,
+            resolved.z,
+            liveScooterTransform.position.y
+          );
+          const entersBuilding = getInsideBuildingId(
+            resolved.x,
+            candGround ?? 0,
+            resolved.z
+          );
+
+          if (
+            candGround !== null &&
+            candGround >= -0.15 &&
+            candGround <= 1.2 &&
+            entersBuilding === null
+          ) {
+            liveScooterTransform.position.x = resolved.x;
+            liveScooterTransform.position.y = candGround;
+            liveScooterTransform.position.z = resolved.z;
+          }
+
+          if (
+            resolved.blockedReason &&
+            performance.now() - blockedToastCooldownRef.current > 2800
+          ) {
+            blockedToastCooldownRef.current = performance.now();
+            showToast(resolved.blockedReason, 'magic');
+          }
+
+          if (
+            isMoving &&
+            performance.now() - dustCooldownRef.current > (isBoost ? 160 : 260)
+          ) {
+            dustCooldownRef.current = performance.now();
+            addFloatingEffect('dust', {
+              x:
+                liveScooterTransform.position.x -
+                Math.sin(liveScooterTransform.rotation) * 0.9,
+              y: liveScooterTransform.position.y + 0.14,
+              z:
+                liveScooterTransform.position.z -
+                Math.cos(liveScooterTransform.rotation) * 0.9,
+            });
+          }
+
+          pos.set(
+            liveScooterTransform.position.x +
+              Math.sin(liveScooterTransform.rotation) * 0.16,
+            liveScooterTransform.position.y + 0.54,
+            liveScooterTransform.position.z +
+              Math.cos(liveScooterTransform.rotation) * 0.16
+          );
+          rotYRef.current = liveScooterTransform.rotation;
+          velYRef.current = 0;
+          groundedRef.current = true;
+          nextAnim = 'sit';
+
+          syncScooterTransform(
+            liveScooterTransform.position,
+            liveScooterTransform.rotation
+          );
+        }
+      } else if (isScooterPassenger) {
+        wasScooterDriverRef.current = false;
+        if (
+          inputState.jumpPressed &&
+          performance.now() - scooterActionCooldownRef.current > 500
+        ) {
+          scooterActionCooldownRef.current = performance.now();
+          const exitX =
+            liveScooterTransform.position.x +
+            Math.cos(liveScooterTransform.rotation) * 1.15;
+          const exitZ =
+            liveScooterTransform.position.z -
+            Math.sin(liveScooterTransform.rotation) * 1.15;
+          pos.set(exitX, liveScooterTransform.position.y, exitZ);
+          velYRef.current = 0;
+          groundedRef.current = true;
+          soundManager.play('click');
+          void onLeaveScooter();
+        } else {
+          pos.set(
+            liveScooterTransform.position.x -
+              Math.sin(liveScooterTransform.rotation) * 0.44,
+            liveScooterTransform.position.y + 0.62,
+            liveScooterTransform.position.z -
+              Math.cos(liveScooterTransform.rotation) * 0.44
+          );
+          rotYRef.current = liveScooterTransform.rotation;
+          velYRef.current = 0;
+          groundedRef.current = true;
+          nextAnim = 'sit';
+        }
+      } else if (ridingRideRef.current === 'ferris') {
         const syncSec = Date.now() / 1000;
         const gondolaIdx = role === 'yash' ? 0 : 1;
         const angle =
@@ -232,7 +430,9 @@ export function LocalPlayer({
         velYRef.current = 0;
         groundedRef.current = true;
         nextAnim = 'sit';
+      // Normal walking fallback resets driver flag
       } else {
+        wasScooterDriverRef.current = false;
         const isRunning = inputState.run || mag > 0.92;
         const speed = isRunning ? RUN_SPEED : WALK_SPEED;
 
@@ -547,7 +747,7 @@ export function LocalPlayer({
       }
 
       // Benches (Sit Together / Stand Up)
-      if (!ridingRideRef.current) {
+      if (!ridingRideRef.current && !onScooter) {
         if (sittingBenchIdRef.current) {
           nearestPrompt = { id: 'stand-up', label: 'Stand Up' };
           nearestAction = () => {
@@ -570,6 +770,62 @@ export function LocalPlayer({
                 sittingBenchIdRef.current = bench.id;
                 soundManager.play('click');
                 showToast('Sitting together — enjoy the view!', 'love');
+              };
+            }
+          }
+        }
+      }
+
+      // Two-Seater Pastel Scooter (hidden during Hide & Seek)
+      if (!hsActive && !ridingRideRef.current && !sittingBenchIdRef.current) {
+        if (onScooter) {
+          nearestPrompt = { id: 'leave-scooter', label: 'Hop Off Scooter (E / Space)' };
+          nearestAction = () => {
+            if (performance.now() - scooterActionCooldownRef.current < 400) return;
+            scooterActionCooldownRef.current = performance.now();
+            wasScooterDriverRef.current = false;
+            const exitX =
+              liveScooterTransform.position.x +
+              Math.cos(liveScooterTransform.rotation) * 1.15;
+            const exitZ =
+              liveScooterTransform.position.z -
+              Math.sin(liveScooterTransform.rotation) * 1.15;
+            pos.set(exitX, liveScooterTransform.position.y, exitZ);
+            soundManager.play('click');
+            void onLeaveScooter();
+          };
+        } else if (scooter) {
+          const scooterDist = Math.hypot(
+            pos.x - liveScooterTransform.position.x,
+            pos.z - liveScooterTransform.position.z
+          );
+          if (scooterDist < Math.min(bestDist, 2.8)) {
+            if (scooter.driver === 'none') {
+              bestDist = scooterDist;
+              nearestPrompt = { id: 'board-scooter-driver', label: 'Drive Pastel Scooter' };
+              nearestAction = () => {
+                if (performance.now() - scooterActionCooldownRef.current < 400) return;
+                scooterActionCooldownRef.current = performance.now();
+                void onBoardScooter('driver').then((assigned) => {
+                  if (assigned) {
+                    showToast('Zooming across the city on your Pastel Vespa!', 'love');
+                  }
+                });
+              };
+            } else if (scooter.driver !== role && scooter.passenger === 'none') {
+              bestDist = scooterDist;
+              nearestPrompt = {
+                id: 'board-scooter-passenger',
+                label: 'Hop On Pillion Seat',
+              };
+              nearestAction = () => {
+                if (performance.now() - scooterActionCooldownRef.current < 400) return;
+                scooterActionCooldownRef.current = performance.now();
+                void onBoardScooter('passenger').then((assigned) => {
+                  if (assigned) {
+                    showToast('Hold tight! Riding pillion together!', 'love');
+                  }
+                });
               };
             }
           }

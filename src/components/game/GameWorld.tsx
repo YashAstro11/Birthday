@@ -14,6 +14,7 @@ import { EnvironmentEffects } from '@/game/world/EnvironmentEffects';
 import { LoveFunfair } from '@/game/world/LoveFunfair';
 import { MemoryGarden } from '@/game/world/MemoryGarden';
 import { OurHome } from '@/game/world/OurHome';
+import { PastelScooter } from '@/game/world/PastelScooter';
 import { StarryBridge } from '@/game/world/StarryBridge';
 import { UndergroundRooms } from '@/game/world/UndergroundRooms';
 import { WelcomeIsland } from '@/game/world/WelcomeIsland';
@@ -44,6 +45,9 @@ interface GameWorldProps {
   onDanceTogether: () => Promise<void>;
   onStartCountdown: () => Promise<void>;
   onHideAndSeekFound: () => Promise<void>;
+  syncScooterTransform: (position: PlayerPosition, rotation: number) => void;
+  onBoardScooter: (seat: 'driver' | 'passenger') => Promise<'driver' | 'passenger' | null>;
+  onLeaveScooter: () => Promise<void>;
 }
 
 export function GameWorld({
@@ -57,6 +61,9 @@ export function GameWorld({
   onDanceTogether,
   onStartCountdown,
   onHideAndSeekFound,
+  syncScooterTransform,
+  onBoardScooter,
+  onLeaveScooter,
 }: GameWorldProps) {
   const room = useGameStore((s) => s.room);
   const setActiveModal = useGameStore((s) => s.setActiveModal);
@@ -139,6 +146,14 @@ export function GameWorld({
         onOpenPhotoSpot={handleOpenPhotoSpot}
       />
       <BirthdayKingdom />
+      <PastelScooter
+        scooter={room?.scooter}
+        localRole={role}
+        hidden={
+          room?.hideAndSeek?.phase === 'hiding' ||
+          room?.hideAndSeek?.phase === 'seeking'
+        }
+      />
 
       <LocalPlayer
         role={role}
@@ -151,6 +166,9 @@ export function GameWorld({
         onDanceTogether={handleDanceTogether}
         onStartCountdown={onStartCountdown}
         onHideAndSeekFound={onHideAndSeekFound}
+        syncScooterTransform={syncScooterTransform}
+        onBoardScooter={onBoardScooter}
+        onLeaveScooter={onLeaveScooter}
       />
 
       {partner &&
@@ -172,6 +190,16 @@ export function GameWorld({
               room?.hideAndSeek?.phase === 'seeking'
                 ? null
                 : room?.interactions?.chat?.[partnerRole] ?? null
+            }
+            scooterSeat={
+              room?.hideAndSeek?.phase === 'hiding' ||
+              room?.hideAndSeek?.phase === 'seeking'
+                ? null
+                : room?.scooter?.driver === partnerRole
+                  ? 'driver'
+                  : room?.scooter?.passenger === partnerRole
+                    ? 'passenger'
+                    : null
             }
           />
         )}

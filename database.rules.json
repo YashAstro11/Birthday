@@ -164,6 +164,22 @@
               ".validate": "newData.hasChildren(['from', 'text', 'createdAt']) && (newData.child('from').val() === 'yash' || newData.child('from').val() === 'mukku') && newData.child('text').isString() && newData.child('text').val().length > 0 && newData.child('text').val().length <= 200 && newData.child('createdAt').isNumber()"
             }
           }
+        },
+        "scooter": {
+          ".write": "auth != null && (!data.exists() || root.child('rooms/' + $roomId + '/players/yash/uid').val() === auth.uid || root.child('rooms/' + $roomId + '/players/mukku/uid').val() === auth.uid)",
+          ".validate": "newData.hasChildren(['position', 'rotation', 'driver', 'passenger'])",
+          "position": {
+            ".validate": "newData.hasChildren(['x', 'y', 'z']) && newData.child('x').isNumber() && newData.child('x').val() >= -150 && newData.child('x').val() <= 150 && newData.child('y').isNumber() && newData.child('y').val() >= -30 && newData.child('y').val() <= 80 && newData.child('z').isNumber() && newData.child('z').val() >= -220 && newData.child('z').val() <= 240"
+          },
+          "rotation": {
+            ".validate": "newData.isNumber()"
+          },
+          "driver": {
+            ".validate": "newData.isString() && (newData.val() === 'yash' || newData.val() === 'mukku' || newData.val() === 'none')"
+          },
+          "passenger": {
+            ".validate": "newData.isString() && (newData.val() === 'yash' || newData.val() === 'mukku' || newData.val() === 'none')"
+          }
         }
       }
     }

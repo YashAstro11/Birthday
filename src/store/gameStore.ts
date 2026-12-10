@@ -1,5 +1,9 @@
 import { create } from 'zustand';
-import { createDefaultHome, createDefaultWorld } from '@/firebase/rooms';
+import {
+  createDefaultHome,
+  createDefaultScooter,
+  createDefaultWorld,
+} from '@/firebase/rooms';
 import {
   ActiveModal,
   AnimationState,
@@ -92,6 +96,9 @@ interface GameStoreState {
   demoUpdateHome: (home: HomeSyncData) => void;
   demoSendChat: (role: PlayerRole, text: string) => void;
   demoAddLoveNote: (from: PlayerRole, text: string) => void;
+  demoBoardScooter: (role: PlayerRole, seat: 'driver' | 'passenger') => 'driver' | 'passenger' | null;
+  demoLeaveScooter: (role: PlayerRole) => void;
+  demoUpdateScooterTransform: (position: PlayerPosition, rotation: number) => void;
   resetSession: () => void;
 }
 
@@ -152,6 +159,7 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
             world: createDefaultWorld(),
             interactions: {},
             home: createDefaultHome(),
+            scooter: createDefaultScooter(),
           }
         : get().room,
     }),
@@ -464,6 +472,69 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
               createdAt: Date.now(),
             },
           },
+        },
+      },
+    });
+  },
+
+  demoBoardScooter: (role, seat) => {
+    const room = get().room;
+    if (!room) return null;
+    const base = room.scooter ?? createDefaultScooter();
+    if (seat === 'driver') {
+      if (base.driver !== 'none' && base.driver !== role) return null;
+      set({
+        room: {
+          ...room,
+          scooter: {
+            ...base,
+            driver: role,
+            passenger: base.passenger === role ? 'none' : base.passenger,
+          },
+        },
+      });
+      return 'driver';
+    }
+    if (base.passenger !== 'none' && base.passenger !== role) return null;
+    set({
+      room: {
+        ...room,
+        scooter: {
+          ...base,
+          passenger: role,
+          driver: base.driver === role ? 'none' : base.driver,
+        },
+      },
+    });
+    return 'passenger';
+  },
+
+  demoLeaveScooter: (role) => {
+    const room = get().room;
+    if (!room || !room.scooter) return;
+    set({
+      room: {
+        ...room,
+        scooter: {
+          ...room.scooter,
+          driver: room.scooter.driver === role ? 'none' : room.scooter.driver,
+          passenger: room.scooter.passenger === role ? 'none' : room.scooter.passenger,
+        },
+      },
+    });
+  },
+
+  demoUpdateScooterTransform: (position, rotation) => {
+    const room = get().room;
+    if (!room) return;
+    const base = room.scooter ?? createDefaultScooter();
+    set({
+      room: {
+        ...room,
+        scooter: {
+          ...base,
+          position: { ...position },
+          rotation,
         },
       },
     });

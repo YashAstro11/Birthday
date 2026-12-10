@@ -113,6 +113,15 @@ export interface HomeSyncData {
   loveNotes?: Record<string, LoveNoteData> | null;
 }
 
+export type ScooterSeatOccupant = PlayerRole | 'none';
+
+export interface ScooterSyncData {
+  position: PlayerPosition;
+  rotation: number;
+  driver: ScooterSeatOccupant;
+  passenger: ScooterSeatOccupant;
+}
+
 export interface Room {
   roomId: string;
   createdAt: number;
@@ -122,4 +131,5 @@ export interface Room {
   interactions?: InteractionSyncData;
   hideAndSeek?: HideAndSeekState | null;
   home?: HomeSyncData | null;
+  scooter?: ScooterSyncData | null;
 }

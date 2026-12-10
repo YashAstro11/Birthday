@@ -8,11 +8,13 @@ import { setupPlayerPresence } from '@/firebase/presence';
 import {
   addHomeLoveNote,
   advanceHideAndSeekToSeeking,
+  claimScooterSeat,
   collectHeart,
   collectStar,
   discoverMemory,
   endHideAndSeek,
   joinRoom,
+  leaveScooterSeat,
   markDancedTogether,
   markGiftOpened,
   markHideAndSeekEscaped,
@@ -27,6 +29,7 @@ import {
   triggerBirthdayFinale,
   updateHomeDecor,
   updatePlayerTransform,
+  updateScooterTransform,
 } from '@/firebase/rooms';
 import { soundManager } from '@/game/audio/soundManager';
 import { localPlayerTransform } from '@/game/controls/inputState';
@@ -58,6 +61,8 @@ export function useMultiplayer(roomId: string | null, role: PlayerRole | null) {
 
   const lastWriteAtRef = useRef<number>(0);
   const lastSentSignatureRef = useRef<string>('');
+  const lastScooterWriteAtRef = useRef<number>(0);
+  const lastScooterSigRef = useRef<string>('');
   const lastEmoteAtRef = useRef<number>(0);
   const lastHugAtRef = useRef<number>(0);
   const joinedAtRef = useRef<number>(0);
@@ -515,6 +520,55 @@ export function useMultiplayer(roomId: string | null, role: PlayerRole | null) {
     [roomId, role]
   );
 
+  const boardScooterAction = useCallback(
+    async (seat: 'driver' | 'passenger'): Promise<'driver' | 'passenger' | null> => {
+      if (!roomId || !role) return null;
+      soundManager.play('click');
+      if (useGameStore.getState().demoMode) {
+        return useGameStore.getState().demoBoardScooter(role, seat);
+      }
+      return claimScooterSeat(roomId, role, seat);
+    },
+    [roomId, role]
+  );
+
+  const leaveScooterAction = useCallback(async () => {
+    if (!roomId || !role) return;
+    if (useGameStore.getState().demoMode) {
+      useGameStore.getState().demoLeaveScooter(role);
+      return;
+    }
+    await leaveScooterSeat(roomId, role);
+  }, [roomId, role]);
+
+  const syncScooterTransform = useCallback(
+    (position: PlayerPosition, rotation: number) => {
+      if (!roomId) return;
+      const store = useGameStore.getState();
+      if (store.demoMode || !isFirebaseConfigured()) {
+        const curScooter = store.room?.scooter;
+        if (curScooter) {
+          curScooter.position = { ...position };
+          curScooter.rotation = rotation;
+        }
+        return;
+      }
+
+      const now = performance.now();
+      if (now - lastScooterWriteAtRef.current < 80) return;
+
+      const sig = `${position.x.toFixed(2)},${position.y.toFixed(2)},${position.z.toFixed(2)},${rotation.toFixed(2)}`;
+      if (sig === lastScooterSigRef.current && now - lastScooterWriteAtRef.current < 1000) {
+        return;
+      }
+
+      lastScooterWriteAtRef.current = now;
+      lastScooterSigRef.current = sig;
+      updateScooterTransform(roomId, position, rotation).catch(() => {});
+    },
+    [roomId]
+  );
+
   return {
     syncLocalTransform,
     triggerEmote,
@@ -534,5 +588,8 @@ export function useMultiplayer(roomId: string | null, role: PlayerRole | null) {
     updateHomeAction,
     sendChatAction,
     addLoveNoteAction,
+    boardScooterAction,
+    leaveScooterAction,
+    syncScooterTransform,
   };
 }

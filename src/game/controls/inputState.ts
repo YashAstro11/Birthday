@@ -41,6 +41,12 @@ export const localPlayerTransform = {
   rotation: Math.PI,
 };
 
+export const liveScooterTransform = {
+  position: { x: -13.5, y: 0, z: 7.5 } as PlayerPosition,
+  rotation: 0.4,
+  moving: false,
+};
+
 /**
  * Action event bus so keyboard shortcuts (E, 1-4) and mobile HUD buttons
  * share the exact same interaction pipeline.

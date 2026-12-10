@@ -7,7 +7,7 @@ import {
   set,
   update,
 } from 'firebase/database';
-import { SPAWN_POSITIONS } from '@/config/world';
+import { SCOOTER_DEFAULT_POS, SPAWN_POSITIONS } from '@/config/world';
 import {
   AnimationState,
   AreaId,
@@ -23,6 +23,7 @@ import {
   HugRequestData,
   PlayerSyncData,
   Room,
+  ScooterSyncData,
   WorldSyncData,
 } from '@/types/multiplayer';
 import { getFirebaseServices } from './config';
@@ -89,6 +90,15 @@ export function createDefaultHome(): HomeSyncData {
   };
 }
 
+export function createDefaultScooter(): ScooterSyncData {
+  return {
+    position: { ...SCOOTER_DEFAULT_POS },
+    rotation: 0.4,
+    driver: 'none',
+    passenger: 'none',
+  };
+}
+
 export function createInitialPlayerData(role: PlayerRole, uid: string): PlayerSyncData {
   return {
     uid,
@@ -151,6 +161,7 @@ export async function createRoom(
     [`players/${role}`]: initialPlayer,
     world: createDefaultWorld(),
     home: createDefaultHome(),
+    scooter: createDefaultScooter(),
   });
 
   return roomId;
@@ -605,6 +616,81 @@ export async function addHomeLoveNote(
     from,
     text: trimmed,
     createdAt: serverTimestamp(),
+  });
+}
+
+export async function claimScooterSeat(
+  roomId: string,
+  role: PlayerRole,
+  seat: 'driver' | 'passenger'
+): Promise<'driver' | 'passenger' | null> {
+  const services = getFirebaseServices();
+  if (!services) return null;
+
+  let assignedSeat: 'driver' | 'passenger' | null = null;
+  const scooterRef = ref(services.db, `rooms/${roomId}/scooter`);
+
+  await runTransaction(scooterRef, (current: ScooterSyncData | null) => {
+    const base = current ?? createDefaultScooter();
+    if (seat === 'driver') {
+      if (base.driver !== 'none' && base.driver !== role) {
+        return current;
+      }
+      assignedSeat = 'driver';
+      return {
+        ...base,
+        driver: role,
+        passenger: base.passenger === role ? 'none' : base.passenger,
+      };
+    }
+
+    if (base.passenger !== 'none' && base.passenger !== role) {
+      return current;
+    }
+    assignedSeat = 'passenger';
+    return {
+      ...base,
+      passenger: role,
+      driver: base.driver === role ? 'none' : base.driver,
+    };
+  });
+
+  return assignedSeat;
+}
+
+export async function leaveScooterSeat(
+  roomId: string,
+  role: PlayerRole
+): Promise<void> {
+  const services = getFirebaseServices();
+  if (!services) return;
+
+  const scooterRef = ref(services.db, `rooms/${roomId}/scooter`);
+  await runTransaction(scooterRef, (current: ScooterSyncData | null) => {
+    if (!current) return current;
+    return {
+      ...current,
+      driver: current.driver === role ? 'none' : current.driver,
+      passenger: current.passenger === role ? 'none' : current.passenger,
+    };
+  });
+}
+
+export async function updateScooterTransform(
+  roomId: string,
+  position: PlayerPosition,
+  rotation: number
+): Promise<void> {
+  const services = getFirebaseServices();
+  if (!services) return;
+
+  await update(ref(services.db, `rooms/${roomId}/scooter`), {
+    position: {
+      x: Number(position.x.toFixed(3)),
+      y: Number(position.y.toFixed(3)),
+      z: Number(position.z.toFixed(3)),
+    },
+    rotation: Number(rotation.toFixed(3)),
   });
 }
 

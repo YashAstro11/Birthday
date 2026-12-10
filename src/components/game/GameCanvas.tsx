@@ -30,6 +30,9 @@ interface GameCanvasProps {
   onDanceTogether: () => Promise<void>;
   onStartCountdown: () => Promise<void>;
   onHideAndSeekFound: () => Promise<void>;
+  syncScooterTransform: (position: PlayerPosition, rotation: number) => void;
+  onBoardScooter: (seat: 'driver' | 'passenger') => Promise<'driver' | 'passenger' | null>;
+  onLeaveScooter: () => Promise<void>;
 }
 
 export default function GameCanvas(props: GameCanvasProps) {

@@ -3,6 +3,7 @@
 import { useFrame } from '@react-three/fiber';
 import { useRef } from 'react';
 import * as THREE from 'three';
+import { liveScooterTransform } from '@/game/controls/inputState';
 import { PlayerRole } from '@/types/game';
 import { ChatBubbleData, PlayerSyncData } from '@/types/multiplayer';
 import { AvatarModel } from './AvatarModel';
@@ -12,6 +13,7 @@ interface RemotePlayerProps {
   player: PlayerSyncData;
   showLabel?: boolean;
   chatBubble?: ChatBubbleData | null;
+  scooterSeat?: 'driver' | 'passenger' | null;
 }
 
 export function RemotePlayer({
@@ -19,6 +21,7 @@ export function RemotePlayer({
   player,
   showLabel = true,
   chatBubble = null,
+  scooterSeat = null,
 }: RemotePlayerProps) {
   const groupRef = useRef<THREE.Group>(null);
   const initializedRef = useRef(false);
@@ -26,6 +29,20 @@ export function RemotePlayer({
   useFrame((_, delta) => {
     const group = groupRef.current;
     if (!group) return;
+
+    if (scooterSeat) {
+      const seatOffset = scooterSeat === 'driver' ? 0.16 : -0.44;
+      const seatY = scooterSeat === 'driver' ? 0.54 : 0.62;
+      const r = liveScooterTransform.rotation;
+      group.position.set(
+        liveScooterTransform.position.x + Math.sin(r) * seatOffset,
+        liveScooterTransform.position.y + seatY,
+        liveScooterTransform.position.z + Math.cos(r) * seatOffset
+      );
+      group.rotation.y = r;
+      initializedRef.current = true;
+      return;
+    }
 
     const target = player.position;
     if (!initializedRef.current) {
@@ -54,7 +71,9 @@ export function RemotePlayer({
       <AvatarModel
         role={role}
         name={player.name}
-        animation={player.connected ? player.animation : 'idle'}
+        animation={
+          scooterSeat ? 'sit' : player.connected ? player.animation : 'idle'
+        }
         connected={player.connected}
         showLabel={showLabel}
         chatBubble={chatBubble}

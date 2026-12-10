@@ -100,6 +100,9 @@ export function GameClient() {
     updateHomeAction,
     sendChatAction,
     addLoveNoteAction,
+    boardScooterAction,
+    leaveScooterAction,
+    syncScooterTransform,
   } = useMultiplayer(roomId || null, role);
 
   const handleExitWorld = () => {
@@ -171,6 +174,9 @@ export function GameClient() {
         onDanceTogether={danceTogetherAction}
         onStartCountdown={startCountdownAction}
         onHideAndSeekFound={markFoundAction}
+        syncScooterTransform={syncScooterTransform}
+        onBoardScooter={boardScooterAction}
+        onLeaveScooter={leaveScooterAction}
       />
 
       {room && (
