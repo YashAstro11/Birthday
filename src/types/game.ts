@@ -71,6 +71,7 @@ export type ActiveModal =
   | { type: 'decorateHome' }
   | { type: 'wardrobe' }
   | { type: 'arcade' }
+  | { type: 'lanterns' }
   | { type: 'cityMap' }
   | null;
 

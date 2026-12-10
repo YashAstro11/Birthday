@@ -187,6 +187,8 @@ export const HOME_SPOT = {
 
 export const SCOOTER_DEFAULT_POS: PlayerPosition = { x: -13.5, y: 0, z: 7.5 };
 
+export const LANTERN_DOCK_SPOT: PlayerPosition = { x: -4.2, y: 0, z: -31.0 };
+
 export const DOWNTOWN_SPOTS = {
   skyTowerLobby: { x: 26.0, y: 0, z: -6.0 } as PlayerPosition,
   elevatorDown: { x: 28.2, y: 0, z: -6.0 } as PlayerPosition,

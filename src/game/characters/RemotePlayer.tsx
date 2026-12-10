@@ -4,6 +4,8 @@ import { useFrame } from '@react-three/fiber';
 import { useRef } from 'react';
 import * as THREE from 'three';
 import { liveScooterTransform } from '@/game/controls/inputState';
+import { getInsideBuildingId } from '@/game/world/WorldColliders';
+import { useGameStore } from '@/store/gameStore';
 import { PlayerRole } from '@/types/game';
 import { ChatBubbleData, PlayerSyncData } from '@/types/multiplayer';
 import { AvatarModel } from './AvatarModel';
@@ -25,6 +27,14 @@ export function RemotePlayer({
 }: RemotePlayerProps) {
   const groupRef = useRef<THREE.Group>(null);
   const initializedRef = useRef(false);
+  const weather = useGameStore((s) => s.room?.atmosphere?.weather ?? 'clear');
+  const insideBuilding = getInsideBuildingId(
+    player.position.x,
+    player.position.y,
+    player.position.z
+  );
+  const hasUmbrella =
+    weather === 'rain' && player.position.y > -1.5 && !insideBuilding && !scooterSeat;
 
   useFrame((_, delta) => {
     const group = groupRef.current;
@@ -78,6 +88,7 @@ export function RemotePlayer({
         showLabel={showLabel}
         chatBubble={chatBubble}
         avatarStyle={player.style ?? null}
+        hasUmbrella={hasUmbrella}
       />
     </group>
   );

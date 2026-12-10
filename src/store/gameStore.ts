@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import {
+  createDefaultAtmosphere,
   createDefaultAvatarStyle,
   createDefaultHome,
   createDefaultScooter,
@@ -20,6 +21,7 @@ import {
   GamesSyncData,
   HomeSyncData,
   Room,
+  WeatherMode,
 } from '@/types/multiplayer';
 
 export interface ToastNotification {
@@ -105,6 +107,14 @@ interface GameStoreState {
     gameKey: K,
     data: GamesSyncData[K]
   ) => void;
+  demoSetWeather: (weather: WeatherMode) => void;
+  demoLaunchLantern: (
+    from: PlayerRole,
+    wish: string,
+    color: string,
+    x: number,
+    z: number
+  ) => void;
   demoSendChat: (role: PlayerRole, text: string) => void;
   demoAddLoveNote: (from: PlayerRole, text: string) => void;
   demoBoardScooter: (role: PlayerRole, seat: 'driver' | 'passenger') => 'driver' | 'passenger' | null;
@@ -172,6 +182,7 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
             interactions: {},
             home: createDefaultHome(),
             scooter: createDefaultScooter(),
+            atmosphere: createDefaultAtmosphere(),
           }
         : get().room,
     }),
@@ -564,6 +575,47 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
         games: {
           ...room.games,
           [gameKey]: data,
+        },
+      },
+    });
+  },
+
+  demoSetWeather: (weather) => {
+    const room = get().room;
+    if (!room) return;
+    const base = room.atmosphere ?? createDefaultAtmosphere();
+    set({
+      room: {
+        ...room,
+        atmosphere: {
+          ...base,
+          weather,
+        },
+      },
+    });
+  },
+
+  demoLaunchLantern: (from, wish, color, x, z) => {
+    const room = get().room;
+    if (!room) return;
+    const base = room.atmosphere ?? createDefaultAtmosphere();
+    const id = `lantern-${Date.now()}`;
+    set({
+      room: {
+        ...room,
+        atmosphere: {
+          ...base,
+          lanterns: {
+            ...base.lanterns,
+            [id]: {
+              from,
+              wish: wish.trim().slice(0, 120),
+              color,
+              x,
+              z,
+              createdAt: Date.now(),
+            },
+          },
         },
       },
     });

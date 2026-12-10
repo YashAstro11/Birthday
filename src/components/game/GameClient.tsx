@@ -100,6 +100,8 @@ export function GameClient() {
     updateHomeAction,
     updateStyleAction,
     updateGameAction,
+    setWeatherAction,
+    launchLanternAction,
     sendChatAction,
     addLoveNoteAction,
     boardScooterAction,
@@ -195,6 +197,8 @@ export function GameClient() {
             onAddLoveNote={addLoveNoteAction}
             onUpdateStyle={updateStyleAction}
             onUpdateGame={updateGameAction}
+            onSetWeather={setWeatherAction}
+            onLaunchLantern={launchLanternAction}
           />
           <HideAndSeekOverlay
             onAdvanceToSeeking={advanceToSeekingAction}

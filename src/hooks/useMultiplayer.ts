@@ -14,6 +14,7 @@ import {
   discoverMemory,
   endHideAndSeek,
   joinRoom,
+  launchSkyLantern,
   leaveScooterSeat,
   markDancedTogether,
   markGiftOpened,
@@ -23,6 +24,7 @@ import {
   sendChatBubble,
   sendEmoteEvent,
   sendHugRequest,
+  setWeatherMode,
   startCakeCountdown,
   startHideAndSeek,
   subscribeToRoom,
@@ -45,7 +47,12 @@ import {
   PlayerRole,
   StarId,
 } from '@/types/game';
-import { AvatarStyleConfig, GamesSyncData, HomeSyncData } from '@/types/multiplayer';
+import {
+  AvatarStyleConfig,
+  GamesSyncData,
+  HomeSyncData,
+  WeatherMode,
+} from '@/types/multiplayer';
 
 const EMOTE_COOLDOWN_MS = 1800;
 const HUG_COOLDOWN_MS = 4000;
@@ -596,6 +603,34 @@ export function useMultiplayer(roomId: string | null, role: PlayerRole | null) {
     [roomId]
   );
 
+  const setWeatherAction = useCallback(
+    async (weather: WeatherMode) => {
+      if (!roomId) return;
+      soundManager.play('click');
+      if (useGameStore.getState().demoMode) {
+        useGameStore.getState().demoSetWeather(weather);
+        return;
+      }
+      await setWeatherMode(roomId, weather);
+    },
+    [roomId]
+  );
+
+  const launchLanternAction = useCallback(
+    async (wish: string, color: string, x: number, z: number) => {
+      if (!roomId || !role) return;
+      const clean = wish.trim();
+      if (!clean) return;
+      soundManager.play('collect');
+      if (useGameStore.getState().demoMode) {
+        useGameStore.getState().demoLaunchLantern(role, clean, color, x, z);
+        return;
+      }
+      await launchSkyLantern(roomId, role, clean, color, x, z);
+    },
+    [roomId, role]
+  );
+
   return {
     syncLocalTransform,
     triggerEmote,
@@ -615,6 +650,8 @@ export function useMultiplayer(roomId: string | null, role: PlayerRole | null) {
     updateHomeAction,
     updateStyleAction,
     updateGameAction,
+    setWeatherAction,
+    launchLanternAction,
     sendChatAction,
     addLoveNoteAction,
     boardScooterAction,

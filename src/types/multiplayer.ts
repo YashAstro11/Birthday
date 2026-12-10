@@ -205,6 +205,22 @@ export interface GamesSyncData {
   truthDare?: TruthDareGameState | null;
 }
 
+export type WeatherMode = 'clear' | 'rain' | 'starfall';
+
+export interface SkyLanternData {
+  from: PlayerRole;
+  wish: string;
+  color: string;
+  x: number;
+  z: number;
+  createdAt: number;
+}
+
+export interface AtmosphereSyncData {
+  weather: WeatherMode;
+  lanterns?: Record<string, SkyLanternData> | null;
+}
+
 export interface Room {
   roomId: string;
   createdAt: number;
@@ -216,4 +232,5 @@ export interface Room {
   home?: HomeSyncData | null;
   scooter?: ScooterSyncData | null;
   games?: GamesSyncData | null;
+  atmosphere?: AtmosphereSyncData | null;
 }

@@ -226,6 +226,17 @@
             "prompt": { ".validate": "newData.isString() && newData.val().length <= 240" },
             "round": { ".validate": "newData.isNumber()" }
           }
+        },
+        "atmosphere": {
+          ".write": "auth != null && (!data.exists() || root.child('rooms/' + $roomId + '/players/yash/uid').val() === auth.uid || root.child('rooms/' + $roomId + '/players/mukku/uid').val() === auth.uid)",
+          "weather": {
+            ".validate": "newData.isString() && (newData.val() === 'clear' || newData.val() === 'rain' || newData.val() === 'starfall')"
+          },
+          "lanterns": {
+            "$lanternId": {
+              ".validate": "newData.hasChildren(['from', 'wish', 'color', 'x', 'z', 'createdAt']) && (newData.child('from').val() === 'yash' || newData.child('from').val() === 'mukku') && newData.child('wish').isString() && newData.child('wish').val().length > 0 && newData.child('wish').val().length <= 120 && newData.child('color').isString() && newData.child('x').isNumber() && newData.child('z').isNumber() && newData.child('createdAt').isNumber()"
+            }
+          }
         }
       }
     }

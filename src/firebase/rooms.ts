@@ -18,6 +18,7 @@ import {
   StarId,
 } from '@/types/game';
 import {
+  AtmosphereSyncData,
   AvatarStyleConfig,
   GamesSyncData,
   HideAndSeekState,
@@ -26,6 +27,7 @@ import {
   PlayerSyncData,
   Room,
   ScooterSyncData,
+  WeatherMode,
   WorldSyncData,
 } from '@/types/multiplayer';
 import { getFirebaseServices } from './config';
@@ -114,6 +116,13 @@ export function createDefaultScooter(): ScooterSyncData {
   };
 }
 
+export function createDefaultAtmosphere(): AtmosphereSyncData {
+  return {
+    weather: 'clear',
+    lanterns: {},
+  };
+}
+
 export function createInitialPlayerData(role: PlayerRole, uid: string): PlayerSyncData {
   return {
     uid,
@@ -178,6 +187,7 @@ export async function createRoom(
     world: createDefaultWorld(),
     home: createDefaultHome(),
     scooter: createDefaultScooter(),
+    atmosphere: createDefaultAtmosphere(),
   });
 
   return roomId;
@@ -621,6 +631,41 @@ export async function updateArcadeGame<K extends keyof GamesSyncData>(
   if (!services) return;
 
   await set(ref(services.db, `rooms/${roomId}/games/${String(gameKey)}`), data);
+}
+
+export async function setWeatherMode(
+  roomId: string,
+  weather: WeatherMode
+): Promise<void> {
+  const services = getFirebaseServices();
+  if (!services) return;
+
+  await set(ref(services.db, `rooms/${roomId}/atmosphere/weather`), weather);
+}
+
+export async function launchSkyLantern(
+  roomId: string,
+  from: PlayerRole,
+  wish: string,
+  color: string,
+  x: number,
+  z: number
+): Promise<void> {
+  const services = getFirebaseServices();
+  if (!services) return;
+
+  const trimmed = wish.trim().slice(0, 120);
+  if (!trimmed) return;
+
+  const lanternId = `lantern-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+  await set(ref(services.db, `rooms/${roomId}/atmosphere/lanterns/${lanternId}`), {
+    from,
+    wish: trimmed,
+    color,
+    x: Number(x.toFixed(2)),
+    z: Number(z.toFixed(2)),
+    createdAt: serverTimestamp(),
+  });
 }
 
 export async function sendChatBubble(

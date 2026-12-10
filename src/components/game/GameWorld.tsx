@@ -8,6 +8,7 @@ import { ThirdPersonCamera } from '@/game/camera/ThirdPersonCamera';
 import { LocalPlayer } from '@/game/characters/LocalPlayer';
 import { RemotePlayer } from '@/game/characters/RemotePlayer';
 import { inputState, subscribeInputActions } from '@/game/controls/inputState';
+import { AtmosphereAndWildlife } from '@/game/world/AtmosphereAndWildlife';
 import { BirthdayKingdom } from '@/game/world/BirthdayKingdom';
 import { DowntownCity } from '@/game/world/DowntownCity';
 import { EnvironmentEffects } from '@/game/world/EnvironmentEffects';
@@ -134,6 +135,7 @@ export function GameWorld({
   return (
     <>
       <EnvironmentEffects />
+      <AtmosphereAndWildlife />
 
       <WelcomeIsland />
       <OurHome onOpenDecorate={handleOpenDecorateHome} />

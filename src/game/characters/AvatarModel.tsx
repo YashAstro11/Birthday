@@ -17,6 +17,7 @@ interface AvatarModelProps {
   showLabel?: boolean;
   chatBubble?: ChatBubbleData | null;
   avatarStyle?: AvatarStyleConfig | null;
+  hasUmbrella?: boolean;
 }
 
 const OUTFIT_PALETTES: Record<
@@ -56,6 +57,7 @@ export function AvatarModel({
   showLabel = true,
   chatBubble = null,
   avatarStyle = null,
+  hasUmbrella = false,
 }: AvatarModelProps) {
   const [expiredChatTs, setExpiredChatTs] = useState<number | null>(null);
   const chatTs = chatBubble?.timestamp ?? null;
@@ -407,6 +409,27 @@ export function AvatarModel({
             <meshStandardMaterial color={skinColor} roughness={0.6} />
           </mesh>
         </group>
+
+        {/* Cute Pastel Rain Umbrella */}
+        {hasUmbrella && (
+          <group position={[0.28, 1.44, 0.04]} rotation={[0.04, 0, -0.06]}>
+            <mesh position={[0.1, -0.2, 0]} castShadow>
+              <cylinderGeometry args={[0.02, 0.02, 1.25, 8]} />
+              <meshStandardMaterial color="#fff8ef" roughness={0.4} />
+            </mesh>
+            <mesh position={[-0.08, 0.44, 0]} castShadow>
+              <coneGeometry args={[0.88, 0.32, 10]} />
+              <meshStandardMaterial
+                color={isYash ? '#8fb8ff' : '#ffb8d9'}
+                roughness={0.5}
+              />
+            </mesh>
+            <mesh position={[-0.08, 0.62, 0]}>
+              <sphereGeometry args={[0.045, 8, 8]} />
+              <meshStandardMaterial color="#ffd86b" emissive="#ffd86b" emissiveIntensity={0.4} />
+            </mesh>
+          </group>
+        )}
 
         {/* Head */}
         <group ref={headGroupRef} position={[0, 1.38, 0]}>

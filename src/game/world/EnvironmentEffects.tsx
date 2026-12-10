@@ -83,6 +83,11 @@ export function EnvironmentEffects() {
       targetBg.lerp(bridgeBg, 0.72);
       targetFog.lerp(bridgeFog, 0.72);
     }
+    if (store.room?.atmosphere?.weather === 'rain') {
+      colorA.set('#626d96');
+      targetBg.lerp(colorA, 0.35);
+      targetFog.lerp(colorA, 0.28);
+    }
 
     bgRef.current?.lerp(targetBg, Math.min(1, delta * 1.8));
     fogRef.current?.color.lerp(targetFog, Math.min(1, delta * 1.8));

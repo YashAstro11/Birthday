@@ -11,6 +11,7 @@ import {
   FUNFAIR_SPOTS,
   HEART_COLLECTIBLES,
   HOME_SPOT,
+  LANTERN_DOCK_SPOT,
   RIDES_CONFIG,
   SCOOTER_DEFAULT_POS,
   SPAWN_POSITIONS,
@@ -116,6 +117,10 @@ export function LocalPlayer({
   const localAvatarStyle = useGameStore(
     (s) => s.room?.players?.[role]?.style ?? null
   );
+  const weather = useGameStore((s) => s.room?.atmosphere?.weather ?? 'clear');
+  const isUnderground = useGameStore((s) => s.isUnderground);
+  const insideBuildingId = useGameStore((s) => s.insideBuildingId);
+  const setActiveModal = useGameStore((s) => s.setActiveModal);
 
   // Restore saved position if rejoining an active room
   useEffect(() => {
@@ -749,6 +754,20 @@ export function LocalPlayer({
         }
       }
 
+      // Memory Garden Wish Lantern Dock
+      const lanternDockDist = Math.hypot(
+        pos.x - LANTERN_DOCK_SPOT.x,
+        pos.z - LANTERN_DOCK_SPOT.z
+      );
+      if (lanternDockDist < bestDist) {
+        bestDist = lanternDockDist;
+        nearestPrompt = { id: 'lantern-dock', label: 'Release Wish Lantern ✨' };
+        nearestAction = () => {
+          soundManager.play('click');
+          setActiveModal({ type: 'lanterns' });
+        };
+      }
+
       // Our Home Cute Pet Companion interaction
       const homePet = room.home?.pet ?? { type: 'puppy' as const, name: 'Mochi' };
       if (homePet && homePet.type !== 'none') {
@@ -964,6 +983,12 @@ export function LocalPlayer({
         connected
         chatBubble={localChatBubble}
         avatarStyle={localAvatarStyle}
+        hasUmbrella={
+          weather === 'rain' &&
+          !isUnderground &&
+          insideBuildingId !== 'our-home' &&
+          insideBuildingId !== 'sky-tower'
+        }
       />
     </group>
   );

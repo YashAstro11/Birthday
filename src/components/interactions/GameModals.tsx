@@ -3,6 +3,7 @@
 import {
   Camera,
   Check,
+  CloudRain,
   Compass,
   Copy,
   Download,
@@ -39,6 +40,7 @@ import {
   HomeRugStyle,
   HomeSyncData,
   HomeWallTheme,
+  WeatherMode,
 } from '@/types/multiplayer';
 import { ArcadeGamesModal } from './ArcadeGamesModal';
 
@@ -48,6 +50,8 @@ export function GameModals({
   onAddLoveNote,
   onUpdateStyle,
   onUpdateGame,
+  onSetWeather,
+  onLaunchLantern,
 }: {
   onStartHideAndSeek?: (seeker: PlayerRole, hider: PlayerRole, round: number) => void;
   onUpdateHome?: (home: HomeSyncData) => Promise<void>;
@@ -56,6 +60,13 @@ export function GameModals({
   onUpdateGame?: <K extends keyof GamesSyncData>(
     gameKey: K,
     data: GamesSyncData[K]
+  ) => Promise<void>;
+  onSetWeather?: (weather: WeatherMode) => Promise<void>;
+  onLaunchLantern?: (
+    wish: string,
+    color: string,
+    x: number,
+    z: number
   ) => Promise<void>;
 }) {
   const activeModal = useGameStore((s) => s.activeModal);
@@ -76,6 +87,8 @@ export function GameModals({
   const [copied, setCopied] = useState(false);
   const [noteInput, setNoteInput] = useState('');
   const [petNameDraft, setPetNameDraft] = useState<string | null>(null);
+  const [wishInput, setWishInput] = useState('');
+  const [lanternColor, setLanternColor] = useState('#ffd86b');
 
   const isOwnedModal =
     activeModal?.type === 'memory' ||
@@ -87,6 +100,7 @@ export function GameModals({
     activeModal?.type === 'decorateHome' ||
     activeModal?.type === 'wardrobe' ||
     activeModal?.type === 'arcade' ||
+    activeModal?.type === 'lanterns' ||
     activeModal?.type === 'cityMap';
 
   useEffect(() => {
@@ -1165,6 +1179,148 @@ export function GameModals({
           onClose={handleClose}
           onUpdateGame={onUpdateGame}
         />
+      )}
+
+      {activeModal?.type === 'lanterns' && (
+        <div>
+          <div className="mb-3 flex items-center justify-between">
+            <h1 id={headingId} className="text-lg font-semibold flex items-center gap-2">
+              <CloudRain className="h-5 w-5 text-[#a9dcff]" />
+              Weather &amp; Wish Sky Lanterns
+            </h1>
+            <button
+              type="button"
+              onClick={handleClose}
+              aria-label="Close lanterns and weather"
+              className="flex h-8 w-8 items-center justify-center rounded-full bg-white/10 hover:bg-white/20"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+
+          {(() => {
+            const curWeather: WeatherMode = room?.atmosphere?.weather ?? 'clear';
+            const lanterns = Object.entries(room?.atmosphere?.lanterns ?? {}).sort(
+              ([, a], [, b]) => b.createdAt - a.createdAt
+            );
+
+            return (
+              <div className="space-y-4">
+                <div className="rounded-2xl border border-white/15 bg-white/5 p-3.5">
+                  <div className="text-xs font-semibold uppercase tracking-wider text-[#a9dcff] mb-2">
+                    Synced City Weather
+                  </div>
+                  <div className="grid grid-cols-3 gap-2">
+                    {(
+                      [
+                        ['clear', '☀️ Clear'],
+                        ['rain', '🌧️ Pastel Rain'],
+                        ['starfall', '🌠 Starfall'],
+                      ] as const
+                    ).map(([mode, label]) => (
+                      <button
+                        key={mode}
+                        type="button"
+                        onClick={() => {
+                          onSetWeather?.(mode);
+                          if (mode === 'rain') {
+                            showToast('Romantic rain started — umbrellas out!', 'magic');
+                          } else if (mode === 'starfall') {
+                            showToast('Make a wish — shooting stars in the sky!', 'love');
+                          }
+                        }}
+                        className={`rounded-xl px-2 py-2.5 text-xs font-semibold border transition ${
+                          curWeather === mode
+                            ? 'border-[#a9dcff] bg-[#a9dcff]/25 text-white'
+                            : 'border-white/15 bg-white/5 text-white/75 hover:bg-white/15'
+                        }`}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="rounded-2xl border border-[#ffd86b]/25 bg-white/5 p-3.5 space-y-2.5">
+                  <div className="text-xs font-semibold uppercase tracking-wider text-[#ffd86b]">
+                    Release a Wish Sky Lantern ✨
+                  </div>
+
+                  <div className="flex items-center gap-2 text-xs">
+                    <span className="text-white/70">Lantern Glow:</span>
+                    {[
+                      { hex: '#ffd86b', name: 'Gold' },
+                      { hex: '#ff8fb1', name: 'Blush' },
+                      { hex: '#b89eff', name: 'Lavender' },
+                    ].map((c) => (
+                      <button
+                        key={c.hex}
+                        type="button"
+                        onClick={() => setLanternColor(c.hex)}
+                        className={`flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold border ${
+                          lanternColor === c.hex
+                            ? 'border-white bg-white/20 text-white'
+                            : 'border-white/15 bg-white/5 text-white/70'
+                        }`}
+                      >
+                        <span
+                          className="h-2.5 w-2.5 rounded-full"
+                          style={{ backgroundColor: c.hex }}
+                        />
+                        {c.name}
+                      </button>
+                    ))}
+                  </div>
+
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      const clean = wishInput.trim();
+                      if (!clean) return;
+                      setWishInput('');
+                      const p = localPlayerTransform.position;
+                      onLaunchLantern?.(clean, lanternColor, p.x, p.z);
+                      showToast('Your wish lantern is floating into the sky!', 'love');
+                    }}
+                    className="flex gap-2"
+                  >
+                    <input
+                      type="text"
+                      maxLength={120}
+                      value={wishInput}
+                      onChange={(e) => setWishInput(e.target.value)}
+                      placeholder="Write a birthday wish..."
+                      className="w-full rounded-xl border border-white/25 bg-black/25 px-3 py-2 text-xs text-white placeholder:text-white/45 outline-none focus:border-[#ffd86b]"
+                    />
+                    <button
+                      type="submit"
+                      disabled={!wishInput.trim()}
+                      className="shrink-0 rounded-xl bg-[#ffd86b] px-3.5 py-2 text-xs font-bold text-[#291845] disabled:opacity-40"
+                    >
+                      Release
+                    </button>
+                  </form>
+
+                  {lanterns.length > 0 && (
+                    <div className="max-h-28 overflow-y-auto space-y-1 pt-1">
+                      {lanterns.slice(0, 6).map(([id, l]) => (
+                        <div
+                          key={id}
+                          className="rounded-lg bg-white/10 px-2.5 py-1.5 text-[11px] text-[#fff8ef]/90"
+                        >
+                          <span className="font-bold text-[#ffd86b]">
+                            {l.from === 'yash' ? 'Yash' : 'Mukku'}:{' '}
+                          </span>
+                          <span>&ldquo;{l.wish}&rdquo;</span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+            );
+          })()}
+        </div>
       )}
     </dialog>
   );

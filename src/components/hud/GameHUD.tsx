@@ -1,6 +1,7 @@
 'use client';
 
 import {
+  CloudRain,
   EyeOff,
   Gamepad2,
   Heart,
@@ -187,6 +188,16 @@ export function GameHUD({ onExitWorld }: { onExitWorld: () => void }) {
             ) : (
               <Volume2 className="h-4 w-4 text-[#ffd86b]" />
             )}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveModal({ type: 'lanterns' })}
+            aria-label="Weather and Wish Lanterns"
+            title="Weather & Wish Lanterns"
+            className="flex h-8 w-8 items-center justify-center rounded-full bg-white/10 hover:bg-white/20 transition"
+          >
+            <CloudRain className="h-4 w-4 text-[#a9dcff]" />
           </button>
 
           <button
