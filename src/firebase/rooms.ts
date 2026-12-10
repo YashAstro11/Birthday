@@ -19,6 +19,7 @@ import {
 } from '@/types/game';
 import {
   AvatarStyleConfig,
+  GamesSyncData,
   HideAndSeekState,
   HomeSyncData,
   HugRequestData,
@@ -609,6 +610,17 @@ export async function updatePlayerStyle(
   if (!services) return;
 
   await set(ref(services.db, `rooms/${roomId}/players/${role}/style`), style);
+}
+
+export async function updateArcadeGame<K extends keyof GamesSyncData>(
+  roomId: string,
+  gameKey: K,
+  data: GamesSyncData[K]
+): Promise<void> {
+  const services = getFirebaseServices();
+  if (!services) return;
+
+  await set(ref(services.db, `rooms/${roomId}/games/${String(gameKey)}`), data);
 }
 
 export async function sendChatBubble(

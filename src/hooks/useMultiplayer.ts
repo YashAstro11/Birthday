@@ -27,6 +27,7 @@ import {
   startHideAndSeek,
   subscribeToRoom,
   triggerBirthdayFinale,
+  updateArcadeGame,
   updateHomeDecor,
   updatePlayerStyle,
   updatePlayerTransform,
@@ -44,7 +45,7 @@ import {
   PlayerRole,
   StarId,
 } from '@/types/game';
-import { AvatarStyleConfig, HomeSyncData } from '@/types/multiplayer';
+import { AvatarStyleConfig, GamesSyncData, HomeSyncData } from '@/types/multiplayer';
 
 const EMOTE_COOLDOWN_MS = 1800;
 const HUG_COOLDOWN_MS = 4000;
@@ -583,6 +584,18 @@ export function useMultiplayer(roomId: string | null, role: PlayerRole | null) {
     [roomId]
   );
 
+  const updateGameAction = useCallback(
+    async <K extends keyof GamesSyncData>(gameKey: K, data: GamesSyncData[K]) => {
+      if (!roomId) return;
+      if (useGameStore.getState().demoMode) {
+        useGameStore.getState().demoUpdateArcadeGame(gameKey, data);
+        return;
+      }
+      await updateArcadeGame(roomId, gameKey, data);
+    },
+    [roomId]
+  );
+
   return {
     syncLocalTransform,
     triggerEmote,
@@ -601,6 +614,7 @@ export function useMultiplayer(roomId: string | null, role: PlayerRole | null) {
     endHideAndSeekAction,
     updateHomeAction,
     updateStyleAction,
+    updateGameAction,
     sendChatAction,
     addLoveNoteAction,
     boardScooterAction,

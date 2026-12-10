@@ -156,6 +156,55 @@ export interface ScooterSyncData {
   passenger: ScooterSeatOccupant;
 }
 
+export interface LudoGameState {
+  turn: PlayerRole;
+  dice: number | null;
+  hasRolled: boolean;
+  yashTokens: number[];
+  mukkuTokens: number[];
+  winner: PlayerRole | null;
+  statusText: string;
+  updatedAt: number;
+}
+
+export interface CharadesGameState {
+  actor: PlayerRole;
+  word: string;
+  category: string;
+  emojiClues: string;
+  lastGuess: string;
+  phase: 'picking' | 'acting' | 'won' | 'skipped';
+  roundStartedAt: number;
+  scores: {
+    yash: number;
+    mukku: number;
+  };
+}
+
+export interface TicTacToeGameState {
+  board: string[]; // 9 cells: '' | 'yash' | 'mukku'
+  turn: PlayerRole;
+  winner: PlayerRole | 'draw' | null;
+  scores: {
+    yash: number;
+    mukku: number;
+  };
+}
+
+export interface TruthDareGameState {
+  targetRole: PlayerRole;
+  mode: 'truth' | 'dare' | 'deep';
+  prompt: string;
+  round: number;
+}
+
+export interface GamesSyncData {
+  ludo?: LudoGameState | null;
+  charades?: CharadesGameState | null;
+  ttt?: TicTacToeGameState | null;
+  truthDare?: TruthDareGameState | null;
+}
+
 export interface Room {
   roomId: string;
   createdAt: number;
@@ -166,4 +215,5 @@ export interface Room {
   hideAndSeek?: HideAndSeekState | null;
   home?: HomeSyncData | null;
   scooter?: ScooterSyncData | null;
+  games?: GamesSyncData | null;
 }

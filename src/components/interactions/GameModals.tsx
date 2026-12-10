@@ -33,23 +33,30 @@ import {
   AvatarHeadwearStyle,
   AvatarOutfitStyle,
   AvatarStyleConfig,
+  GamesSyncData,
   HomeDecorItems,
   HomePetType,
   HomeRugStyle,
   HomeSyncData,
   HomeWallTheme,
 } from '@/types/multiplayer';
+import { ArcadeGamesModal } from './ArcadeGamesModal';
 
 export function GameModals({
   onStartHideAndSeek,
   onUpdateHome,
   onAddLoveNote,
   onUpdateStyle,
+  onUpdateGame,
 }: {
   onStartHideAndSeek?: (seeker: PlayerRole, hider: PlayerRole, round: number) => void;
   onUpdateHome?: (home: HomeSyncData) => Promise<void>;
   onAddLoveNote?: (text: string) => Promise<void>;
   onUpdateStyle?: (style: AvatarStyleConfig) => Promise<void>;
+  onUpdateGame?: <K extends keyof GamesSyncData>(
+    gameKey: K,
+    data: GamesSyncData[K]
+  ) => Promise<void>;
 }) {
   const activeModal = useGameStore((s) => s.activeModal);
   const setActiveModal = useGameStore((s) => s.setActiveModal);
@@ -79,6 +86,7 @@ export function GameModals({
     activeModal?.type === 'hideAndSeek' ||
     activeModal?.type === 'decorateHome' ||
     activeModal?.type === 'wardrobe' ||
+    activeModal?.type === 'arcade' ||
     activeModal?.type === 'cityMap';
 
   useEffect(() => {
@@ -1150,6 +1158,13 @@ export function GameModals({
             );
           })()}
         </div>
+      )}
+      {activeModal?.type === 'arcade' && (
+        <ArcadeGamesModal
+          headingId={headingId}
+          onClose={handleClose}
+          onUpdateGame={onUpdateGame}
+        />
       )}
     </dialog>
   );

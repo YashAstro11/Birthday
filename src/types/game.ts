@@ -70,6 +70,7 @@ export type ActiveModal =
   | { type: 'hideAndSeek' }
   | { type: 'decorateHome' }
   | { type: 'wardrobe' }
+  | { type: 'arcade' }
   | { type: 'cityMap' }
   | null;
 

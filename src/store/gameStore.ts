@@ -15,7 +15,12 @@ import {
   PlayerRole,
   StarId,
 } from '@/types/game';
-import { AvatarStyleConfig, HomeSyncData, Room } from '@/types/multiplayer';
+import {
+  AvatarStyleConfig,
+  GamesSyncData,
+  HomeSyncData,
+  Room,
+} from '@/types/multiplayer';
 
 export interface ToastNotification {
   id: string;
@@ -96,6 +101,10 @@ interface GameStoreState {
   demoEndHideAndSeek: () => void;
   demoUpdateHome: (home: HomeSyncData) => void;
   demoUpdateStyle: (role: PlayerRole, style: AvatarStyleConfig) => void;
+  demoUpdateArcadeGame: <K extends keyof GamesSyncData>(
+    gameKey: K,
+    data: GamesSyncData[K]
+  ) => void;
   demoSendChat: (role: PlayerRole, text: string) => void;
   demoAddLoveNote: (from: PlayerRole, text: string) => void;
   demoBoardScooter: (role: PlayerRole, seat: 'driver' | 'passenger') => 'driver' | 'passenger' | null;
@@ -541,6 +550,20 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
             ...player,
             style,
           },
+        },
+      },
+    });
+  },
+
+  demoUpdateArcadeGame: (gameKey, data) => {
+    const room = get().room;
+    if (!room) return;
+    set({
+      room: {
+        ...room,
+        games: {
+          ...room.games,
+          [gameKey]: data,
         },
       },
     });

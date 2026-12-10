@@ -198,6 +198,34 @@
           "passenger": {
             ".validate": "newData.isString() && (newData.val() === 'yash' || newData.val() === 'mukku' || newData.val() === 'none')"
           }
+        },
+        "games": {
+          ".write": "auth != null && (!data.exists() || root.child('rooms/' + $roomId + '/players/yash/uid').val() === auth.uid || root.child('rooms/' + $roomId + '/players/mukku/uid').val() === auth.uid)",
+          "ludo": {
+            "turn": { ".validate": "newData.val() === 'yash' || newData.val() === 'mukku'" },
+            "dice": { ".validate": "newData.val() === null || (newData.isNumber() && newData.val() >= 1 && newData.val() <= 6)" },
+            "hasRolled": { ".validate": "newData.isBoolean()" },
+            "statusText": { ".validate": "newData.isString() && newData.val().length <= 140" },
+            "updatedAt": { ".validate": "newData.isNumber()" }
+          },
+          "charades": {
+            "actor": { ".validate": "newData.val() === 'yash' || newData.val() === 'mukku'" },
+            "word": { ".validate": "newData.isString() && newData.val().length <= 80" },
+            "category": { ".validate": "newData.isString() && newData.val().length <= 40" },
+            "emojiClues": { ".validate": "newData.isString() && newData.val().length <= 60" },
+            "lastGuess": { ".validate": "newData.isString() && newData.val().length <= 80" },
+            "phase": { ".validate": "newData.val() === 'picking' || newData.val() === 'acting' || newData.val() === 'won' || newData.val() === 'skipped'" },
+            "roundStartedAt": { ".validate": "newData.isNumber()" }
+          },
+          "ttt": {
+            "turn": { ".validate": "newData.val() === 'yash' || newData.val() === 'mukku'" }
+          },
+          "truthDare": {
+            "targetRole": { ".validate": "newData.val() === 'yash' || newData.val() === 'mukku'" },
+            "mode": { ".validate": "newData.val() === 'truth' || newData.val() === 'dare' || newData.val() === 'deep'" },
+            "prompt": { ".validate": "newData.isString() && newData.val().length <= 240" },
+            "round": { ".validate": "newData.isNumber()" }
+          }
         }
       }
     }

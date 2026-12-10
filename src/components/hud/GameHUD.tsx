@@ -2,6 +2,7 @@
 
 import {
   EyeOff,
+  Gamepad2,
   Heart,
   Home,
   LogOut,
@@ -132,6 +133,16 @@ export function GameHUD({ onExitWorld }: { onExitWorld: () => void }) {
             className="flex h-8 w-8 items-center justify-center rounded-full border border-[#a9dcff]/40 bg-[#a9dcff]/20 text-[#a9dcff] transition hover:bg-[#a9dcff]/35"
           >
             <Shirt className="h-3.5 w-3.5" />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveModal({ type: 'arcade' })}
+            title="Play Couple Games (Ludo, Charades & More)"
+            aria-label="Open Couple Game Arcade"
+            className="flex h-8 w-8 items-center justify-center rounded-full border border-[#ffb8d9]/45 bg-[#ffb8d9]/25 text-[#ffb8d9] transition hover:bg-[#ffb8d9]/40"
+          >
+            <Gamepad2 className="h-3.5 w-3.5" />
           </button>
 
           {insideBuildingId === 'our-home' && (
