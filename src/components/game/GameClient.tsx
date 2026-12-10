@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect } from 'react';
 import { BirthdayFinaleOverlay } from '@/components/birthday/BirthdayFinaleOverlay';
 import { LoadingScreen } from '@/components/game/LoadingScreen';
+import { ChatBar } from '@/components/hud/ChatBar';
 import { CityMinimap } from '@/components/hud/CityMinimap';
 import { DesktopHints } from '@/components/hud/DesktopHints';
 import { GameHUD } from '@/components/hud/GameHUD';
@@ -53,6 +54,15 @@ export function GameClient() {
         localUid: `local-${role}`,
         demoMode: true,
       });
+    } else {
+      try {
+        window.localStorage.setItem(
+          'mukku_world_last_room',
+          JSON.stringify({ roomId, role })
+        );
+      } catch {
+        // Ignore storage access errors
+      }
     }
   }, [roomId, role, previewParam, router, setSession]);
 
@@ -88,6 +98,8 @@ export function GameClient() {
     markEscapedAction,
     endHideAndSeekAction,
     updateHomeAction,
+    sendChatAction,
+    addLoveNoteAction,
   } = useMultiplayer(roomId || null, role);
 
   const handleExitWorld = () => {
@@ -165,12 +177,14 @@ export function GameClient() {
         <>
           <GameHUD onExitWorld={handleExitWorld} />
           <CityMinimap />
+          <ChatBar onSendChat={sendChatAction} />
           <DesktopHints />
           <MobileControls />
           <HugRequestToast onRespond={respondHug} />
           <GameModals
             onStartHideAndSeek={startHideAndSeekAction}
             onUpdateHome={updateHomeAction}
+            onAddLoveNote={addLoveNoteAction}
           />
           <HideAndSeekOverlay
             onAdvanceToSeeking={advanceToSeekingAction}

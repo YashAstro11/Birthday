@@ -6,6 +6,7 @@ import { ensureAnonymousAuth } from '@/firebase/auth';
 import { isFirebaseConfigured } from '@/firebase/config';
 import { setupPlayerPresence } from '@/firebase/presence';
 import {
+  addHomeLoveNote,
   advanceHideAndSeekToSeeking,
   collectHeart,
   collectStar,
@@ -17,6 +18,7 @@ import {
   markHideAndSeekEscaped,
   markHideAndSeekFound,
   respondToHugRequest,
+  sendChatBubble,
   sendEmoteEvent,
   sendHugRequest,
   startCakeCountdown,
@@ -483,6 +485,36 @@ export function useMultiplayer(roomId: string | null, role: PlayerRole | null) {
     [roomId]
   );
 
+  const sendChatAction = useCallback(
+    async (text: string) => {
+      if (!roomId || !role) return;
+      const trimmed = text.trim();
+      if (!trimmed) return;
+      soundManager.play('click');
+      if (useGameStore.getState().demoMode) {
+        useGameStore.getState().demoSendChat(role, trimmed);
+        return;
+      }
+      await sendChatBubble(roomId, role, trimmed);
+    },
+    [roomId, role]
+  );
+
+  const addLoveNoteAction = useCallback(
+    async (text: string) => {
+      if (!roomId || !role) return;
+      const trimmed = text.trim();
+      if (!trimmed) return;
+      soundManager.play('heart');
+      if (useGameStore.getState().demoMode) {
+        useGameStore.getState().demoAddLoveNote(role, trimmed);
+        return;
+      }
+      await addHomeLoveNote(roomId, role, trimmed);
+    },
+    [roomId, role]
+  );
+
   return {
     syncLocalTransform,
     triggerEmote,
@@ -500,5 +532,7 @@ export function useMultiplayer(roomId: string | null, role: PlayerRole | null) {
     markEscapedAction,
     endHideAndSeekAction,
     updateHomeAction,
+    sendChatAction,
+    addLoveNoteAction,
   };
 }

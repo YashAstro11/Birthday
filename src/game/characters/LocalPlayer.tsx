@@ -97,6 +97,9 @@ export function LocalPlayer({
   const setInteractPrompt = useGameStore((s) => s.setInteractPrompt);
   const showToast = useGameStore((s) => s.showToast);
   const addFloatingEffect = useGameStore((s) => s.addFloatingEffect);
+  const localChatBubble = useGameStore(
+    (s) => s.room?.interactions?.chat?.[role] ?? null
+  );
 
   // Restore saved position if rejoining an active room
   useEffect(() => {
@@ -678,6 +681,7 @@ export function LocalPlayer({
         name={role === 'yash' ? 'Yash' : 'Mukku'}
         animation={animState}
         connected
+        chatBubble={localChatBubble}
       />
     </group>
   );

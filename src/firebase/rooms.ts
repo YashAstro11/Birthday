@@ -118,11 +118,27 @@ function areAllHeartsCollected(hearts: Record<HeartId, boolean> | undefined): bo
   );
 }
 
-export async function createRoom(role: PlayerRole, uid: string): Promise<string> {
+export async function createRoom(
+  role: PlayerRole,
+  uid: string,
+  customRoomId?: string
+): Promise<string> {
   const services = getFirebaseServices();
   if (!services) throw new Error('Firebase is not configured.');
 
-  const roomId = generateRoomId();
+  let roomId = generateRoomId();
+  if (customRoomId && customRoomId.trim()) {
+    const clean = normalizeRoomId(customRoomId);
+    if (!/^[A-Z0-9-]{4,24}$/.test(clean)) {
+      throw new Error('Custom code must be 4-24 letters, numbers, or hyphens (e.g. YASH-MUKKU).');
+    }
+    const existing = await get(ref(services.db, `rooms/${clean}`));
+    if (existing.exists()) {
+      throw new Error(`Room "${clean}" already exists — click Join instead!`);
+    }
+    roomId = clean;
+  }
+
   const roomRef = ref(services.db, `rooms/${roomId}`);
   const initialPlayer = {
     ...createInitialPlayerData(role, uid),
@@ -556,6 +572,40 @@ export async function updateHomeDecor(
   if (!services) return;
 
   await set(ref(services.db, `rooms/${roomId}/home`), home);
+}
+
+export async function sendChatBubble(
+  roomId: string,
+  role: PlayerRole,
+  text: string
+): Promise<void> {
+  const services = getFirebaseServices();
+  if (!services) return;
+  const trimmed = text.trim().slice(0, 120);
+  if (!trimmed) return;
+
+  await set(ref(services.db, `rooms/${roomId}/interactions/chat/${role}`), {
+    text: trimmed,
+    timestamp: serverTimestamp(),
+  });
+}
+
+export async function addHomeLoveNote(
+  roomId: string,
+  from: PlayerRole,
+  text: string
+): Promise<void> {
+  const services = getFirebaseServices();
+  if (!services) return;
+  const trimmed = text.trim().slice(0, 200);
+  if (!trimmed) return;
+
+  const noteId = `note-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+  await set(ref(services.db, `rooms/${roomId}/home/loveNotes/${noteId}`), {
+    from,
+    text: trimmed,
+    createdAt: serverTimestamp(),
+  });
 }
 
 export function subscribeToRoom(

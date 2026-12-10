@@ -2,11 +2,12 @@
 
 import { Billboard, RoundedBox, Text } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
-import { useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { localPlayerTransform } from '@/game/controls/inputState';
 import { useGameStore } from '@/store/gameStore';
 import { AnimationState, PlayerRole } from '@/types/game';
+import { ChatBubbleData } from '@/types/multiplayer';
 
 interface AvatarModelProps {
   role: PlayerRole;
@@ -14,6 +15,7 @@ interface AvatarModelProps {
   animation: AnimationState;
   connected?: boolean;
   showLabel?: boolean;
+  chatBubble?: ChatBubbleData | null;
 }
 
 export function AvatarModel({
@@ -22,7 +24,22 @@ export function AvatarModel({
   animation,
   connected = true,
   showLabel = true,
+  chatBubble = null,
 }: AvatarModelProps) {
+  const [expiredChatTs, setExpiredChatTs] = useState<number | null>(null);
+  const chatTs = chatBubble?.timestamp ?? null;
+
+  useEffect(() => {
+    if (!chatBubble || chatTs === null) return;
+    const msLeft = Math.max(0, chatTs + 6500 - Date.now());
+    const timer = window.setTimeout(() => setExpiredChatTs(chatTs), msLeft);
+    return () => window.clearTimeout(timer);
+  }, [chatBubble, chatTs]);
+
+  const activeChatText =
+    chatBubble && chatTs !== null && expiredChatTs !== chatTs
+      ? chatBubble.text
+      : null;
   const bodyGroupRef = useRef<THREE.Group>(null);
   const headGroupRef = useRef<THREE.Group>(null);
   const leftArmRef = useRef<THREE.Group>(null);
@@ -342,6 +359,25 @@ export function AvatarModel({
           </mesh>
         </group>
       </group>
+
+      {/* Floating Speech Bubble */}
+      {showLabel && activeChatText && (
+        <Billboard position={[0, 2.66, 0]} follow>
+          <RoundedBox args={[Math.min(3.4, Math.max(1.5, activeChatText.length * 0.11 + 0.6)), 0.56, 0.04]} radius={0.14} position={[0, 0, -0.02]}>
+            <meshBasicMaterial color="#fff8ef" />
+          </RoundedBox>
+          <Text
+            fontSize={0.15}
+            maxWidth={3.1}
+            color="#352052"
+            anchorX="center"
+            anchorY="middle"
+            textAlign="center"
+          >
+            {activeChatText}
+          </Text>
+        </Billboard>
+      )}
 
       {/* Floating Nametag */}
       {showLabel && (

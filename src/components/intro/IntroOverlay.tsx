@@ -39,6 +39,11 @@ export function IntroOverlay({
   const [step, setStep] = useState<Step>(urlRoom ? 'identity' : 'title');
   const [selectedRole, setSelectedRole] = useState<PlayerRole | null>(null);
   const [roomCodeInput, setRoomCodeInput] = useState(urlRoom);
+  const [customCodeInput, setCustomCodeInput] = useState('');
+  const [savedWorld, setSavedWorld] = useState<{
+    roomId: string;
+    role: PlayerRole;
+  } | null>(null);
   const [createdRoomId, setCreatedRoomId] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -50,6 +55,25 @@ export function IntroOverlay({
   } | null>(null);
 
   const firebaseReady = isFirebaseConfigured();
+
+  useEffect(() => {
+    let timer: number | undefined;
+    try {
+      const raw = window.localStorage.getItem('mukku_world_last_room');
+      if (raw) {
+        const parsed = JSON.parse(raw) as { roomId?: string; role?: PlayerRole };
+        if (parsed.roomId && (parsed.role === 'yash' || parsed.role === 'mukku')) {
+          const valid = { roomId: parsed.roomId, role: parsed.role };
+          timer = window.setTimeout(() => setSavedWorld(valid), 0);
+        }
+      }
+    } catch {
+      // Ignore storage access errors
+    }
+    return () => {
+      if (timer !== undefined) window.clearTimeout(timer);
+    };
+  }, []);
 
   // Inspect invited room automatically when ?room= is present
   useEffect(() => {
@@ -122,7 +146,11 @@ export function IntroOverlay({
       }
 
       const user = await ensureAnonymousAuth();
-      const newRoomId = await createRoom(selectedRole, user.uid);
+      const newRoomId = await createRoom(
+        selectedRole,
+        user.uid,
+        customCodeInput.trim() || undefined
+      );
       setCreatedRoomId(newRoomId);
     } catch (err) {
       setErrorMsg(
@@ -226,7 +254,7 @@ export function IntroOverlay({
       {/* Center / Bottom Interactive Panel */}
       <main className="w-full max-w-md mb-4 sm:mb-8">
         {step === 'title' && (
-          <div className="flex flex-col items-center">
+          <div className="flex flex-col items-center gap-3">
             <button
               type="button"
               onClick={handleStartAdventure}
@@ -235,6 +263,17 @@ export function IntroOverlay({
               <span>Start Adventure</span>
               <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" />
             </button>
+            {savedWorld && firebaseReady && (
+              <button
+                type="button"
+                onClick={() => enterExistingRoom(savedWorld.roomId, savedWorld.role)}
+                className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-[#231942]/75 px-5 py-2 text-xs font-semibold text-[#ffeaf4] backdrop-blur-md hover:bg-[#2f2259]"
+              >
+                <Heart className="h-3.5 w-3.5 text-[#ff8fb1] fill-current" />
+                Resume Saved World ({savedWorld.roomId} as{' '}
+                {savedWorld.role === 'yash' ? 'Yash' : 'Mukku'})
+              </button>
+            )}
           </div>
         )}
 
@@ -342,6 +381,16 @@ export function IntroOverlay({
 
             {!createdRoomId ? (
               <div className="space-y-4">
+                {firebaseReady && (
+                  <input
+                    type="text"
+                    placeholder="Optional permanent code (e.g. YASH-MUKKU)"
+                    value={customCodeInput}
+                    onChange={(e) => setCustomCodeInput(e.target.value.toUpperCase())}
+                    aria-label="Optional custom world code"
+                    className="w-full rounded-xl border border-white/25 bg-black/25 px-3.5 py-2.5 text-xs text-white placeholder:text-white/45 outline-none focus:border-[#ffd86b]"
+                  />
+                )}
                 <button
                   type="button"
                   disabled={loading}

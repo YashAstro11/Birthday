@@ -58,9 +58,15 @@ export interface EmoteEventData {
   position: PlayerPosition;
 }
 
+export interface ChatBubbleData {
+  text: string;
+  timestamp: number;
+}
+
 export interface InteractionSyncData {
   hugRequest?: HugRequestData | null;
   lastEmote?: EmoteEventData | null;
+  chat?: Partial<Record<PlayerRole, ChatBubbleData>> | null;
 }
 
 export type HideAndSeekPhase = 'idle' | 'hiding' | 'seeking' | 'found' | 'escaped';
@@ -94,10 +100,17 @@ export interface HomeDecorItems {
   musicCorner: boolean;
 }
 
+export interface LoveNoteData {
+  from: PlayerRole;
+  text: string;
+  createdAt: number;
+}
+
 export interface HomeSyncData {
   wallTheme: HomeWallTheme;
   rugStyle: HomeRugStyle;
   decor: HomeDecorItems;
+  loveNotes?: Record<string, LoveNoteData> | null;
 }
 
 export interface Room {

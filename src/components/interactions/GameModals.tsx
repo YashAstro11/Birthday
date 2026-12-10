@@ -36,9 +36,11 @@ import {
 export function GameModals({
   onStartHideAndSeek,
   onUpdateHome,
+  onAddLoveNote,
 }: {
   onStartHideAndSeek?: (seeker: PlayerRole, hider: PlayerRole, round: number) => void;
   onUpdateHome?: (home: HomeSyncData) => Promise<void>;
+  onAddLoveNote?: (text: string) => Promise<void>;
 }) {
   const activeModal = useGameStore((s) => s.activeModal);
   const setActiveModal = useGameStore((s) => s.setActiveModal);
@@ -56,6 +58,7 @@ export function GameModals({
 
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [copied, setCopied] = useState(false);
+  const [noteInput, setNoteInput] = useState('');
 
   const isOwnedModal =
     activeModal?.type === 'memory' ||
@@ -678,6 +681,60 @@ export function GameModals({
                       );
                     })}
                   </div>
+                </div>
+
+                {/* Shared Home Love Notes Board */}
+                <div className="rounded-2xl border border-white/15 bg-white/5 p-3">
+                  <div className="text-xs font-semibold uppercase tracking-wider text-[#ffd86b] mb-2">
+                    Home Love Notes Board ♥
+                  </div>
+                  <div className="space-y-1.5 max-h-28 overflow-y-auto pr-1 mb-2.5">
+                    {Object.entries(currentHome.loveNotes ?? {})
+                      .sort(([, a], [, b]) => b.createdAt - a.createdAt)
+                      .slice(0, 6)
+                      .map(([id, n]) => (
+                        <div
+                          key={id}
+                          className="rounded-xl bg-white/10 px-2.5 py-1.5 text-xs text-[#fff8ef]/90"
+                        >
+                          <span className="font-bold text-[#ffb8d9]">
+                            {n.from === 'yash' ? 'Yash' : 'Mukku'}:{' '}
+                          </span>
+                          <span>{n.text}</span>
+                        </div>
+                      ))}
+                    {Object.keys(currentHome.loveNotes ?? {}).length === 0 && (
+                      <div className="text-[11px] text-white/55 italic">
+                        Leave a sweet sticky note for your partner here!
+                      </div>
+                    )}
+                  </div>
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      const clean = noteInput.trim();
+                      if (!clean) return;
+                      setNoteInput('');
+                      onAddLoveNote?.(clean);
+                    }}
+                    className="flex gap-1.5"
+                  >
+                    <input
+                      type="text"
+                      maxLength={200}
+                      value={noteInput}
+                      onChange={(e) => setNoteInput(e.target.value)}
+                      placeholder="Write a sweet home note..."
+                      className="w-full rounded-xl border border-white/25 bg-black/25 px-3 py-1.5 text-xs text-white placeholder:text-white/45 outline-none focus:border-[#ffb8d9]"
+                    />
+                    <button
+                      type="submit"
+                      disabled={!noteInput.trim()}
+                      className="shrink-0 rounded-xl bg-[#ffb8d9] px-3 py-1.5 text-xs font-bold text-[#291845] disabled:opacity-40"
+                    >
+                      Pin
+                    </button>
+                  </form>
                 </div>
 
                 <div className="pt-1 flex justify-end">

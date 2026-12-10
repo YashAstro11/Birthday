@@ -110,6 +110,11 @@
               "y": { ".validate": "newData.isNumber()" },
               "z": { ".validate": "newData.isNumber()" }
             }
+          },
+          "chat": {
+            "$role": {
+              ".validate": "($role === 'yash' || $role === 'mukku') && newData.hasChildren(['text', 'timestamp']) && newData.child('text').isString() && newData.child('text').val().length > 0 && newData.child('text').val().length <= 120 && newData.child('timestamp').isNumber()"
+            }
           }
         },
         "hideAndSeek": {
@@ -153,6 +158,11 @@
             "starLamp": { ".validate": "newData.isBoolean()" },
             "heartWallArt": { ".validate": "newData.isBoolean()" },
             "musicCorner": { ".validate": "newData.isBoolean()" }
+          },
+          "loveNotes": {
+            "$noteId": {
+              ".validate": "newData.hasChildren(['from', 'text', 'createdAt']) && (newData.child('from').val() === 'yash' || newData.child('from').val() === 'mukku') && newData.child('text').isString() && newData.child('text').val().length > 0 && newData.child('text').val().length <= 200 && newData.child('createdAt').isNumber()"
+            }
           }
         }
       }

@@ -90,6 +90,8 @@ interface GameStoreState {
   demoEscapedHideAndSeek: () => void;
   demoEndHideAndSeek: () => void;
   demoUpdateHome: (home: HomeSyncData) => void;
+  demoSendChat: (role: PlayerRole, text: string) => void;
+  demoAddLoveNote: (from: PlayerRole, text: string) => void;
   resetSession: () => void;
 }
 
@@ -420,6 +422,49 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
       room: {
         ...room,
         home,
+      },
+    });
+  },
+
+  demoSendChat: (role, text) => {
+    const room = get().room;
+    if (!room) return;
+    set({
+      room: {
+        ...room,
+        interactions: {
+          ...room.interactions,
+          chat: {
+            ...room.interactions?.chat,
+            [role]: {
+              text: text.trim().slice(0, 120),
+              timestamp: Date.now(),
+            },
+          },
+        },
+      },
+    });
+  },
+
+  demoAddLoveNote: (from, text) => {
+    const room = get().room;
+    if (!room) return;
+    const baseHome = room.home ?? createDefaultHome();
+    const noteId = `note-${Date.now()}`;
+    set({
+      room: {
+        ...room,
+        home: {
+          ...baseHome,
+          loveNotes: {
+            ...baseHome.loveNotes,
+            [noteId]: {
+              from,
+              text: text.trim().slice(0, 200),
+              createdAt: Date.now(),
+            },
+          },
+        },
       },
     });
   },

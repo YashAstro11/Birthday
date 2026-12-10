@@ -4,19 +4,21 @@ import { useFrame } from '@react-three/fiber';
 import { useRef } from 'react';
 import * as THREE from 'three';
 import { PlayerRole } from '@/types/game';
-import { PlayerSyncData } from '@/types/multiplayer';
+import { ChatBubbleData, PlayerSyncData } from '@/types/multiplayer';
 import { AvatarModel } from './AvatarModel';
 
 interface RemotePlayerProps {
   role: PlayerRole;
   player: PlayerSyncData;
   showLabel?: boolean;
+  chatBubble?: ChatBubbleData | null;
 }
 
 export function RemotePlayer({
   role,
   player,
   showLabel = true,
+  chatBubble = null,
 }: RemotePlayerProps) {
   const groupRef = useRef<THREE.Group>(null);
   const initializedRef = useRef(false);
@@ -55,6 +57,7 @@ export function RemotePlayer({
         animation={player.connected ? player.animation : 'idle'}
         connected={player.connected}
         showLabel={showLabel}
+        chatBubble={chatBubble}
       />
     </group>
   );

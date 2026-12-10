@@ -167,6 +167,12 @@ export function GameWorld({
                 room?.hideAndSeek?.phase === 'seeking'
               )
             }
+            chatBubble={
+              room?.hideAndSeek?.phase === 'hiding' ||
+              room?.hideAndSeek?.phase === 'seeking'
+                ? null
+                : room?.interactions?.chat?.[partnerRole] ?? null
+            }
           />
         )}
 
