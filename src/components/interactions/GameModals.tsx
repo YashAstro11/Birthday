@@ -14,6 +14,7 @@ import {
   MapPin,
   Navigation,
   Paintbrush,
+  Shirt,
   Sparkles,
   Users,
   X,
@@ -21,13 +22,19 @@ import {
 import { useEffect, useRef, useState } from 'react';
 import { PHOTO_SPOT_CONTENT } from '@/config/memories';
 import { CITY_LANDMARKS, HOME_SPOT, SPAWN_POSITIONS } from '@/config/world';
-import { createDefaultHome } from '@/firebase/rooms';
+import { createDefaultAvatarStyle, createDefaultHome } from '@/firebase/rooms';
 import { soundManager } from '@/game/audio/soundManager';
 import { localPlayerTransform } from '@/game/controls/inputState';
 import { useGameStore } from '@/store/gameStore';
 import { PlayerRole } from '@/types/game';
 import {
+  AvatarAuraStyle,
+  AvatarGlassesStyle,
+  AvatarHeadwearStyle,
+  AvatarOutfitStyle,
+  AvatarStyleConfig,
   HomeDecorItems,
+  HomePetType,
   HomeRugStyle,
   HomeSyncData,
   HomeWallTheme,
@@ -37,10 +44,12 @@ export function GameModals({
   onStartHideAndSeek,
   onUpdateHome,
   onAddLoveNote,
+  onUpdateStyle,
 }: {
   onStartHideAndSeek?: (seeker: PlayerRole, hider: PlayerRole, round: number) => void;
   onUpdateHome?: (home: HomeSyncData) => Promise<void>;
   onAddLoveNote?: (text: string) => Promise<void>;
+  onUpdateStyle?: (style: AvatarStyleConfig) => Promise<void>;
 }) {
   const activeModal = useGameStore((s) => s.activeModal);
   const setActiveModal = useGameStore((s) => s.setActiveModal);
@@ -59,6 +68,7 @@ export function GameModals({
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [copied, setCopied] = useState(false);
   const [noteInput, setNoteInput] = useState('');
+  const [petNameDraft, setPetNameDraft] = useState<string | null>(null);
 
   const isOwnedModal =
     activeModal?.type === 'memory' ||
@@ -68,6 +78,7 @@ export function GameModals({
     activeModal?.type === 'settings' ||
     activeModal?.type === 'hideAndSeek' ||
     activeModal?.type === 'decorateHome' ||
+    activeModal?.type === 'wardrobe' ||
     activeModal?.type === 'cityMap';
 
   useEffect(() => {
@@ -683,6 +694,76 @@ export function GameModals({
                   </div>
                 </div>
 
+                {/* Cute Home Pet Companion */}
+                <div className="rounded-2xl border border-white/15 bg-white/5 p-3">
+                  <div className="text-xs font-semibold uppercase tracking-wider text-[#b8f2e6] mb-2">
+                    Home Pet Companion 🐾
+                  </div>
+                  {(() => {
+                    const curPet = currentHome.pet ?? { type: 'puppy' as HomePetType, name: 'Mochi' };
+                    const petOptions: Array<{ id: HomePetType; label: string }> = [
+                      { id: 'puppy', label: '🐶 Puppy' },
+                      { id: 'kitty', label: '🐱 Kitty' },
+                      { id: 'bunny', label: '🐰 Bunny' },
+                      { id: 'none', label: 'Rest / Off' },
+                    ];
+                    const nameVal = petNameDraft ?? curPet.name;
+                    return (
+                      <div className="space-y-2.5">
+                        <div className="grid grid-cols-4 gap-1.5">
+                          {petOptions.map((po) => (
+                            <button
+                              key={po.id}
+                              type="button"
+                              onClick={() =>
+                                updateHome({
+                                  ...currentHome,
+                                  pet: { type: po.id, name: curPet.name || 'Mochi' },
+                                })
+                              }
+                              className={`rounded-xl px-1.5 py-2 text-[11px] font-semibold border transition ${
+                                curPet.type === po.id
+                                  ? 'border-[#b8f2e6] bg-[#b8f2e6]/25 text-white'
+                                  : 'border-white/15 bg-white/5 text-white/75 hover:bg-white/15'
+                              }`}
+                            >
+                              {po.label}
+                            </button>
+                          ))}
+                        </div>
+                        <form
+                          onSubmit={(e) => {
+                            e.preventDefault();
+                            const cleanName = nameVal.trim().slice(0, 20) || 'Mochi';
+                            setPetNameDraft(null);
+                            updateHome({
+                              ...currentHome,
+                              pet: { type: curPet.type, name: cleanName },
+                            });
+                            showToast(`Pet renamed to ${cleanName}!`, 'love');
+                          }}
+                          className="flex gap-1.5"
+                        >
+                          <input
+                            type="text"
+                            maxLength={20}
+                            value={nameVal}
+                            onChange={(e) => setPetNameDraft(e.target.value)}
+                            placeholder="Pet name (e.g. Mochi)..."
+                            className="w-full rounded-xl border border-white/25 bg-black/25 px-3 py-1.5 text-xs text-white placeholder:text-white/45 outline-none focus:border-[#b8f2e6]"
+                          />
+                          <button
+                            type="submit"
+                            className="shrink-0 rounded-xl bg-[#b8f2e6] px-3 py-1.5 text-xs font-bold text-[#291845]"
+                          >
+                            Name
+                          </button>
+                        </form>
+                      </div>
+                    );
+                  })()}
+                </div>
+
                 {/* Shared Home Love Notes Board */}
                 <div className="rounded-2xl border border-white/15 bg-white/5 p-3">
                   <div className="text-xs font-semibold uppercase tracking-wider text-[#ffd86b] mb-2">
@@ -745,6 +826,171 @@ export function GameModals({
                     className="rounded-xl bg-[#ffd86b] px-5 py-2 text-xs font-bold text-[#291845]"
                   >
                     Done Decorating
+                  </button>
+                </div>
+              </div>
+            );
+          })()}
+        </div>
+      )}
+
+      {activeModal?.type === 'wardrobe' && (
+        <div>
+          <div className="mb-3 flex items-center justify-between">
+            <h1 id={headingId} className="text-lg font-semibold flex items-center gap-2">
+              <Shirt className="h-5 w-5 text-[#a9dcff]" />
+              Wardrobe &amp; Style
+            </h1>
+            <button
+              type="button"
+              onClick={handleClose}
+              aria-label="Close wardrobe"
+              className="flex h-8 w-8 items-center justify-center rounded-full bg-white/10 hover:bg-white/20"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+
+          {(() => {
+            const role: PlayerRole = localRole ?? 'yash';
+            const currentStyle =
+              room?.players?.[role]?.style ?? createDefaultAvatarStyle(role);
+
+            const applyStyle = (patch: Partial<AvatarStyleConfig>) => {
+              onUpdateStyle?.({ ...currentStyle, ...patch });
+            };
+
+            const outfits: Array<{ id: AvatarOutfitStyle; label: string; swatch: string }> = [
+              { id: 'classic', label: 'Classic', swatch: role === 'yash' ? '#8fb8ff' : '#ffb3d6' },
+              { id: 'cozy-hoodie', label: 'Cozy Hoodie', swatch: '#9de8d4' },
+              { id: 'party-tux', label: 'Party Gala', swatch: '#2d355b' },
+              { id: 'princess-gown', label: 'Royal Pastel', swatch: '#ff9ec7' },
+              { id: 'sunset-casual', label: 'Sunset Glow', swatch: '#ffaf87' },
+            ];
+
+            const headwears: Array<{ id: AvatarHeadwearStyle; label: string }> = [
+              { id: 'none', label: 'None' },
+              { id: 'birthday-crown', label: '👑 Crown' },
+              { id: 'flower-clip', label: '🌸 Flower' },
+              { id: 'party-cap', label: '🎉 Party Hat' },
+              { id: 'cat-ears', label: '🐱 Cat Ears' },
+            ];
+
+            const glassesOpts: Array<{ id: AvatarGlassesStyle; label: string }> = [
+              { id: 'none', label: 'None' },
+              { id: 'cool-shades', label: '😎 Cool Shades' },
+              { id: 'heart-glasses', label: '💖 Heart Glasses' },
+            ];
+
+            const auras: Array<{ id: AvatarAuraStyle; label: string }> = [
+              { id: 'none', label: 'None' },
+              { id: 'sparkles', label: '✨ Star Aura' },
+              { id: 'hearts', label: '💕 Heart Aura' },
+              { id: 'wings', label: '🪽 Fairy Wings' },
+            ];
+
+            return (
+              <div className="max-h-[65vh] overflow-y-auto pr-1 space-y-4">
+                <div>
+                  <div className="text-xs font-semibold uppercase tracking-wider text-[#ffd86b] mb-2">
+                    Outfit Style
+                  </div>
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                    {outfits.map((o) => (
+                      <button
+                        key={o.id}
+                        type="button"
+                        onClick={() => applyStyle({ outfit: o.id })}
+                        className={`flex items-center gap-2 rounded-xl px-2.5 py-2 text-xs font-semibold border transition ${
+                          currentStyle.outfit === o.id
+                            ? 'border-[#ffd86b] bg-white/20 text-white'
+                            : 'border-white/15 bg-white/5 text-white/75 hover:bg-white/15'
+                        }`}
+                      >
+                        <span
+                          className="h-3.5 w-3.5 rounded-full border border-white/60 shrink-0"
+                          style={{ backgroundColor: o.swatch }}
+                        />
+                        {o.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div>
+                  <div className="text-xs font-semibold uppercase tracking-wider text-[#ffb8d9] mb-2">
+                    Headwear
+                  </div>
+                  <div className="grid grid-cols-3 gap-1.5">
+                    {headwears.map((h) => (
+                      <button
+                        key={h.id}
+                        type="button"
+                        onClick={() => applyStyle({ headwear: h.id })}
+                        className={`rounded-xl px-2 py-2 text-[11px] font-semibold border transition ${
+                          currentStyle.headwear === h.id
+                            ? 'border-[#ffb8d9] bg-[#ffb8d9]/25 text-white'
+                            : 'border-white/15 bg-white/5 text-white/75 hover:bg-white/15'
+                        }`}
+                      >
+                        {h.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div>
+                  <div className="text-xs font-semibold uppercase tracking-wider text-[#a9dcff] mb-2">
+                    Glasses
+                  </div>
+                  <div className="grid grid-cols-3 gap-1.5">
+                    {glassesOpts.map((g) => (
+                      <button
+                        key={g.id}
+                        type="button"
+                        onClick={() => applyStyle({ glasses: g.id })}
+                        className={`rounded-xl px-2 py-2 text-[11px] font-semibold border transition ${
+                          currentStyle.glasses === g.id
+                            ? 'border-[#a9dcff] bg-[#a9dcff]/25 text-white'
+                            : 'border-white/15 bg-white/5 text-white/75 hover:bg-white/15'
+                        }`}
+                      >
+                        {g.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div>
+                  <div className="text-xs font-semibold uppercase tracking-wider text-[#b8f2e6] mb-2">
+                    Magic Aura &amp; Wings
+                  </div>
+                  <div className="grid grid-cols-2 gap-1.5">
+                    {auras.map((a) => (
+                      <button
+                        key={a.id}
+                        type="button"
+                        onClick={() => applyStyle({ aura: a.id })}
+                        className={`rounded-xl px-2.5 py-2 text-xs font-semibold border transition ${
+                          currentStyle.aura === a.id
+                            ? 'border-[#b8f2e6] bg-[#b8f2e6]/25 text-white'
+                            : 'border-white/15 bg-white/5 text-white/75 hover:bg-white/15'
+                        }`}
+                      >
+                        {a.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="pt-1 flex justify-end">
+                  <button
+                    type="button"
+                    autoFocus
+                    onClick={handleClose}
+                    className="rounded-xl bg-[#a9dcff] px-5 py-2 text-xs font-bold text-[#291845]"
+                  >
+                    Looking Good!
                   </button>
                 </div>
               </div>

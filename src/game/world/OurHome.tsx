@@ -5,6 +5,7 @@ import { HOME_SPOT } from '@/config/world';
 import { createDefaultHome } from '@/firebase/rooms';
 import { useGameStore } from '@/store/gameStore';
 import { HomeRugStyle, HomeWallTheme } from '@/types/multiplayer';
+import { HomePet } from './HomePet';
 import { PathwayLantern } from './WorldProps';
 
 const WALL_THEMES: Record<
@@ -357,6 +358,11 @@ export function OurHome({
         )}
 
         {/* House Roof (automatically hides when local player walks inside!) */}
+        <HomePet
+          pet={home.pet ?? { type: 'puppy', name: 'Mochi' }}
+          position={[-1.3, 0, 1.8]}
+        />
+
         {!isInside && (
           <group position={[0, wallH, 0]}>
             <mesh position={[0, 1.4, 0]} rotation={[0, Math.PI / 4, 0]} castShadow>

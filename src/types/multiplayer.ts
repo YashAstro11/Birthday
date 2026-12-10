@@ -10,6 +10,31 @@ import {
 
 export type RoomStatus = 'waiting' | 'active' | 'celebrating';
 
+export type AvatarOutfitStyle =
+  | 'classic'
+  | 'cozy-hoodie'
+  | 'party-tux'
+  | 'princess-gown'
+  | 'sunset-casual';
+
+export type AvatarHeadwearStyle =
+  | 'none'
+  | 'birthday-crown'
+  | 'flower-clip'
+  | 'party-cap'
+  | 'cat-ears';
+
+export type AvatarGlassesStyle = 'none' | 'cool-shades' | 'heart-glasses';
+
+export type AvatarAuraStyle = 'none' | 'sparkles' | 'hearts' | 'wings';
+
+export interface AvatarStyleConfig {
+  outfit: AvatarOutfitStyle;
+  headwear: AvatarHeadwearStyle;
+  glasses: AvatarGlassesStyle;
+  aura: AvatarAuraStyle;
+}
+
 export interface PlayerSyncData {
   uid: string;
   name: string;
@@ -19,6 +44,7 @@ export interface PlayerSyncData {
   area: AreaId;
   lastSeen: number;
   connected: boolean;
+  style?: AvatarStyleConfig | null;
 }
 
 export type WorldEvent =
@@ -106,11 +132,19 @@ export interface LoveNoteData {
   createdAt: number;
 }
 
+export type HomePetType = 'none' | 'puppy' | 'kitty' | 'bunny';
+
+export interface HomePetConfig {
+  type: HomePetType;
+  name: string;
+}
+
 export interface HomeSyncData {
   wallTheme: HomeWallTheme;
   rugStyle: HomeRugStyle;
   decor: HomeDecorItems;
   loveNotes?: Record<string, LoveNoteData> | null;
+  pet?: HomePetConfig | null;
 }
 
 export type ScooterSeatOccupant = PlayerRole | 'none';

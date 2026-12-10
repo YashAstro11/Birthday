@@ -113,6 +113,9 @@ export function LocalPlayer({
   const localChatBubble = useGameStore(
     (s) => s.room?.interactions?.chat?.[role] ?? null
   );
+  const localAvatarStyle = useGameStore(
+    (s) => s.room?.players?.[role]?.style ?? null
+  );
 
   // Restore saved position if rejoining an active room
   useEffect(() => {
@@ -746,6 +749,28 @@ export function LocalPlayer({
         }
       }
 
+      // Our Home Cute Pet Companion interaction
+      const homePet = room.home?.pet ?? { type: 'puppy' as const, name: 'Mochi' };
+      if (homePet && homePet.type !== 'none') {
+        const petDist = Math.hypot(
+          pos.x - HOME_SPOT.petSpot.x,
+          pos.z - HOME_SPOT.petSpot.z
+        );
+        if (petDist < Math.min(bestDist, 2.6)) {
+          bestDist = petDist;
+          nearestPrompt = { id: 'pet-home', label: `Pet ${homePet.name} ♥` };
+          nearestAction = () => {
+            soundManager.play('heart');
+            addFloatingEffect('heart', {
+              x: HOME_SPOT.petSpot.x,
+              y: 1.0,
+              z: HOME_SPOT.petSpot.z,
+            });
+            showToast(`${homePet.name} is so happy to see you!`, 'love');
+          };
+        }
+      }
+
       // Benches (Sit Together / Stand Up)
       if (!ridingRideRef.current && !onScooter) {
         if (sittingBenchIdRef.current) {
@@ -938,6 +963,7 @@ export function LocalPlayer({
         animation={animState}
         connected
         chatBubble={localChatBubble}
+        avatarStyle={localAvatarStyle}
       />
     </group>
   );

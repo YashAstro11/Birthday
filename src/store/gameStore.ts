@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import {
+  createDefaultAvatarStyle,
   createDefaultHome,
   createDefaultScooter,
   createDefaultWorld,
@@ -14,7 +15,7 @@ import {
   PlayerRole,
   StarId,
 } from '@/types/game';
-import { HomeSyncData, Room } from '@/types/multiplayer';
+import { AvatarStyleConfig, HomeSyncData, Room } from '@/types/multiplayer';
 
 export interface ToastNotification {
   id: string;
@@ -94,6 +95,7 @@ interface GameStoreState {
   demoEscapedHideAndSeek: () => void;
   demoEndHideAndSeek: () => void;
   demoUpdateHome: (home: HomeSyncData) => void;
+  demoUpdateStyle: (role: PlayerRole, style: AvatarStyleConfig) => void;
   demoSendChat: (role: PlayerRole, text: string) => void;
   demoAddLoveNote: (from: PlayerRole, text: string) => void;
   demoBoardScooter: (role: PlayerRole, seat: 'driver' | 'passenger') => 'driver' | 'passenger' | null;
@@ -154,6 +156,7 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
                 area: 'welcome',
                 lastSeen: Date.now(),
                 connected: true,
+                style: createDefaultAvatarStyle(localRole),
               },
             },
             world: createDefaultWorld(),
@@ -519,6 +522,25 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
           ...room.scooter,
           driver: room.scooter.driver === role ? 'none' : room.scooter.driver,
           passenger: room.scooter.passenger === role ? 'none' : room.scooter.passenger,
+        },
+      },
+    });
+  },
+
+  demoUpdateStyle: (role, style) => {
+    const room = get().room;
+    if (!room) return;
+    const player = room.players[role];
+    if (!player) return;
+    set({
+      room: {
+        ...room,
+        players: {
+          ...room.players,
+          [role]: {
+            ...player,
+            style,
+          },
         },
       },
     });

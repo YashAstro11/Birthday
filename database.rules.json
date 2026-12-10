@@ -43,6 +43,21 @@
             },
             "connected": {
               ".validate": "newData.isBoolean()"
+            },
+            "style": {
+              ".validate": "newData.hasChildren(['outfit', 'headwear', 'glasses', 'aura'])",
+              "outfit": {
+                ".validate": "newData.isString() && (newData.val() === 'classic' || newData.val() === 'cozy-hoodie' || newData.val() === 'party-tux' || newData.val() === 'princess-gown' || newData.val() === 'sunset-casual')"
+              },
+              "headwear": {
+                ".validate": "newData.isString() && (newData.val() === 'none' || newData.val() === 'birthday-crown' || newData.val() === 'flower-clip' || newData.val() === 'party-cap' || newData.val() === 'cat-ears')"
+              },
+              "glasses": {
+                ".validate": "newData.isString() && (newData.val() === 'none' || newData.val() === 'cool-shades' || newData.val() === 'heart-glasses')"
+              },
+              "aura": {
+                ".validate": "newData.isString() && (newData.val() === 'none' || newData.val() === 'sparkles' || newData.val() === 'hearts' || newData.val() === 'wings')"
+              }
             }
           }
         },
@@ -163,6 +178,9 @@
             "$noteId": {
               ".validate": "newData.hasChildren(['from', 'text', 'createdAt']) && (newData.child('from').val() === 'yash' || newData.child('from').val() === 'mukku') && newData.child('text').isString() && newData.child('text').val().length > 0 && newData.child('text').val().length <= 200 && newData.child('createdAt').isNumber()"
             }
+          },
+          "pet": {
+            ".validate": "newData.hasChildren(['type', 'name']) && (newData.child('type').val() === 'none' || newData.child('type').val() === 'puppy' || newData.child('type').val() === 'kitty' || newData.child('type').val() === 'bunny') && newData.child('name').isString() && newData.child('name').val().length > 0 && newData.child('name').val().length <= 20"
           }
         },
         "scooter": {

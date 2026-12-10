@@ -77,6 +77,7 @@ export function RemotePlayer({
         connected={player.connected}
         showLabel={showLabel}
         chatBubble={chatBubble}
+        avatarStyle={player.style ?? null}
       />
     </group>
   );

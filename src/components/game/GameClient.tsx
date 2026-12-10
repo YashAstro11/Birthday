@@ -98,6 +98,7 @@ export function GameClient() {
     markEscapedAction,
     endHideAndSeekAction,
     updateHomeAction,
+    updateStyleAction,
     sendChatAction,
     addLoveNoteAction,
     boardScooterAction,
@@ -191,6 +192,7 @@ export function GameClient() {
             onStartHideAndSeek={startHideAndSeekAction}
             onUpdateHome={updateHomeAction}
             onAddLoveNote={addLoveNoteAction}
+            onUpdateStyle={updateStyleAction}
           />
           <HideAndSeekOverlay
             onAdvanceToSeeking={advanceToSeekingAction}

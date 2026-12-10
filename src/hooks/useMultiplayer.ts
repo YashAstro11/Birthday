@@ -28,6 +28,7 @@ import {
   subscribeToRoom,
   triggerBirthdayFinale,
   updateHomeDecor,
+  updatePlayerStyle,
   updatePlayerTransform,
   updateScooterTransform,
 } from '@/firebase/rooms';
@@ -43,7 +44,7 @@ import {
   PlayerRole,
   StarId,
 } from '@/types/game';
-import { HomeSyncData } from '@/types/multiplayer';
+import { AvatarStyleConfig, HomeSyncData } from '@/types/multiplayer';
 
 const EMOTE_COOLDOWN_MS = 1800;
 const HUG_COOLDOWN_MS = 4000;
@@ -490,6 +491,19 @@ export function useMultiplayer(roomId: string | null, role: PlayerRole | null) {
     [roomId]
   );
 
+  const updateStyleAction = useCallback(
+    async (style: AvatarStyleConfig) => {
+      if (!roomId || !role) return;
+      soundManager.play('collect');
+      if (useGameStore.getState().demoMode) {
+        useGameStore.getState().demoUpdateStyle(role, style);
+        return;
+      }
+      await updatePlayerStyle(roomId, role, style);
+    },
+    [roomId, role]
+  );
+
   const sendChatAction = useCallback(
     async (text: string) => {
       if (!roomId || !role) return;
@@ -586,6 +600,7 @@ export function useMultiplayer(roomId: string | null, role: PlayerRole | null) {
     markEscapedAction,
     endHideAndSeekAction,
     updateHomeAction,
+    updateStyleAction,
     sendChatAction,
     addLoveNoteAction,
     boardScooterAction,

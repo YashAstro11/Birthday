@@ -18,6 +18,7 @@ import {
   StarId,
 } from '@/types/game';
 import {
+  AvatarStyleConfig,
   HideAndSeekState,
   HomeSyncData,
   HugRequestData,
@@ -73,6 +74,15 @@ export function createDefaultWorld(): WorldSyncData {
   };
 }
 
+export function createDefaultAvatarStyle(role: PlayerRole): AvatarStyleConfig {
+  return {
+    outfit: 'classic',
+    headwear: role === 'mukku' ? 'birthday-crown' : 'none',
+    glasses: 'none',
+    aura: 'none',
+  };
+}
+
 export function createDefaultHome(): HomeSyncData {
   return {
     wallTheme: 'cream-blush',
@@ -86,6 +96,10 @@ export function createDefaultHome(): HomeSyncData {
       starLamp: true,
       heartWallArt: true,
       musicCorner: false,
+    },
+    pet: {
+      type: 'puppy',
+      name: 'Mochi',
     },
   };
 }
@@ -109,6 +123,7 @@ export function createInitialPlayerData(role: PlayerRole, uid: string): PlayerSy
     area: 'welcome',
     lastSeen: Date.now(),
     connected: true,
+    style: createDefaultAvatarStyle(role),
   };
 }
 
@@ -583,6 +598,17 @@ export async function updateHomeDecor(
   if (!services) return;
 
   await set(ref(services.db, `rooms/${roomId}/home`), home);
+}
+
+export async function updatePlayerStyle(
+  roomId: string,
+  role: PlayerRole,
+  style: AvatarStyleConfig
+): Promise<void> {
+  const services = getFirebaseServices();
+  if (!services) return;
+
+  await set(ref(services.db, `rooms/${roomId}/players/${role}/style`), style);
 }
 
 export async function sendChatBubble(

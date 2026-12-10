@@ -9,6 +9,7 @@ import {
   Paintbrush,
   Settings,
   Share2,
+  Shirt,
   Star,
   Sun,
   Volume2,
@@ -121,6 +122,16 @@ export function GameHUD({ onExitWorld }: { onExitWorld: () => void }) {
             className="flex h-8 w-8 items-center justify-center rounded-full border border-[#ffd86b]/40 bg-[#ffd86b]/20 text-[#ffd86b] transition hover:bg-[#ffd86b]/35"
           >
             <EyeOff className="h-3.5 w-3.5" />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveModal({ type: 'wardrobe' })}
+            title="Wardrobe & Outfits"
+            aria-label="Open Wardrobe"
+            className="flex h-8 w-8 items-center justify-center rounded-full border border-[#a9dcff]/40 bg-[#a9dcff]/20 text-[#a9dcff] transition hover:bg-[#a9dcff]/35"
+          >
+            <Shirt className="h-3.5 w-3.5" />
           </button>
 
           {insideBuildingId === 'our-home' && (

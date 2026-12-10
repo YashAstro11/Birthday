@@ -182,6 +182,7 @@ export const HOME_SPOT = {
   center: { x: -23.0, y: 0, z: 4.5 } as PlayerPosition,
   decorPanel: { x: -19.6, y: 0, z: 2.0 } as PlayerPosition,
   signSpot: { x: -16.8, y: 0, z: 2.0 } as PlayerPosition,
+  petSpot: { x: -24.3, y: 0, z: 6.3 } as PlayerPosition,
 };
 
 export const SCOOTER_DEFAULT_POS: PlayerPosition = { x: -13.5, y: 0, z: 7.5 };
