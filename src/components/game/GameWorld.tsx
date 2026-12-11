@@ -11,6 +11,7 @@ import { inputState, subscribeInputActions } from '@/game/controls/inputState';
 import { AtmosphereAndWildlife } from '@/game/world/AtmosphereAndWildlife';
 import { BirthdayKingdom } from '@/game/world/BirthdayKingdom';
 import { DowntownCity } from '@/game/world/DowntownCity';
+import { DowntownEastMarket } from '@/game/world/DowntownEastMarket';
 import { EnvironmentEffects } from '@/game/world/EnvironmentEffects';
 import { LoveFunfair } from '@/game/world/LoveFunfair';
 import { MemoryGarden } from '@/game/world/MemoryGarden';
@@ -142,6 +143,7 @@ export function GameWorld({
       <OurHome onOpenDecorate={handleOpenDecorateHome} />
       <SunsetBeach />
       <DowntownCity />
+      <DowntownEastMarket />
       <MemoryGarden onSelectMemory={handleSelectMemory} />
       <UndergroundRooms />
       <StarryBridge />

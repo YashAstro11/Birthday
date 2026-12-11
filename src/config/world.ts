@@ -190,6 +190,13 @@ export const BENCHES: BenchConfig[] = [
     rotationY: -Math.PI / 2,
     seatY: 0.28,
   },
+  {
+    id: 'bench-cafe-booth',
+    label: 'Moonlight Café Booth',
+    position: { x: 49.8, y: 0, z: -6.0 },
+    rotationY: 0,
+    seatY: 0.3,
+  },
 ];
 
 export const HOME_SPOT = {
@@ -216,6 +223,8 @@ export const DOWNTOWN_SPOTS = {
   elevatorUp: { x: 28.2, y: 7.5, z: -6.0 } as PlayerPosition,
   rooftopSpawn: { x: 25.5, y: 7.5, z: -6.0 } as PlayerPosition,
   fountain: { x: 23.5, y: 0, z: 7.5 } as PlayerPosition,
+  cafeCounter: { x: 52.0, y: 0, z: -8.3 } as PlayerPosition,
+  flowerStall: { x: 52.5, y: 0, z: 7.5 } as PlayerPosition,
 };
 
 export const RIDES_CONFIG = {
@@ -250,6 +259,7 @@ export const CITY_LANDMARKS: CityLandmark[] = [
   { id: 'home', label: 'Our Home ♥', areaId: 'welcome', position: { x: -17.0, y: 0, z: 4.5 }, color: '#ffb8d9' },
   { id: 'welcome', label: 'Welcome Plaza', areaId: 'welcome', position: { x: 0, y: 0, z: 5.5 }, color: '#a9dcff' },
   { id: 'downtown', label: 'Downtown Sky Tower', areaId: 'welcome', position: { x: 20.5, y: 0, z: 2.0 }, color: '#ffd86b' },
+  { id: 'cafe', label: 'Moonlight Date Café', areaId: 'welcome', position: { x: 48.0, y: 0, z: 0 }, color: '#ff9fc7' },
   { id: 'garden', label: 'Memory Park', areaId: 'garden', position: { x: 0, y: 0, z: -29.0 }, color: '#b8f2e6' },
   { id: 'bridge', label: 'Starry Skyway', areaId: 'bridge', position: { x: 0, y: 0.5, z: -58.0 }, color: '#9b7ede' },
   { id: 'funfair', label: 'Love Funfair', areaId: 'funfair', position: { x: 0, y: 0, z: -116.0 }, color: '#ff8fb1' },

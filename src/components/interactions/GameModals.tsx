@@ -1056,7 +1056,7 @@ export function GameModals({
             return (
               <div className="space-y-3">
                 <div className="rounded-2xl border border-white/20 bg-[#181030] p-2 overflow-hidden">
-                  <svg viewBox="-82 -198 130 222" className="w-full h-56 sm:h-64">
+                  <svg viewBox="-82 -198 154 222" className="w-full h-56 sm:h-64">
                     {/* Districts */}
                     <rect x={-74.2} y={1.2} width={19.2} height={4.6} rx={0.8} fill="#c9956b" />
                     <circle cx={-72} cy={3.5} r={2} fill="#ff8fb1" />
@@ -1068,6 +1068,11 @@ export function GameModals({
                     <circle cx={0} cy={0} r={15.2} fill="#9ed9b5" opacity={0.85} />
                     <rect x={12.8} y={-15} width={29.7} height={31} rx={2} fill="#c4b8e8" opacity={0.9} />
                     <rect x={22} y={-10} width={8} height={8} fill="#ffd86b" />
+                    <rect x={42} y={-15} width={24.5} height={31} rx={2} fill="#d8d2f4" opacity={0.9} />
+                    <rect x={48} y={-10.3} width={8} height={6.6} fill="#ff9fc7" />
+                    <circle cx={52.5} cy={7.5} r={1.8} fill="#ffd86b" />
+                    <rect x={21.5} y={-43} width={6} height={28.8} fill="#9685c9" />
+                    <rect x={12.2} y={-43.5} width={15.3} height={5.1} fill="#9685c9" />
                     <rect x={-3.2} y={-22.5} width={6.4} height={9.5} fill="#e6cbb8" />
                     <circle cx={0} cy={-36} r={15.2} fill="#9ed9b5" opacity={0.85} />
                     <circle cx={0} cy={-36} r={3.3} fill="#83c9ff" />

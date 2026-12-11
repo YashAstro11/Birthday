@@ -806,6 +806,43 @@ export function LocalPlayer({
         };
       }
 
+      // Moonlight Café Counter & Bloom Flower Stall (Downtown East Market)
+      const cafeDist = Math.hypot(
+        pos.x - DOWNTOWN_SPOTS.cafeCounter.x,
+        pos.z - (DOWNTOWN_SPOTS.cafeCounter.z + 1.0)
+      );
+      if (cafeDist < Math.min(bestDist, 2.8)) {
+        bestDist = cafeDist;
+        nearestPrompt = { id: 'cafe-treat', label: 'Order Hot Cocoa & Cake ☕' };
+        nearestAction = () => {
+          soundManager.play('heart');
+          addFloatingEffect('heart', {
+            x: DOWNTOWN_SPOTS.cafeCounter.x,
+            y: 1.5,
+            z: DOWNTOWN_SPOTS.cafeCounter.z + 0.6,
+          });
+          showToast('Warm caramel cocoa & strawberry pastry served for two!', 'love');
+        };
+      }
+
+      const flowerDist = Math.hypot(
+        pos.x - DOWNTOWN_SPOTS.flowerStall.x,
+        pos.z - DOWNTOWN_SPOTS.flowerStall.z
+      );
+      if (flowerDist < Math.min(bestDist, 2.8)) {
+        bestDist = flowerDist;
+        nearestPrompt = { id: 'flower-bouquet', label: 'Pick Fresh Rose Bouquet 💐' };
+        nearestAction = () => {
+          soundManager.play('collect');
+          addFloatingEffect('sparkle', {
+            x: DOWNTOWN_SPOTS.flowerStall.x,
+            y: 1.5,
+            z: DOWNTOWN_SPOTS.flowerStall.z,
+          });
+          showToast('Picked the prettiest pink roses for Mukku!', 'love');
+        };
+      }
+
       // Our Home Cute Pet Companion interaction
       const homePet = room.home?.pet ?? { type: 'puppy' as const, name: 'Mochi' };
       if (homePet && homePet.type !== 'none') {

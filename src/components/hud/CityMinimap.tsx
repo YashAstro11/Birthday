@@ -69,6 +69,12 @@ export function CityMinimap() {
           <rect x={33.6} y={-12} width={6.6} height={8} fill="#a9dcff" />
           <rect x={33.6} y={3.5} width={6.6} height={8.4} fill="#ffb8d9" />
           <circle cx={23.5} cy={7.5} r={2.2} fill="#83c9ff" />
+          {/* East Market Plaza & North Boulevard Loop */}
+          <rect x={42} y={-15} width={24.5} height={31} rx={2} fill="#d8d2f4" opacity={0.9} />
+          <rect x={48} y={-10.3} width={8} height={6.6} fill="#ff9fc7" />
+          <circle cx={52.5} cy={7.5} r={1.8} fill="#ffd86b" />
+          <rect x={21.5} y={-43} width={6} height={28.8} fill="#9685c9" />
+          <rect x={12.2} y={-43.5} width={15.3} height={5.1} fill="#9685c9" />
           {/* Bridge & Memory Garden */}
           <rect x={-3.2} y={-22.5} width={6.4} height={9.5} fill="#e6cbb8" />
           <circle cx={0} cy={-36} r={15.2} fill="#9ed9b5" opacity={0.88} />

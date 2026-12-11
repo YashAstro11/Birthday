@@ -51,6 +51,11 @@ const SURFACES: WalkableSurface[] = [
   { type: 'box', minX: -74.2, maxX: -55.0, minZ: 1.2, maxZ: 5.8, y: 0, layer: 'surface' },
   // Downtown East District (Tall City Towers, Skyscraper & Fountain Plaza)
   { type: 'box', minX: 12.8, maxX: 42.5, minZ: -15.0, maxZ: 16.0, y: 0, layer: 'surface' },
+  // Downtown Market & Moonlight Date Café Plaza (Further East)
+  { type: 'box', minX: 42.0, maxX: 66.5, minZ: -15.0, maxZ: 16.0, y: 0, layer: 'surface' },
+  // North-East Scenic Boulevard Road Loop (Downtown <-> Memory Garden East)
+  { type: 'box', minX: 21.5, maxX: 27.5, minZ: -43.0, maxZ: -14.2, y: 0, layer: 'surface' },
+  { type: 'box', minX: 12.2, maxX: 27.5, minZ: -43.5, maxZ: -38.4, y: 0, layer: 'surface' },
   // Sky Tower Rooftop Observatory Deck (y = 7.5)
   { type: 'box', minX: 22.4, maxX: 29.6, minZ: -9.6, maxZ: -2.4, y: 7.5, layer: 'rooftop' },
   // Bridge Welcome -> Memory Garden
@@ -133,6 +138,8 @@ const SOLID_OBSTACLES: ObstacleCircle[] = [
   // Sunset Beach Bonfire & Pier Lighthouse
   { cx: -44.0, cz: 11.5, radius: 1.15, layer: 'surface' },
   { cx: -72.0, cz: 3.5, radius: 1.7, layer: 'surface' },
+  // Downtown Flower Stall core
+  { cx: 52.5, cz: 7.5, radius: 1.65, layer: 'surface' },
   // Underground crystal pillars (great to peek/hide behind!)
   { cx: 5.5, cz: 11.8, radius: 0.75, layer: 'underground' },
   { cx: -5.5, cz: -40.2, radius: 0.85, layer: 'underground' },
@@ -203,6 +210,14 @@ const WALL_BOXES: WallBox[] = [
   { minX: 33.4, maxX: 40.4, minZ: -12.2, maxZ: -3.8, layer: 'surface' },
   { minX: 33.4, maxX: 40.4, minZ: 3.2, maxZ: 12.2, layer: 'surface' },
 
+  // --- Moonlight Date Café (52.0, -7.0), size 7.6 x 6.4, doorway South (+Z) x: 50.6..53.4 ---
+  { minX: 48.0, maxX: 48.5, minZ: -10.3, maxZ: -3.7, layer: 'surface' }, // West wall
+  { minX: 55.5, maxX: 56.0, minZ: -10.3, maxZ: -3.7, layer: 'surface' }, // East wall
+  { minX: 48.0, maxX: 56.0, minZ: -10.3, maxZ: -9.8, layer: 'surface' }, // North wall
+  { minX: 48.0, maxX: 50.6, minZ: -4.2, maxZ: -3.7, layer: 'surface' }, // South-West jamb
+  { minX: 53.4, maxX: 56.0, minZ: -4.2, maxZ: -3.7, layer: 'surface' }, // South-East jamb
+  { minX: 51.0, maxX: 55.0, minZ: -9.2, maxZ: -8.3, layer: 'surface' }, // Espresso Bar Counter inside
+
   // --- Sunset Beach Juice Shack (-43.5, -7.5), size 6.0 x 5.0, door South (+Z) x:-44.8..-42.2 ---
   { minX: -46.7, maxX: -46.2, minZ: -10.1, maxZ: -4.9, layer: 'surface' }, // West wall
   { minX: -40.8, maxX: -40.3, minZ: -10.1, maxZ: -4.9, layer: 'surface' }, // East wall
@@ -238,6 +253,7 @@ export const BUILDING_ZONES: BuildingZone[] = [
   { id: 'funfair-candy', minX: -8.3, maxX: -3.3, minZ: -112.8, maxZ: -108.2 },
   { id: 'funfair-starlight', minX: 3.3, maxX: 8.3, minZ: -112.8, maxZ: -108.2 },
   { id: 'beach-shack', minX: -46.7, maxX: -40.3, minZ: -10.1, maxZ: -4.9 },
+  { id: 'downtown-cafe', minX: 48.0, maxX: 56.0, minZ: -10.3, maxZ: -3.7 },
 ];
 
 export function getInsideBuildingId(x: number, y: number, z: number): string | null {

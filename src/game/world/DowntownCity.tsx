@@ -289,9 +289,9 @@ export function DowntownCity() {
         floors={4}
       />
 
-      {/* === WEST RESIDENTIAL SKYLINE BACKDROP TOWERS === */}
+      {/* === DISTANT COASTAL SKYLINE SILHOUETTE TOWERS === */}
       <MultiStoryTower
-        position={[-35.8, 0, -6.5]}
+        position={[-62.0, -0.5, -22.0]}
         width={6.2}
         depth={7.0}
         height={11.5}
@@ -300,7 +300,7 @@ export function DowntownCity() {
         floors={4}
       />
       <MultiStoryTower
-        position={[-35.8, 0, 9.2]}
+        position={[-62.0, -0.5, 25.0]}
         width={6.0}
         depth={6.4}
         height={9.2}
