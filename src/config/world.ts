@@ -211,6 +211,13 @@ export const BENCHES: BenchConfig[] = [
     rotationY: 0,
     seatY: 14.28,
   },
+  {
+    id: 'bench-castle-throne',
+    label: 'Royal Couple Throne',
+    position: { x: 0, y: 0, z: -187.0 },
+    rotationY: 0,
+    seatY: 0.36,
+  },
 ];
 
 export const HOME_SPOT = {
@@ -287,6 +294,7 @@ export const CITY_LANDMARKS: CityLandmark[] = [
   { id: 'bridge', label: 'Starry Skyway', areaId: 'bridge', position: { x: 0, y: 0.5, z: -58.0 }, color: '#9b7ede' },
   { id: 'funfair', label: 'Love Funfair', areaId: 'funfair', position: { x: 0, y: 0, z: -116.0 }, color: '#ff8fb1' },
   { id: 'kingdom', label: 'Birthday Castle', areaId: 'kingdom', position: { x: 0, y: 0, z: -162.0 }, color: '#ffd86b' },
+  { id: 'throne', label: 'Castle Throne Hall 👑', areaId: 'kingdom', position: { x: 0, y: 0, z: -180.5 }, color: '#ffd86b' },
 ];
 
 export const STARRY_BRIDGE_COMPLETE_MESSAGE = 'Every little star brought us closer.';

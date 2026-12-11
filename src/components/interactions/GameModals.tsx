@@ -1081,7 +1081,17 @@ export function GameModals({
                     <rect x={-3.2} y={-22.5} width={6.4} height={9.5} fill="#e6cbb8" />
                     <circle cx={0} cy={-36} r={15.2} fill="#9ed9b5" opacity={0.85} />
                     <circle cx={0} cy={-36} r={3.3} fill="#83c9ff" />
-                    {/* Underground tunnel dotted path */}
+                    {/* Underground metro dotted network */}
+                    <line
+                      x1={3}
+                      y1={12}
+                      x2={19}
+                      y2={12}
+                      stroke="#ffd86b"
+                      strokeWidth={1.2}
+                      strokeDasharray="3 3"
+                      opacity={0.65}
+                    />
                     <line
                       x1={3}
                       y1={10}
@@ -1092,6 +1102,16 @@ export function GameModals({
                       strokeDasharray="3 3"
                       opacity={0.55}
                     />
+                    <line
+                      x1={-4}
+                      y1={-40}
+                      x2={-4}
+                      y2={-95}
+                      stroke="#a9dcff"
+                      strokeWidth={1.2}
+                      strokeDasharray="3 3"
+                      opacity={0.65}
+                    />
                     {/* Starry Bridge */}
                     <rect x={-3.3} y={-104.5} width={6.6} height={52} fill="#5e4bb0" />
                     <circle cx={-7} cy={-64} r={3.6} fill="#6b56c2" />
@@ -1101,6 +1121,7 @@ export function GameModals({
                     {/* Birthday Kingdom */}
                     <rect x={-3.4} y={-153.5} width={6.8} height={14} fill="#ffe4f2" />
                     <circle cx={0} cy={-172} r={19.2} fill="#dec2ff" opacity={0.9} />
+                    <rect x={-5.7} y={-189.3} width={11.4} height={7.6} rx={1} fill="#ff8fb1" />
 
                     {/* District Labels */}
                     <text x={-23} y={16} fontSize={5.5} fill="#ffb8d9" textAnchor="middle">

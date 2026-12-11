@@ -38,6 +38,8 @@ const KINGDOM_FLOATING_STARS: Array<[number, number, number]> = [
 export function BirthdayKingdom() {
   const birthdayUnlocked = useGameStore((s) => s.room?.world?.birthdayUnlocked);
   const finaleTriggered = useGameStore((s) => s.room?.world?.finaleTriggered);
+  const insideBuildingId = useGameStore((s) => s.insideBuildingId);
+  const isInCastle = insideBuildingId === 'castle-hall';
 
   const candlesRef = useRef<THREE.Group>(null);
   const fireworksRef = useRef<THREE.Group>(null);
@@ -151,45 +153,91 @@ export function BirthdayKingdom() {
         </Text>
       </group>
 
-      {/* Pastel Fairytale Castle Backdrop */}
-      <group position={[0, 0, -184]}>
-        <RoundedBox args={[11, 6.2, 4.5]} radius={0.18} position={[0, 3.1, 0]} castShadow>
+      {/* Walk-in Pastel Fairytale Castle & Throne Hall (0, 0, -185.5) */}
+      <group position={[0, 0, -185.5]}>
+        {/* Interior Royal Floor & Carpet */}
+        <mesh position={[0, 0.03, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+          <planeGeometry args={[10.8, 7.2]} />
+          <meshStandardMaterial color="#f6e3ff" roughness={0.8} />
+        </mesh>
+        <mesh position={[0, 0.045, 0.5]} rotation={[-Math.PI / 2, 0, 0]}>
+          <planeGeometry args={[2.6, 6.0]} />
+          <meshStandardMaterial color="#ff8fb1" roughness={0.85} />
+        </mesh>
+
+        {/* Exterior & Interior Walls (Doorway South +Z x: -1.8..1.8) */}
+        <RoundedBox args={[0.5, 4.8, 7.6]} radius={0.08} position={[-5.45, 2.4, 0]} castShadow>
           <meshStandardMaterial color="#fff3fa" roughness={0.75} />
         </RoundedBox>
-        {/* Birthday Banner */}
-        <RoundedBox args={[7.8, 1.1, 0.2]} radius={0.08} position={[0, 5.2, 2.35]}>
-          <meshStandardMaterial color="#ff8fb1" emissive="#ff6fa5" emissiveIntensity={0.3} />
+        <RoundedBox args={[0.5, 4.8, 7.6]} radius={0.08} position={[5.45, 2.4, 0]} castShadow>
+          <meshStandardMaterial color="#fff3fa" roughness={0.75} />
         </RoundedBox>
-        <Text
-          position={[0, 5.2, 2.48]}
-          fontSize={0.42}
-          color="#fff8ef"
-          outlineWidth={0.025}
-          outlineColor="#4b2163"
-        >
-          HAPPY BIRTHDAY MUKKU!
-        </Text>
-        {[-5.5, 5.5].map((tx) => (
-          <group key={tx} position={[tx, 0, 1]}>
-            <mesh position={[0, 4.2, 0]} castShadow>
-              <cylinderGeometry args={[1.35, 1.5, 8.4, 12]} />
-              <meshStandardMaterial color="#d8c7ff" />
+        <RoundedBox args={[11.4, 4.8, 0.5]} radius={0.08} position={[0, 2.4, -3.55]} castShadow>
+          <meshStandardMaterial color="#fff3fa" roughness={0.75} />
+        </RoundedBox>
+        <RoundedBox args={[3.9, 4.8, 0.5]} radius={0.08} position={[-3.75, 2.4, 3.55]} castShadow>
+          <meshStandardMaterial color="#fff3fa" roughness={0.75} />
+        </RoundedBox>
+        <RoundedBox args={[3.9, 4.8, 0.5]} radius={0.08} position={[3.75, 2.4, 3.55]} castShadow>
+          <meshStandardMaterial color="#fff3fa" roughness={0.75} />
+        </RoundedBox>
+
+        {/* Golden Royal Couple Throne (matches bench-castle-throne at (0, 0, -187.0)) */}
+        <group position={[0, 0, -1.5]}>
+          <RoundedBox args={[2.4, 0.45, 0.9]} radius={0.1} position={[0, 0.24, 0]} castShadow>
+            <meshStandardMaterial color="#ffd86b" roughness={0.45} />
+          </RoundedBox>
+          <RoundedBox args={[2.4, 1.1, 0.22]} radius={0.08} position={[0, 0.95, -0.34]} castShadow>
+            <meshStandardMaterial color="#ff8fb1" roughness={0.55} />
+          </RoundedBox>
+          <mesh position={[0, 1.68, -0.34]}>
+            <octahedronGeometry args={[0.22, 0]} />
+            <meshStandardMaterial color="#ffd86b" emissive="#ffd86b" emissiveIntensity={0.6} />
+          </mesh>
+        </group>
+
+        {/* Roof, Birthday Banner & Turrets (auto-hide when inside Throne Hall) */}
+        {!isInCastle && (
+          <group>
+            <RoundedBox args={[11.4, 1.5, 7.6]} radius={0.14} position={[0, 5.4, 0]} castShadow>
+              <meshStandardMaterial color="#fff3fa" roughness={0.75} />
+            </RoundedBox>
+            {/* Birthday Banner */}
+            <RoundedBox args={[7.8, 1.1, 0.2]} radius={0.08} position={[0, 5.2, 3.85]}>
+              <meshStandardMaterial color="#ff8fb1" emissive="#ff6fa5" emissiveIntensity={0.3} />
+            </RoundedBox>
+            <Text
+              position={[0, 5.2, 3.98]}
+              fontSize={0.42}
+              color="#fff8ef"
+              outlineWidth={0.025}
+              outlineColor="#4b2163"
+            >
+              HAPPY BIRTHDAY MUKKU!
+            </Text>
+            {[-5.5, 5.5].map((tx) => (
+              <group key={tx} position={[tx, 0, 2.2]}>
+                <mesh position={[0, 4.2, 0]} castShadow>
+                  <cylinderGeometry args={[1.35, 1.5, 8.4, 12]} />
+                  <meshStandardMaterial color="#d8c7ff" />
+                </mesh>
+                <mesh position={[0, 9.6, 0]}>
+                  <coneGeometry args={[1.75, 2.6, 12]} />
+                  <meshStandardMaterial color="#ff8fb1" />
+                </mesh>
+              </group>
+            ))}
+            {/* Center Tall Spire */}
+            <mesh position={[0, 6.8, 0]} castShadow>
+              <cylinderGeometry args={[1.6, 1.8, 7.0, 12]} />
+              <meshStandardMaterial color="#a9dcff" />
             </mesh>
-            <mesh position={[0, 9.6, 0]}>
-              <coneGeometry args={[1.75, 2.6, 12]} />
-              <meshStandardMaterial color="#ff8fb1" />
+            <mesh position={[0, 11.7, 0]}>
+              <coneGeometry args={[2.1, 3.0, 12]} />
+              <meshStandardMaterial color="#ffd86b" emissive="#ffd86b" emissiveIntensity={0.25} />
             </mesh>
           </group>
-        ))}
-        {/* Center Tall Spire */}
-        <mesh position={[0, 6.5, 0]} castShadow>
-          <cylinderGeometry args={[1.6, 1.8, 7.0, 12]} />
-          <meshStandardMaterial color="#a9dcff" />
-        </mesh>
-        <mesh position={[0, 11.4, 0]}>
-          <coneGeometry args={[2.1, 3.0, 12]} />
-          <meshStandardMaterial color="#ffd86b" emissive="#ffd86b" emissiveIntensity={0.25} />
-        </mesh>
+        )}
       </group>
 
       {/* Giant 3-Tier Birthday Cake */}

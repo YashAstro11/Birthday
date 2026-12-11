@@ -110,6 +110,18 @@ const SURFACES: WalkableSurface[] = [
     yStart: 0,
     yEnd: UNDERGROUND_Y,
   },
+  // Downtown Plaza Metro Stairwell (enter from z=5.5 walking +Z down to z=11.5)
+  {
+    type: 'ramp',
+    minX: 15.8,
+    maxX: 18.2,
+    minZ: 5.5,
+    maxZ: 11.5,
+    zStart: 5.5,
+    zEnd: 11.5,
+    yStart: 0,
+    yEnd: UNDERGROUND_Y,
+  },
 
   // --- UNDERGROUND LAYER (y = -4.2) ---
   // Welcome Secret Cellar Lounge
@@ -122,6 +134,12 @@ const SURFACES: WalkableSurface[] = [
   { type: 'box', minX: 4.0, maxX: 8.6, minZ: -28.5, maxZ: -22.5, y: UNDERGROUND_Y, layer: 'underground' },
   // Memory Garden Crystal Cavern (Underground Vault)
   { type: 'box', minX: -11.4, maxX: 2.2, minZ: -43.2, maxZ: -37.0, y: UNDERGROUND_Y, layer: 'underground' },
+  // Downtown Branch Metro Tunnel & Downtown Metro Lounge
+  { type: 'box', minX: 8.6, maxX: 22.0, minZ: 10.2, maxZ: 14.2, y: UNDERGROUND_Y, layer: 'underground' },
+  { type: 'box', minX: 15.2, maxX: 22.5, minZ: 10.2, maxZ: 16.2, y: UNDERGROUND_Y, layer: 'underground' },
+  // Deep North Crystal Tunnel & Starry Subterranean Vault
+  { type: 'box', minX: -5.5, maxX: -2.3, minZ: -92.5, maxZ: -42.0, y: UNDERGROUND_Y, layer: 'underground' },
+  { type: 'box', minX: -10.5, maxX: 2.5, minZ: -99.5, maxZ: -91.5, y: UNDERGROUND_Y, layer: 'underground' },
 ];
 
 interface ObstacleCircle {
@@ -239,6 +257,13 @@ const WALL_BOXES: WallBox[] = [
   { minX: -42.2, maxX: -40.3, minZ: -5.4, maxZ: -4.9, layer: 'surface' }, // South-East jamb
   { minX: -45.2, maxX: -41.8, minZ: -8.6, maxZ: -7.7, layer: 'surface' }, // Juice bar counter inside
 
+  // --- Birthday Castle Walk-in Throne Hall (0, -185.5), size 11.0 x 7.4, doorway South (+Z) x: -1.8..1.8 ---
+  { minX: -5.7, maxX: -5.2, minZ: -189.3, maxZ: -181.7, layer: 'surface' }, // West wall
+  { minX: 5.2, maxX: 5.7, minZ: -189.3, maxZ: -181.7, layer: 'surface' }, // East wall
+  { minX: -5.7, maxX: 5.7, minZ: -189.3, maxZ: -188.8, layer: 'surface' }, // Back North wall
+  { minX: -5.7, maxX: -1.8, minZ: -182.2, maxZ: -181.7, layer: 'surface' }, // South-West jamb
+  { minX: 1.8, maxX: 5.7, minZ: -182.2, maxZ: -181.7, layer: 'surface' }, // South-East jamb
+
   // --- Surface Stairwell Side Guards (prevent falling through grass sideways) ---
   { minX: 5.0, maxX: 5.45, minZ: 4.3, maxZ: 10.6, layer: 'stairGuard' },
   { minX: 7.55, maxX: 8.0, minZ: 4.3, maxZ: 10.6, layer: 'stairGuard' },
@@ -247,6 +272,10 @@ const WALL_BOXES: WallBox[] = [
   { minX: -11.0, maxX: -10.55, minZ: -38.2, maxZ: -31.9, layer: 'stairGuard' },
   { minX: -8.45, maxX: -8.0, minZ: -38.2, maxZ: -31.9, layer: 'stairGuard' },
   { minX: -11.0, maxX: -8.0, minZ: -38.3, maxZ: -37.8, layer: 'stairGuard' },
+
+  { minX: 15.35, maxX: 15.8, minZ: 5.5, maxZ: 11.9, layer: 'stairGuard' },
+  { minX: 18.2, maxX: 18.65, minZ: 5.5, maxZ: 11.9, layer: 'stairGuard' },
+  { minX: 15.35, maxX: 18.65, minZ: 11.5, maxZ: 12.0, layer: 'stairGuard' },
 ];
 
 export interface BuildingZone {
@@ -268,6 +297,7 @@ export const BUILDING_ZONES: BuildingZone[] = [
   { id: 'beach-shack', minX: -46.7, maxX: -40.3, minZ: -10.1, maxZ: -4.9 },
   { id: 'downtown-cafe', minX: 48.0, maxX: 56.0, minZ: -10.3, maxZ: -3.7 },
   { id: 'forest-treehouse', minX: -36.2, maxX: -28.8, minZ: -37.2, maxZ: -30.8 },
+  { id: 'castle-hall', minX: -5.7, maxX: 5.7, minZ: -189.3, maxZ: -181.7 },
 ];
 
 export function getInsideBuildingId(x: number, y: number, z: number): string | null {

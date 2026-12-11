@@ -93,6 +93,7 @@ export function CityMinimap() {
           {/* Birthday Kingdom */}
           <rect x={-3.4} y={-153.5} width={6.8} height={14} fill="#ffe4f2" />
           <circle cx={0} cy={-172} r={19.2} fill="#dec2ff" opacity={0.9} />
+          <rect x={-5.7} y={-189.3} width={11.4} height={7.6} rx={1} fill="#ff8fb1" />
           <circle cx={0} cy={-170} r={2.6} fill="#ffd86b" />
 
           {/* Partner Marker (hidden during active Hide & Seek) */}

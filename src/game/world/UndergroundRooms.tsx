@@ -11,6 +11,10 @@ const CRYSTALS: Array<{ pos: [number, number, number]; color: string; scale?: nu
   { pos: [1.8, UNDERGROUND_Y, -6.0], color: '#a9dcff', scale: 0.7 },
   { pos: [4.2, UNDERGROUND_Y, -20.0], color: '#ffb8d9', scale: 0.75 },
   { pos: [1.8, UNDERGROUND_Y, -32.0], color: '#ffd86b', scale: 0.75 },
+  { pos: [19.8, UNDERGROUND_Y, 13.8], color: '#ffd86b', scale: 1.05 },
+  { pos: [-4.0, UNDERGROUND_Y, -65.0], color: '#a9dcff', scale: 0.85 },
+  { pos: [-8.2, UNDERGROUND_Y, -95.5], color: '#ffb8d9', scale: 1.2 },
+  { pos: [0.2, UNDERGROUND_Y, -95.5], color: '#ffd86b', scale: 1.1 },
 ];
 
 export function UndergroundRooms() {
@@ -188,6 +192,100 @@ export function UndergroundRooms() {
       <mesh position={[-5.5, UNDERGROUND_Y + 0.02, -40.2]} rotation={[-Math.PI / 2, 0, 0]}>
         <circleGeometry args={[2.2, 20]} />
         <meshStandardMaterial color="#a9dcff" roughness={0.85} />
+      </mesh>
+
+      {/* === SURFACE STAIRWELL C: DOWNTOWN PLAZA -> METRO LOUNGE (17.0, 8.5) === */}
+      <group position={[17.0, 0, 8.5]}>
+        <mesh position={[-1.2, 1.15, -2.9]} castShadow>
+          <cylinderGeometry args={[0.16, 0.2, 2.3, 8]} />
+          <meshStandardMaterial color="#ffd86b" />
+        </mesh>
+        <mesh position={[1.2, 1.15, -2.9]} castShadow>
+          <cylinderGeometry args={[0.16, 0.2, 2.3, 8]} />
+          <meshStandardMaterial color="#ffd86b" />
+        </mesh>
+        <RoundedBox args={[2.8, 0.45, 0.45]} radius={0.08} position={[0, 2.3, -2.9]}>
+          <meshStandardMaterial color="#a9dcff" />
+        </RoundedBox>
+        <Text
+          position={[0, 2.85, -2.9]}
+          rotation={[0, Math.PI, 0]}
+          fontSize={0.22}
+          color="#fff8ef"
+          outlineWidth={0.018}
+          outlineColor="#3b215e"
+        >
+          Downtown Metro ↓
+        </Text>
+        <RoundedBox args={[0.25, 0.9, 6.2]} radius={0.05} position={[-1.3, 0.45, 0.1]}>
+          <meshStandardMaterial color="#c9b6f5" />
+        </RoundedBox>
+        <RoundedBox args={[0.25, 0.9, 6.2]} radius={0.05} position={[1.3, 0.45, 0.1]}>
+          <meshStandardMaterial color="#c9b6f5" />
+        </RoundedBox>
+        {Array.from({ length: 12 }, (_, i) => {
+          const t = (i + 0.5) / 12;
+          const stepY = -t * Math.abs(UNDERGROUND_Y);
+          const stepZ = -3.0 + t * 6.0;
+          return (
+            <RoundedBox
+              key={`dm-${i}`}
+              args={[2.2, 0.36, 0.54]}
+              radius={0.04}
+              position={[0, stepY - 0.15, stepZ]}
+            >
+              <meshStandardMaterial
+                color={i % 2 === 0 ? '#ffd86b' : '#a9dcff'}
+                emissive={i % 2 === 0 ? '#ffd86b' : '#72b9ff'}
+                emissiveIntensity={0.22}
+              />
+            </RoundedBox>
+          );
+        })}
+      </group>
+
+      {/* Downtown Branch Metro Tunnel & Metro Lounge */}
+      <RoundedBox
+        args={[13.4, 0.4, 4.0]}
+        radius={0.08}
+        position={[15.3, UNDERGROUND_Y - 0.2, 12.2]}
+        receiveShadow
+      >
+        <meshStandardMaterial color="#332257" roughness={0.85} />
+      </RoundedBox>
+      <RoundedBox
+        args={[7.4, 0.4, 6.0]}
+        radius={0.08}
+        position={[18.8, UNDERGROUND_Y - 0.2, 13.2]}
+        receiveShadow
+      >
+        <meshStandardMaterial color="#3c2a63" roughness={0.85} />
+      </RoundedBox>
+
+      {/* Deep North Crystal Tunnel & Starry Subterranean Vault */}
+      <RoundedBox
+        args={[3.2, 0.4, 50.6]}
+        radius={0.08}
+        position={[-3.9, UNDERGROUND_Y - 0.2, -67.2]}
+        receiveShadow
+      >
+        <meshStandardMaterial color="#332257" roughness={0.85} />
+      </RoundedBox>
+      <mesh position={[-3.9, UNDERGROUND_Y + 0.03, -67.2]} rotation={[-Math.PI / 2, 0, 0]}>
+        <planeGeometry args={[0.24, 49]} />
+        <meshStandardMaterial color="#a9dcff" emissive="#a9dcff" emissiveIntensity={0.45} />
+      </mesh>
+      <RoundedBox
+        args={[13.0, 0.4, 8.2]}
+        radius={0.08}
+        position={[-4.0, UNDERGROUND_Y - 0.2, -95.5]}
+        receiveShadow
+      >
+        <meshStandardMaterial color="#3c2a63" roughness={0.85} />
+      </RoundedBox>
+      <mesh position={[-4.0, UNDERGROUND_Y + 0.02, -95.5]} rotation={[-Math.PI / 2, 0, 0]}>
+        <circleGeometry args={[2.6, 20]} />
+        <meshStandardMaterial color="#ffb8d9" roughness={0.85} />
       </mesh>
 
       {/* Underground Glowing Crystal Clusters & Pillars */}
