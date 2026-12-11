@@ -61,3 +61,44 @@ export const PHOTO_SPOT_CONTENT = {
   caption:
     'Right here, in our little pastel universe, we stood side by side under the funfair lights.',
 };
+
+export interface PhotoAlbumFrame {
+  id: string;
+  title: string;
+  dateLabel: string;
+  caption: string;
+  accentColor: string;
+  /** Optional: drop photos in public/photos/ and set e.g. '/photos/1.jpg' */
+  imageUrl?: string;
+}
+
+export const PHOTO_ALBUM_FRAMES: PhotoAlbumFrame[] = [
+  {
+    id: 'frame-1',
+    title: 'First "Go for it" Magic',
+    dateLabel: 'Chapter 1',
+    caption: 'The message that started our whole universe together.',
+    accentColor: '#ffb8d9',
+  },
+  {
+    id: 'frame-2',
+    title: 'Late Night Raita & Video Calls',
+    dateLabel: 'Chapter 2',
+    caption: 'Half-hidden shy smiles & talking till the sun came up.',
+    accentColor: '#a9dcff',
+  },
+  {
+    id: 'frame-3',
+    title: 'Our First Meet & Temple Roof',
+    dateLabel: 'Chapter 3',
+    caption: 'Holding hands, stairs talks, and the purest sukoon in the world.',
+    accentColor: '#d8c7ff',
+  },
+  {
+    id: 'frame-4',
+    title: 'Birthday Special & Forever Ahead',
+    dateLabel: 'Happy Birthday Mukku ♥',
+    caption: 'Distance is temporary — next year right beside each other!',
+    accentColor: '#ffd86b',
+  },
+];

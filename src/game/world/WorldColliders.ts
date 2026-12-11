@@ -80,6 +80,8 @@ const SURFACES: WalkableSurface[] = [
   { type: 'circle', cx: 7, cz: -78, radius: 3.6, y: 0.5, layer: 'surface' },
   // Area 4: Love Funfair
   { type: 'box', minX: -17.5, maxX: 17.5, minZ: -140.5, maxZ: -103.5, y: 0, layer: 'surface' },
+  // Open-Air Starlight Cinema Terrace East of Love Funfair
+  { type: 'box', minX: 17.2, maxX: 33.8, minZ: -135.0, maxZ: -111.0, y: 0, layer: 'surface' },
   // Bridge Funfair -> Birthday Kingdom
   { type: 'box', minX: -3.4, maxX: 3.4, minZ: -153.5, maxZ: -139.5, y: 0, layer: 'surface' },
   // Area 5: Birthday Kingdom
@@ -263,6 +265,8 @@ const WALL_BOXES: WallBox[] = [
   { minX: -5.7, maxX: 5.7, minZ: -189.3, maxZ: -188.8, layer: 'surface' }, // Back North wall
   { minX: -5.7, maxX: -1.8, minZ: -182.2, maxZ: -181.7, layer: 'surface' }, // South-West jamb
   { minX: 1.8, maxX: 5.7, minZ: -182.2, maxZ: -181.7, layer: 'surface' }, // South-East jamb
+  // Starlight Cinema Giant Screen Support
+  { minX: 20.6, maxX: 30.4, minZ: -132.4, maxZ: -131.2, layer: 'surface' },
 
   // --- Surface Stairwell Side Guards (prevent falling through grass sideways) ---
   { minX: 5.0, maxX: 5.45, minZ: 4.3, maxZ: 10.6, layer: 'stairGuard' },

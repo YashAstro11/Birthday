@@ -4,6 +4,7 @@ import { RoundedBox, Text } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
 import { useRef } from 'react';
 import * as THREE from 'three';
+import { PHOTO_ALBUM_FRAMES } from '@/config/memories';
 import { FUNFAIR_SPOTS, HEART_COLLECTIBLES, RIDES_CONFIG } from '@/config/world';
 import { useGameStore } from '@/store/gameStore';
 import { WalkInBuilding } from './WalkInBuilding';
@@ -309,6 +310,124 @@ export function LoveFunfair({
       <HidingBush position={[14.5, 0, -114]} color="#b4e7c8" />
       <HidingBush position={[-14.2, 0, -135]} color="#d8c7ff" />
       <HidingBush position={[14.2, 0, -135]} color="#f5b8d9" />
+
+      {/* === OPEN-AIR STARLIGHT CINEMA TERRACE (x: 17.2..33.8, z: -135..-111) === */}
+      <group>
+        <RoundedBox
+          args={[16.6, 1.0, 24.0]}
+          radius={0.18}
+          position={[25.5, -0.5, -123.0]}
+          receiveShadow
+        >
+          <meshStandardMaterial color="#3c2a63" roughness={0.85} />
+        </RoundedBox>
+        <mesh position={[25.5, -2.5, -123.0]}>
+          <cylinderGeometry args={[8.5, 4.5, 3.2, 8]} />
+          <meshStandardMaterial color="#755bb8" roughness={0.9} />
+        </mesh>
+
+        {/* Starlight Cinema Red Carpet Aisle */}
+        <mesh position={[25.5, 0.03, -125.0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+          <planeGeometry args={[4.0, 12.0]} />
+          <meshStandardMaterial color="#ff7aa8" roughness={0.85} />
+        </mesh>
+
+        {/* Giant Outdoor Cinema Screen (25.5, 0, -131.8) */}
+        <group position={[25.5, 0, -131.8]}>
+          <mesh position={[-4.2, 1.2, 0]}>
+            <cylinderGeometry args={[0.18, 0.22, 2.4, 8]} />
+            <meshStandardMaterial color="#d8c7ff" />
+          </mesh>
+          <mesh position={[4.2, 1.2, 0]}>
+            <cylinderGeometry args={[0.18, 0.22, 2.4, 8]} />
+            <meshStandardMaterial color="#d8c7ff" />
+          </mesh>
+          <RoundedBox args={[9.4, 5.2, 0.45]} radius={0.12} position={[0, 3.8, 0]} castShadow>
+            <meshStandardMaterial color="#ffd86b" roughness={0.45} />
+          </RoundedBox>
+          <mesh position={[0, 3.8, 0.24]}>
+            <planeGeometry args={[8.6, 4.5]} />
+            <meshStandardMaterial
+              color="#251a4a"
+              emissive="#452b7d"
+              emissiveIntensity={0.65}
+            />
+          </mesh>
+          <Text
+            position={[0, 4.35, 0.28]}
+            fontSize={0.4}
+            color="#ffd86b"
+            outlineWidth={0.02}
+            outlineColor="#1a1033"
+            anchorX="center"
+          >
+            ★ YASH ♥ MUKKU ★
+          </Text>
+          <Text
+            position={[0, 3.45, 0.28]}
+            fontSize={0.28}
+            maxWidth={7.8}
+            textAlign="center"
+            color="#fff8ef"
+            anchorX="center"
+          >
+            Starlight Cinema &amp; Memory Album (Press E)
+          </Text>
+        </group>
+
+        {/* Couple Cinema Love Sofa (matches bench-cinema at 25.5, 0, -120.5) */}
+        <group position={[25.5, 0, -120.5]}>
+          <RoundedBox args={[2.6, 0.48, 0.9]} radius={0.14} position={[0, 0.24, 0]} castShadow>
+            <meshStandardMaterial color="#ff6fa5" roughness={0.65} />
+          </RoundedBox>
+          <RoundedBox args={[2.6, 0.56, 0.2]} radius={0.08} position={[0, 0.65, 0.36]} castShadow>
+            <meshStandardMaterial color="#ff8fb1" roughness={0.65} />
+          </RoundedBox>
+          {/* Popcorn Side Table */}
+          <RoundedBox args={[0.7, 0.46, 0.7]} radius={0.06} position={[1.9, 0.23, 0]}>
+            <meshStandardMaterial color="#fff8ef" />
+          </RoundedBox>
+          <mesh position={[1.9, 0.62, 0]}>
+            <cylinderGeometry args={[0.2, 0.14, 0.32, 8]} />
+            <meshStandardMaterial color="#ffd86b" />
+          </mesh>
+        </group>
+
+        {/* 3D Photo Album Gallery Wall Plaques along West/East edge */}
+        <group position={[32.8, 1.8, -123.0]} rotation={[0, -Math.PI / 2, 0]}>
+          {PHOTO_ALBUM_FRAMES.map((fr, idx) => (
+            <group key={fr.id} position={[(idx - 1.5) * 3.4, 0, 0]}>
+              <RoundedBox args={[2.7, 2.0, 0.16]} radius={0.08} castShadow>
+                <meshStandardMaterial color={fr.accentColor} />
+              </RoundedBox>
+              <mesh position={[0, 0, 0.09]}>
+                <planeGeometry args={[2.3, 1.6]} />
+                <meshStandardMaterial color="#251a4a" />
+              </mesh>
+              <Text
+                position={[0, 0.25, 0.11]}
+                fontSize={0.18}
+                maxWidth={2.0}
+                textAlign="center"
+                color="#ffd86b"
+                anchorX="center"
+              >
+                {fr.dateLabel}
+              </Text>
+              <Text
+                position={[0, -0.25, 0.11]}
+                fontSize={0.15}
+                maxWidth={2.0}
+                textAlign="center"
+                color="#fff8ef"
+                anchorX="center"
+              >
+                {fr.title}
+              </Text>
+            </group>
+          ))}
+        </group>
+      </group>
     </group>
   );
 }

@@ -660,6 +660,20 @@ export function LocalPlayer({
         nearestAction = onOpenPhotoSpot;
       }
 
+      // Open-Air Starlight Cinema & Photo Album
+      const cinemaDist = Math.hypot(
+        pos.x - FUNFAIR_SPOTS.cinemaSpot.x,
+        pos.z - FUNFAIR_SPOTS.cinemaSpot.z
+      );
+      if (cinemaDist < Math.min(bestDist, 4.2)) {
+        bestDist = cinemaDist;
+        nearestPrompt = { id: 'starlight-cinema', label: 'Open Starlight Cinema & Album 🎬' };
+        nearestAction = () => {
+          soundManager.play('memory');
+          store.setActiveModal({ type: 'cinema' });
+        };
+      }
+
       // Our Home Decorate Easel
       const homeDecorDist = Math.hypot(
         pos.x - HOME_SPOT.decorPanel.x,

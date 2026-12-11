@@ -88,8 +88,9 @@ export function CityMinimap() {
           <rect x={-3.3} y={-104.5} width={6.6} height={52} fill="#5e4bb0" />
           <circle cx={-7} cy={-64} r={3.6} fill="#6b56c2" />
           <circle cx={7} cy={-78} r={3.6} fill="#6b56c2" />
-          {/* Love Funfair */}
+          {/* Love Funfair & Starlight Cinema Terrace */}
           <rect x={-17.5} y={-140.5} width={35} height={37} rx={2} fill="#f2b8d8" opacity={0.88} />
+          <rect x={17.2} y={-135} width={16.6} height={24} rx={2} fill="#5e4bb0" opacity={0.9} />
           {/* Birthday Kingdom */}
           <rect x={-3.4} y={-153.5} width={6.8} height={14} fill="#ffe4f2" />
           <circle cx={0} cy={-172} r={19.2} fill="#dec2ff" opacity={0.9} />

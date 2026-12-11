@@ -131,6 +131,7 @@ export const FUNFAIR_SPOTS = {
   danceStage: { x: 0, y: 0.15, z: -120, radius: 4.0 },
   giftBox: { x: -6.5, y: 0, z: -131.5 } as PlayerPosition,
   photoSpot: { x: 6.5, y: 0, z: -131.5 } as PlayerPosition,
+  cinemaSpot: { x: 25.5, y: 0, z: -124.0 } as PlayerPosition,
 };
 
 export const CAKE_SPOT = {
@@ -218,6 +219,13 @@ export const BENCHES: BenchConfig[] = [
     rotationY: 0,
     seatY: 0.36,
   },
+  {
+    id: 'bench-cinema',
+    label: 'Starlight Cinema Couch',
+    position: { x: 25.5, y: 0, z: -120.5 },
+    rotationY: Math.PI,
+    seatY: 0.32,
+  },
 ];
 
 export const HOME_SPOT = {
@@ -293,6 +301,7 @@ export const CITY_LANDMARKS: CityLandmark[] = [
   { id: 'cloud', label: 'Cloud Sky Island 🎈', areaId: 'bridge', position: { x: -35.5, y: 14.0, z: -61.5 }, color: '#fff3ff' },
   { id: 'bridge', label: 'Starry Skyway', areaId: 'bridge', position: { x: 0, y: 0.5, z: -58.0 }, color: '#9b7ede' },
   { id: 'funfair', label: 'Love Funfair', areaId: 'funfair', position: { x: 0, y: 0, z: -116.0 }, color: '#ff8fb1' },
+  { id: 'cinema', label: 'Starlight Cinema 🎬', areaId: 'funfair', position: { x: 21.5, y: 0, z: -120.5 }, color: '#ffd86b' },
   { id: 'kingdom', label: 'Birthday Castle', areaId: 'kingdom', position: { x: 0, y: 0, z: -162.0 }, color: '#ffd86b' },
   { id: 'throne', label: 'Castle Throne Hall 👑', areaId: 'kingdom', position: { x: 0, y: 0, z: -180.5 }, color: '#ffd86b' },
 ];

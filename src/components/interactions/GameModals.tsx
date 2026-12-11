@@ -20,8 +20,9 @@ import {
   Users,
   X,
 } from 'lucide-react';
+import Image from 'next/image';
 import { useEffect, useRef, useState } from 'react';
-import { PHOTO_SPOT_CONTENT } from '@/config/memories';
+import { PHOTO_ALBUM_FRAMES, PHOTO_SPOT_CONTENT } from '@/config/memories';
 import { CITY_LANDMARKS, HOME_SPOT, SPAWN_POSITIONS } from '@/config/world';
 import { createDefaultAvatarStyle, createDefaultHome } from '@/firebase/rooms';
 import { soundManager } from '@/game/audio/soundManager';
@@ -89,6 +90,7 @@ export function GameModals({
   const [petNameDraft, setPetNameDraft] = useState<string | null>(null);
   const [wishInput, setWishInput] = useState('');
   const [lanternColor, setLanternColor] = useState('#ffd86b');
+  const [cinemaIndex, setCinemaIndex] = useState(0);
 
   const isOwnedModal =
     activeModal?.type === 'memory' ||
@@ -101,6 +103,7 @@ export function GameModals({
     activeModal?.type === 'wardrobe' ||
     activeModal?.type === 'arcade' ||
     activeModal?.type === 'lanterns' ||
+    activeModal?.type === 'cinema' ||
     activeModal?.type === 'cityMap';
 
   useEffect(() => {
@@ -1116,8 +1119,9 @@ export function GameModals({
                     <rect x={-3.3} y={-104.5} width={6.6} height={52} fill="#5e4bb0" />
                     <circle cx={-7} cy={-64} r={3.6} fill="#6b56c2" />
                     <circle cx={7} cy={-78} r={3.6} fill="#6b56c2" />
-                    {/* Love Funfair */}
+                    {/* Love Funfair & Starlight Cinema */}
                     <rect x={-17.5} y={-140.5} width={35} height={37} rx={2} fill="#f2b8d8" opacity={0.88} />
+                    <rect x={17.2} y={-135} width={16.6} height={24} rx={2} fill="#5e4bb0" opacity={0.9} />
                     {/* Birthday Kingdom */}
                     <rect x={-3.4} y={-153.5} width={6.8} height={14} fill="#ffe4f2" />
                     <circle cx={0} cy={-172} r={19.2} fill="#dec2ff" opacity={0.9} />
@@ -1352,6 +1356,89 @@ export function GameModals({
                       ))}
                     </div>
                   )}
+                </div>
+              </div>
+            );
+          })()}
+        </div>
+      )}
+
+      {activeModal?.type === 'cinema' && (
+        <div>
+          <div className="mb-3 flex items-center justify-between">
+            <h1 id={headingId} className="text-lg font-semibold flex items-center gap-2">
+              <Sparkles className="h-5 w-5 text-[#ffd86b]" />
+              Starlight Cinema &amp; Photo Album
+            </h1>
+            <button
+              type="button"
+              onClick={handleClose}
+              aria-label="Close cinema album"
+              className="flex h-8 w-8 items-center justify-center rounded-full bg-white/10 hover:bg-white/20"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+
+          {(() => {
+            const safeIdx = cinemaIndex % PHOTO_ALBUM_FRAMES.length;
+            const frame = PHOTO_ALBUM_FRAMES[safeIdx];
+            return (
+              <div className="space-y-4">
+                <div
+                  className="rounded-2xl border-2 bg-[#1a1135] p-5 text-center space-y-3 shadow-inner"
+                  style={{ borderColor: frame.accentColor }}
+                >
+                  <div className="text-[11px] uppercase tracking-widest font-bold text-[#ffd86b]">
+                    {frame.dateLabel} ({safeIdx + 1}/{PHOTO_ALBUM_FRAMES.length})
+                  </div>
+                  {frame.imageUrl ? (
+                    <Image
+                      src={frame.imageUrl}
+                      alt={frame.title}
+                      width={480}
+                      height={320}
+                      unoptimized
+                      className="mx-auto max-h-52 w-auto rounded-xl border border-white/25 object-cover"
+                    />
+                  ) : (
+                    <div className="mx-auto flex h-32 max-w-xs flex-col items-center justify-center rounded-xl border border-dashed border-white/25 bg-white/5 px-4">
+                      <Heart className="h-7 w-7 text-[#ff8fb1] mb-1.5" />
+                      <span className="text-xs font-semibold text-[#ffeaf4]">
+                        {frame.title}
+                      </span>
+                    </div>
+                  )}
+                  <h2 className="text-base font-bold text-[#fff8ef]">{frame.title}</h2>
+                  <p className="text-xs sm:text-sm text-[#ffeaf4]/85 leading-relaxed">
+                    {frame.caption}
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      soundManager.play('heart');
+                      showToast('Sharing warm caramel popcorn under the stars! 🍿', 'love');
+                    }}
+                    className="rounded-xl border border-[#ffb8d9]/40 bg-[#ffb8d9]/20 px-3.5 py-2 text-xs font-semibold text-[#ffb8d9] hover:bg-[#ffb8d9]/30"
+                  >
+                    Share Popcorn 🍿
+                  </button>
+
+                  <div className="flex gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        soundManager.play('click');
+                        setCinemaIndex((i) => (i + 1) % PHOTO_ALBUM_FRAMES.length);
+                      }}
+                      className="rounded-xl bg-[#ffd86b] px-4 py-2 text-xs font-bold text-[#291845]"
+                    >
+                      Next Memory ▶
+                    </button>
+                  </div>
                 </div>
               </div>
             );
