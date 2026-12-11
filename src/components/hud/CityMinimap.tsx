@@ -75,6 +75,11 @@ export function CityMinimap() {
           <circle cx={52.5} cy={7.5} r={1.8} fill="#ffd86b" />
           <rect x={21.5} y={-43} width={6} height={28.8} fill="#9685c9" />
           <rect x={12.2} y={-43.5} width={15.3} height={5.1} fill="#9685c9" />
+          {/* Whispering Pine Forest & Cloud Sky Island (West of Memory Garden) */}
+          <rect x={-44.5} y={-49} width={23} height={24} rx={2} fill="#9cd9aa" opacity={0.9} />
+          <rect x={-36.2} y={-37.2} width={7.4} height={6.4} fill="#b3835e" />
+          <rect x={-22.5} y={-40.5} width={8.5} height={7} fill="#a6d99a" />
+          <rect x={-44} y={-72} width={16} height={16} rx={3} fill="#fff5fd" opacity={0.45} stroke="#ffd86b" strokeDasharray="2 2" strokeWidth={0.8} />
           {/* Bridge & Memory Garden */}
           <rect x={-3.2} y={-22.5} width={6.4} height={9.5} fill="#e6cbb8" />
           <circle cx={0} cy={-36} r={15.2} fill="#9ed9b5" opacity={0.88} />

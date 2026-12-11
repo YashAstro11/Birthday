@@ -197,6 +197,20 @@ export const BENCHES: BenchConfig[] = [
     rotationY: 0,
     seatY: 0.3,
   },
+  {
+    id: 'bench-forest-swing',
+    label: 'Flower Forest Swing',
+    position: { x: -38.0, y: 0, z: -42.5 },
+    rotationY: 0.4,
+    seatY: 0.42,
+  },
+  {
+    id: 'bench-cloud-island',
+    label: 'Cloud Horizon Bench',
+    position: { x: -36.0, y: 14.0, z: -67.5 },
+    rotationY: 0,
+    seatY: 14.28,
+  },
 ];
 
 export const HOME_SPOT = {
@@ -215,6 +229,13 @@ export const BEACH_SPOTS = {
   bonfire: { x: -44.0, y: 0, z: 11.5 } as PlayerPosition,
   juiceCounter: { x: -43.5, y: 0, z: -7.6 } as PlayerPosition,
   lighthouse: { x: -72.0, y: 0, z: 3.5 } as PlayerPosition,
+};
+
+export const FOREST_SKY_SPOTS = {
+  balloonLaunch: { x: -26.5, y: 0, z: -44.5 } as PlayerPosition,
+  cloudReturn: { x: -30.5, y: 14.0, z: -60.0 } as PlayerPosition,
+  cloudSpawn: { x: -35.5, y: 14.0, z: -61.5 } as PlayerPosition,
+  cloudTelescope: { x: -40.5, y: 14.0, z: -66.5 } as PlayerPosition,
 };
 
 export const DOWNTOWN_SPOTS = {
@@ -261,6 +282,8 @@ export const CITY_LANDMARKS: CityLandmark[] = [
   { id: 'downtown', label: 'Downtown Sky Tower', areaId: 'welcome', position: { x: 20.5, y: 0, z: 2.0 }, color: '#ffd86b' },
   { id: 'cafe', label: 'Moonlight Date Café', areaId: 'welcome', position: { x: 48.0, y: 0, z: 0 }, color: '#ff9fc7' },
   { id: 'garden', label: 'Memory Park', areaId: 'garden', position: { x: 0, y: 0, z: -29.0 }, color: '#b8f2e6' },
+  { id: 'forest', label: 'Whispering Forest', areaId: 'garden', position: { x: -29.0, y: 0, z: -37.0 }, color: '#87d9a7' },
+  { id: 'cloud', label: 'Cloud Sky Island 🎈', areaId: 'bridge', position: { x: -35.5, y: 14.0, z: -61.5 }, color: '#fff3ff' },
   { id: 'bridge', label: 'Starry Skyway', areaId: 'bridge', position: { x: 0, y: 0.5, z: -58.0 }, color: '#9b7ede' },
   { id: 'funfair', label: 'Love Funfair', areaId: 'funfair', position: { x: 0, y: 0, z: -116.0 }, color: '#ff8fb1' },
   { id: 'kingdom', label: 'Birthday Castle', areaId: 'kingdom', position: { x: 0, y: 0, z: -162.0 }, color: '#ffd86b' },

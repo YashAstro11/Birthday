@@ -62,6 +62,12 @@ const SURFACES: WalkableSurface[] = [
   { type: 'box', minX: -3.2, maxX: 3.2, minZ: -22.5, maxZ: -13.0, y: 0, layer: 'surface' },
   // Area 2: Memory Garden
   { type: 'circle', cx: 0, cz: -36, radius: 15.2, y: 0, layer: 'surface' },
+  // Mossy Trail Bridge West of Memory Garden -> Whispering Pine Forest
+  { type: 'box', minX: -22.5, maxX: -14.0, minZ: -40.5, maxZ: -33.5, y: 0, layer: 'surface' },
+  // Whispering Pine Forest Terrace (West of Memory Garden)
+  { type: 'box', minX: -44.5, maxX: -21.5, minZ: -49.0, maxZ: -25.0, y: 0, layer: 'surface' },
+  // Cloud Stargazing Island Floating High in the Sky (y = 14.0)
+  { type: 'box', minX: -44.0, maxX: -28.0, minZ: -72.0, maxZ: -56.0, y: 14.0, layer: 'rooftop' },
   // Ramp/Entrance Garden -> Starry Bridge
   { type: 'box', minX: -3.2, maxX: 3.2, minZ: -54.0, maxZ: -49.0, y: 0.25, layer: 'surface' },
   // Area 3: Starry Bridge main walkway
@@ -218,6 +224,13 @@ const WALL_BOXES: WallBox[] = [
   { minX: 53.4, maxX: 56.0, minZ: -4.2, maxZ: -3.7, layer: 'surface' }, // South-East jamb
   { minX: 51.0, maxX: 55.0, minZ: -9.2, maxZ: -8.3, layer: 'surface' }, // Espresso Bar Counter inside
 
+  // --- Whispering Forest Treehouse Cabin (-32.5, -34.0), size 7.0 x 6.4, doorway East (+X) z:-35.2..-32.8 ---
+  { minX: -36.2, maxX: -35.7, minZ: -37.2, maxZ: -30.8, layer: 'surface' }, // West wall
+  { minX: -36.2, maxX: -28.8, minZ: -37.2, maxZ: -36.7, layer: 'surface' }, // North wall
+  { minX: -36.2, maxX: -28.8, minZ: -31.3, maxZ: -30.8, layer: 'surface' }, // South wall
+  { minX: -29.3, maxX: -28.8, minZ: -37.2, maxZ: -35.2, layer: 'surface' }, // East-North jamb
+  { minX: -29.3, maxX: -28.8, minZ: -32.8, maxZ: -30.8, layer: 'surface' }, // East-South jamb
+
   // --- Sunset Beach Juice Shack (-43.5, -7.5), size 6.0 x 5.0, door South (+Z) x:-44.8..-42.2 ---
   { minX: -46.7, maxX: -46.2, minZ: -10.1, maxZ: -4.9, layer: 'surface' }, // West wall
   { minX: -40.8, maxX: -40.3, minZ: -10.1, maxZ: -4.9, layer: 'surface' }, // East wall
@@ -254,6 +267,7 @@ export const BUILDING_ZONES: BuildingZone[] = [
   { id: 'funfair-starlight', minX: 3.3, maxX: 8.3, minZ: -112.8, maxZ: -108.2 },
   { id: 'beach-shack', minX: -46.7, maxX: -40.3, minZ: -10.1, maxZ: -4.9 },
   { id: 'downtown-cafe', minX: 48.0, maxX: 56.0, minZ: -10.3, maxZ: -3.7 },
+  { id: 'forest-treehouse', minX: -36.2, maxX: -28.8, minZ: -37.2, maxZ: -30.8 },
 ];
 
 export function getInsideBuildingId(x: number, y: number, z: number): string | null {

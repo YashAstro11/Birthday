@@ -21,6 +21,7 @@ import { StarryBridge } from '@/game/world/StarryBridge';
 import { SunsetBeach } from '@/game/world/SunsetBeach';
 import { UndergroundRooms } from '@/game/world/UndergroundRooms';
 import { WelcomeIsland } from '@/game/world/WelcomeIsland';
+import { WhisperingForestAndSky } from '@/game/world/WhisperingForestAndSky';
 import { useGameStore } from '@/store/gameStore';
 import {
   AnimationState,
@@ -145,6 +146,7 @@ export function GameWorld({
       <DowntownCity />
       <DowntownEastMarket />
       <MemoryGarden onSelectMemory={handleSelectMemory} />
+      <WhisperingForestAndSky />
       <UndergroundRooms />
       <StarryBridge />
       <LoveFunfair

@@ -9,6 +9,7 @@ import {
   BENCHES,
   CAKE_SPOT,
   DOWNTOWN_SPOTS,
+  FOREST_SKY_SPOTS,
   FUNFAIR_SPOTS,
   HEART_COLLECTIBLES,
   HOME_SPOT,
@@ -706,6 +707,60 @@ export function LocalPlayer({
             DOWNTOWN_SPOTS.skyTowerLobby.z
           );
           velYRef.current = 0;
+        };
+      }
+
+      // Hot Air Balloon Launch Pad (Whispering Forest <-> Cloud Sky Island y=14)
+      const balloonUpDist = Math.hypot(
+        pos.x - FOREST_SKY_SPOTS.balloonLaunch.x,
+        pos.z - FOREST_SKY_SPOTS.balloonLaunch.z
+      );
+      if (!onScooter && pos.y < 3 && balloonUpDist < 2.6) {
+        nearestPrompt = { id: 'balloon-up', label: 'Float to Cloud Sky Island 🎈' };
+        nearestAction = () => {
+          soundManager.play('collect');
+          pos.set(
+            FOREST_SKY_SPOTS.cloudSpawn.x,
+            FOREST_SKY_SPOTS.cloudSpawn.y,
+            FOREST_SKY_SPOTS.cloudSpawn.z
+          );
+          velYRef.current = 0;
+          addFloatingEffect('sparkle', { ...FOREST_SKY_SPOTS.cloudSpawn });
+          showToast('Welcome to Cloud Stargazing Island above the city!', 'magic');
+        };
+      }
+
+      const balloonDownDist = Math.hypot(
+        pos.x - FOREST_SKY_SPOTS.cloudReturn.x,
+        pos.z - FOREST_SKY_SPOTS.cloudReturn.z
+      );
+      if (pos.y > 10 && balloonDownDist < 2.6) {
+        nearestPrompt = { id: 'balloon-down', label: 'Float Down to Forest 🎈' };
+        nearestAction = () => {
+          soundManager.play('click');
+          pos.set(
+            FOREST_SKY_SPOTS.balloonLaunch.x,
+            0,
+            FOREST_SKY_SPOTS.balloonLaunch.z
+          );
+          velYRef.current = 0;
+        };
+      }
+
+      const telescopeDist = Math.hypot(
+        pos.x - FOREST_SKY_SPOTS.cloudTelescope.x,
+        pos.z - FOREST_SKY_SPOTS.cloudTelescope.z
+      );
+      if (pos.y > 10 && telescopeDist < 2.5) {
+        nearestPrompt = { id: 'cloud-telescope', label: 'Gaze Through Telescope 🔭' };
+        nearestAction = () => {
+          soundManager.play('memory');
+          addFloatingEffect('star', {
+            x: FOREST_SKY_SPOTS.cloudTelescope.x,
+            y: 15.5,
+            z: FOREST_SKY_SPOTS.cloudTelescope.z,
+          });
+          showToast('Looking over the whole Mukku World together from the clouds!', 'love');
         };
       }
 
