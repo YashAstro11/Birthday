@@ -176,6 +176,20 @@ export const BENCHES: BenchConfig[] = [
     rotationY: Math.PI / 2,
     seatY: 0.34,
   },
+  {
+    id: 'bench-beach-bonfire',
+    label: 'Bonfire Beach Log',
+    position: { x: -41.5, y: 0, z: 11.5 },
+    rotationY: -Math.PI / 2,
+    seatY: 0.28,
+  },
+  {
+    id: 'bench-pier-sunset',
+    label: 'Ocean Pier Sunset Bench',
+    position: { x: -67.2, y: 0, z: 3.5 },
+    rotationY: -Math.PI / 2,
+    seatY: 0.28,
+  },
 ];
 
 export const HOME_SPOT = {
@@ -188,6 +202,13 @@ export const HOME_SPOT = {
 export const SCOOTER_DEFAULT_POS: PlayerPosition = { x: -13.5, y: 0, z: 7.5 };
 
 export const LANTERN_DOCK_SPOT: PlayerPosition = { x: -4.2, y: 0, z: -31.0 };
+
+export const BEACH_SPOTS = {
+  center: { x: -45.0, y: 0, z: 3.5 } as PlayerPosition,
+  bonfire: { x: -44.0, y: 0, z: 11.5 } as PlayerPosition,
+  juiceCounter: { x: -43.5, y: 0, z: -7.6 } as PlayerPosition,
+  lighthouse: { x: -72.0, y: 0, z: 3.5 } as PlayerPosition,
+};
 
 export const DOWNTOWN_SPOTS = {
   skyTowerLobby: { x: 26.0, y: 0, z: -6.0 } as PlayerPosition,
@@ -225,6 +246,7 @@ export interface CityLandmark {
 }
 
 export const CITY_LANDMARKS: CityLandmark[] = [
+  { id: 'beach', label: 'Sunset Beach & Pier', areaId: 'welcome', position: { x: -45.0, y: 0, z: 3.5 }, color: '#ffc896' },
   { id: 'home', label: 'Our Home ♥', areaId: 'welcome', position: { x: -17.0, y: 0, z: 4.5 }, color: '#ffb8d9' },
   { id: 'welcome', label: 'Welcome Plaza', areaId: 'welcome', position: { x: 0, y: 0, z: 5.5 }, color: '#a9dcff' },
   { id: 'downtown', label: 'Downtown Sky Tower', areaId: 'welcome', position: { x: 20.5, y: 0, z: 2.0 }, color: '#ffd86b' },

@@ -1056,8 +1056,13 @@ export function GameModals({
             return (
               <div className="space-y-3">
                 <div className="rounded-2xl border border-white/20 bg-[#181030] p-2 overflow-hidden">
-                  <svg viewBox="-46 -198 94 220" className="w-full h-56 sm:h-64">
+                  <svg viewBox="-82 -198 130 222" className="w-full h-56 sm:h-64">
                     {/* Districts */}
+                    <rect x={-74.2} y={1.2} width={19.2} height={4.6} rx={0.8} fill="#c9956b" />
+                    <circle cx={-72} cy={3.5} r={2} fill="#ff8fb1" />
+                    <rect x={-56.2} y={-14.2} width={23} height={34.4} rx={2} fill="#ffe4b5" opacity={0.9} />
+                    <rect x={-46.7} y={-10.1} width={6.4} height={5.2} fill="#ffcf87" />
+                    <rect x={-34.2} y={1.8} width={4.7} height={5.6} fill="#d8a87e" />
                     <rect x={-30.5} y={-2} width={17.7} height={13.5} rx={2} fill="#88c9a1" opacity={0.85} />
                     <rect x={-27.7} y={0.3} width={9.4} height={8.4} rx={1} fill="#ffb8d9" />
                     <circle cx={0} cy={0} r={15.2} fill="#9ed9b5" opacity={0.85} />

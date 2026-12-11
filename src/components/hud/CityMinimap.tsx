@@ -50,6 +50,12 @@ export function CityMinimap() {
           viewBox={`${playerPos.x - 32} ${playerPos.z - 32} 64 64`}
           className="h-full w-full"
         >
+          {/* Sunset Beach & Ocean Pier (West) */}
+          <rect x={-74.2} y={1.2} width={19.2} height={4.6} rx={0.8} fill="#c9956b" />
+          <circle cx={-72} cy={3.5} r={1.8} fill="#ff8fb1" />
+          <rect x={-56.2} y={-14.2} width={23} height={34.4} rx={2} fill="#ffe4b5" opacity={0.9} />
+          <rect x={-46.7} y={-10.1} width={6.4} height={5.2} fill="#ffcf87" />
+          <rect x={-34.2} y={1.8} width={4.7} height={5.6} fill="#d8a87e" />
           {/* Our Home Terrace */}
           <rect x={-30.5} y={-2} width={17.7} height={13.5} rx={1.5} fill="#88c9a1" opacity={0.85} />
           <rect x={-27.7} y={0.3} width={9.4} height={8.4} rx={0.8} fill="#ffb8d9" />

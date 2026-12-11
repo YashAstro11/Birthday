@@ -17,6 +17,7 @@ import { MemoryGarden } from '@/game/world/MemoryGarden';
 import { OurHome } from '@/game/world/OurHome';
 import { PastelScooter } from '@/game/world/PastelScooter';
 import { StarryBridge } from '@/game/world/StarryBridge';
+import { SunsetBeach } from '@/game/world/SunsetBeach';
 import { UndergroundRooms } from '@/game/world/UndergroundRooms';
 import { WelcomeIsland } from '@/game/world/WelcomeIsland';
 import { useGameStore } from '@/store/gameStore';
@@ -139,6 +140,7 @@ export function GameWorld({
 
       <WelcomeIsland />
       <OurHome onOpenDecorate={handleOpenDecorateHome} />
+      <SunsetBeach />
       <DowntownCity />
       <MemoryGarden onSelectMemory={handleSelectMemory} />
       <UndergroundRooms />

@@ -43,6 +43,12 @@ const SURFACES: WalkableSurface[] = [
   { type: 'circle', cx: 0, cz: 0, radius: 15.2, y: 0, layer: 'surface' },
   // Home Terrace (West of Welcome Island for Yash & Mukku's Home)
   { type: 'box', minX: -30.5, maxX: -12.8, minZ: -2.0, maxZ: 11.5, y: 0, layer: 'surface' },
+  // Coastal Boardwalk connecting Our Home Terrace -> Sunset Beach
+  { type: 'box', minX: -34.2, maxX: -29.5, minZ: 1.8, maxZ: 7.4, y: 0, layer: 'surface' },
+  // Sunset Beach Sand Cove (West Expansion)
+  { type: 'box', minX: -56.2, maxX: -33.2, minZ: -14.2, maxZ: 20.2, y: 0, layer: 'surface' },
+  // Sunset Ocean Pier extending West over pastel water
+  { type: 'box', minX: -74.2, maxX: -55.0, minZ: 1.2, maxZ: 5.8, y: 0, layer: 'surface' },
   // Downtown East District (Tall City Towers, Skyscraper & Fountain Plaza)
   { type: 'box', minX: 12.8, maxX: 42.5, minZ: -15.0, maxZ: 16.0, y: 0, layer: 'surface' },
   // Sky Tower Rooftop Observatory Deck (y = 7.5)
@@ -124,6 +130,9 @@ const SOLID_OBSTACLES: ObstacleCircle[] = [
   { cx: 0, cz: -170, radius: 2.3, layer: 'surface' },
   // Downtown Fountain
   { cx: 23.5, cz: 7.5, radius: 2.3, layer: 'surface' },
+  // Sunset Beach Bonfire & Pier Lighthouse
+  { cx: -44.0, cz: 11.5, radius: 1.15, layer: 'surface' },
+  { cx: -72.0, cz: 3.5, radius: 1.7, layer: 'surface' },
   // Underground crystal pillars (great to peek/hide behind!)
   { cx: 5.5, cz: 11.8, radius: 0.75, layer: 'underground' },
   { cx: -5.5, cz: -40.2, radius: 0.85, layer: 'underground' },
@@ -194,6 +203,14 @@ const WALL_BOXES: WallBox[] = [
   { minX: 33.4, maxX: 40.4, minZ: -12.2, maxZ: -3.8, layer: 'surface' },
   { minX: 33.4, maxX: 40.4, minZ: 3.2, maxZ: 12.2, layer: 'surface' },
 
+  // --- Sunset Beach Juice Shack (-43.5, -7.5), size 6.0 x 5.0, door South (+Z) x:-44.8..-42.2 ---
+  { minX: -46.7, maxX: -46.2, minZ: -10.1, maxZ: -4.9, layer: 'surface' }, // West wall
+  { minX: -40.8, maxX: -40.3, minZ: -10.1, maxZ: -4.9, layer: 'surface' }, // East wall
+  { minX: -46.7, maxX: -40.3, minZ: -10.1, maxZ: -9.6, layer: 'surface' }, // Back North wall
+  { minX: -46.7, maxX: -44.8, minZ: -5.4, maxZ: -4.9, layer: 'surface' }, // South-West jamb
+  { minX: -42.2, maxX: -40.3, minZ: -5.4, maxZ: -4.9, layer: 'surface' }, // South-East jamb
+  { minX: -45.2, maxX: -41.8, minZ: -8.6, maxZ: -7.7, layer: 'surface' }, // Juice bar counter inside
+
   // --- Surface Stairwell Side Guards (prevent falling through grass sideways) ---
   { minX: 5.0, maxX: 5.45, minZ: 4.3, maxZ: 10.6, layer: 'stairGuard' },
   { minX: 7.55, maxX: 8.0, minZ: 4.3, maxZ: 10.6, layer: 'stairGuard' },
@@ -220,6 +237,7 @@ export const BUILDING_ZONES: BuildingZone[] = [
   { id: 'garden-greenhouse', minX: 7.7, maxX: 12.8, minZ: -38.5, maxZ: -33.5 },
   { id: 'funfair-candy', minX: -8.3, maxX: -3.3, minZ: -112.8, maxZ: -108.2 },
   { id: 'funfair-starlight', minX: 3.3, maxX: 8.3, minZ: -112.8, maxZ: -108.2 },
+  { id: 'beach-shack', minX: -46.7, maxX: -40.3, minZ: -10.1, maxZ: -4.9 },
 ];
 
 export function getInsideBuildingId(x: number, y: number, z: number): string | null {

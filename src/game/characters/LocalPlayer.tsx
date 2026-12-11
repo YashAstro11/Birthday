@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { MEMORY_STONES } from '@/config/memories';
 import {
+  BEACH_SPOTS,
   BENCHES,
   CAKE_SPOT,
   DOWNTOWN_SPOTS,
@@ -765,6 +766,43 @@ export function LocalPlayer({
         nearestAction = () => {
           soundManager.play('click');
           setActiveModal({ type: 'lanterns' });
+        };
+      }
+
+      // Sunset Beach Juice Bar & Bonfire
+      const juiceDist = Math.hypot(
+        pos.x - BEACH_SPOTS.juiceCounter.x,
+        pos.z - (BEACH_SPOTS.juiceCounter.z + 1.2)
+      );
+      if (juiceDist < Math.min(bestDist, 2.5)) {
+        bestDist = juiceDist;
+        nearestPrompt = { id: 'beach-drink', label: 'Sip Sunset Mocktail 🍹' };
+        nearestAction = () => {
+          soundManager.play('heart');
+          addFloatingEffect('heart', {
+            x: BEACH_SPOTS.juiceCounter.x,
+            y: 1.4,
+            z: BEACH_SPOTS.juiceCounter.z + 1.0,
+          });
+          showToast('Cheers! Sharing a chilled mango sunset drink!', 'love');
+        };
+      }
+
+      const bonfireDist = Math.hypot(
+        pos.x - BEACH_SPOTS.bonfire.x,
+        pos.z - BEACH_SPOTS.bonfire.z
+      );
+      if (bonfireDist < Math.min(bestDist, 2.7)) {
+        bestDist = bonfireDist;
+        nearestPrompt = { id: 'beach-bonfire', label: 'Warm Up by Bonfire 🔥' };
+        nearestAction = () => {
+          soundManager.play('collect');
+          addFloatingEffect('sparkle', {
+            x: BEACH_SPOTS.bonfire.x,
+            y: 1.1,
+            z: BEACH_SPOTS.bonfire.z,
+          });
+          showToast('Cozy sunset bonfire vibes with your favorite person!', 'love');
         };
       }
 
