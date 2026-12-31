@@ -35,6 +35,7 @@ import {
   AvatarHeadwearStyle,
   AvatarOutfitStyle,
   AvatarStyleConfig,
+  BucketListItemData,
   GamesSyncData,
   HomeDecorItems,
   HomePetType,
@@ -44,6 +45,7 @@ import {
   WeatherMode,
 } from '@/types/multiplayer';
 import { ArcadeGamesModal } from './ArcadeGamesModal';
+import { NewYear2027Modal } from './NewYear2027Modal';
 
 export function GameModals({
   onStartHideAndSeek,
@@ -53,6 +55,8 @@ export function GameModals({
   onUpdateGame,
   onSetWeather,
   onLaunchLantern,
+  onToggleNewYearFireworks,
+  onUpdateBucketList,
 }: {
   onStartHideAndSeek?: (seeker: PlayerRole, hider: PlayerRole, round: number) => void;
   onUpdateHome?: (home: HomeSyncData) => Promise<void>;
@@ -69,6 +73,8 @@ export function GameModals({
     x: number,
     z: number
   ) => Promise<void>;
+  onToggleNewYearFireworks?: (active: boolean) => Promise<void>;
+  onUpdateBucketList?: (bucketList: Record<string, BucketListItemData>) => Promise<void>;
 }) {
   const activeModal = useGameStore((s) => s.activeModal);
   const setActiveModal = useGameStore((s) => s.setActiveModal);
@@ -104,6 +110,7 @@ export function GameModals({
     activeModal?.type === 'arcade' ||
     activeModal?.type === 'lanterns' ||
     activeModal?.type === 'cinema' ||
+    activeModal?.type === 'newYear' ||
     activeModal?.type === 'cityMap';
 
   useEffect(() => {
@@ -1444,6 +1451,15 @@ export function GameModals({
             );
           })()}
         </div>
+      )}
+
+      {activeModal?.type === 'newYear' && (
+        <NewYear2027Modal
+          headingId={headingId}
+          onClose={handleClose}
+          onToggleFireworks={onToggleNewYearFireworks}
+          onUpdateBucketList={onUpdateBucketList}
+        />
       )}
     </dialog>
   );

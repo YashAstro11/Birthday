@@ -102,6 +102,8 @@ export function GameClient() {
     updateGameAction,
     setWeatherAction,
     launchLanternAction,
+    toggleNewYearFireworksAction,
+    updateBucketListAction,
     sendChatAction,
     addLoveNoteAction,
     boardScooterAction,
@@ -199,6 +201,8 @@ export function GameClient() {
             onUpdateGame={updateGameAction}
             onSetWeather={setWeatherAction}
             onLaunchLantern={launchLanternAction}
+            onToggleNewYearFireworks={toggleNewYearFireworksAction}
+            onUpdateBucketList={updateBucketListAction}
           />
           <HideAndSeekOverlay
             onAdvanceToSeeking={advanceToSeekingAction}

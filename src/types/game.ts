@@ -73,6 +73,7 @@ export type ActiveModal =
   | { type: 'arcade' }
   | { type: 'lanterns' }
   | { type: 'cinema' }
+  | { type: 'newYear' }
   | { type: 'cityMap' }
   | null;
 

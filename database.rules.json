@@ -237,6 +237,20 @@
               ".validate": "newData.hasChildren(['from', 'wish', 'color', 'x', 'z', 'createdAt']) && (newData.child('from').val() === 'yash' || newData.child('from').val() === 'mukku') && newData.child('wish').isString() && newData.child('wish').val().length > 0 && newData.child('wish').val().length <= 120 && newData.child('color').isString() && newData.child('x').isNumber() && newData.child('z').isNumber() && newData.child('createdAt').isNumber()"
             }
           }
+        },
+        "newYear": {
+          ".write": "auth != null && (!data.exists() || root.child('rooms/' + $roomId + '/players/yash/uid').val() === auth.uid || root.child('rooms/' + $roomId + '/players/mukku/uid').val() === auth.uid)",
+          "fireworksActive": {
+            ".validate": "newData.isBoolean()"
+          },
+          "fireworksTriggeredAt": {
+            ".validate": "newData.val() === null || newData.isNumber()"
+          },
+          "bucketList": {
+            "$goalId": {
+              ".validate": "newData.hasChildren(['text', 'done', 'addedBy', 'createdAt']) && newData.child('text').isString() && newData.child('text').val().length > 0 && newData.child('text').val().length <= 140 && newData.child('done').isBoolean() && (newData.child('addedBy').val() === 'yash' || newData.child('addedBy').val() === 'mukku') && newData.child('createdAt').isNumber()"
+            }
+          }
         }
       }
     }

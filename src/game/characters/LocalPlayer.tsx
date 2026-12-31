@@ -14,6 +14,7 @@ import {
   HEART_COLLECTIBLES,
   HOME_SPOT,
   LANTERN_DOCK_SPOT,
+  NEW_YEAR_ARCH_SPOT,
   RIDES_CONFIG,
   SCOOTER_DEFAULT_POS,
   SPAWN_POSITIONS,
@@ -625,6 +626,20 @@ export function LocalPlayer({
         nearestAction = () => {
           soundManager.play('click');
           showToast(WELCOME_SIGN.text, 'magic');
+        };
+      }
+
+      // 2027 New Year Celebration Arch
+      const nyArchDist = Math.hypot(
+        pos.x - NEW_YEAR_ARCH_SPOT.x,
+        pos.z - NEW_YEAR_ARCH_SPOT.z
+      );
+      if (nyArchDist < bestDist) {
+        bestDist = nyArchDist;
+        nearestPrompt = { id: 'new-year-2027', label: 'Open 2027 New Year Surprise 🎆' };
+        nearestAction = () => {
+          soundManager.play('collect');
+          store.setActiveModal({ type: 'newYear' });
         };
       }
 

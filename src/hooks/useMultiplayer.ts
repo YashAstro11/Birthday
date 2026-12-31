@@ -28,9 +28,11 @@ import {
   startCakeCountdown,
   startHideAndSeek,
   subscribeToRoom,
+  toggleNewYearFireworks,
   triggerBirthdayFinale,
   updateArcadeGame,
   updateHomeDecor,
+  updateNewYearBucketList,
   updatePlayerStyle,
   updatePlayerTransform,
   updateScooterTransform,
@@ -49,6 +51,7 @@ import {
 } from '@/types/game';
 import {
   AvatarStyleConfig,
+  BucketListItemData,
   GamesSyncData,
   HomeSyncData,
   WeatherMode,
@@ -78,6 +81,7 @@ export function useMultiplayer(roomId: string | null, role: PlayerRole | null) {
   const seenEmoteTsRef = useRef<number>(0);
   const seenHugTsRef = useRef<number>(0);
   const seenEventRef = useRef<string>('none');
+  const seenNewYearFwRef = useRef<boolean>(false);
 
   useEffect(() => {
     joinedAtRef.current = Date.now();
@@ -244,6 +248,15 @@ export function useMultiplayer(roomId: string | null, role: PlayerRole | null) {
         showToast('The Birthday Gift Box was opened!', 'magic');
         soundManager.play('collect');
       }
+    }
+
+    const nyFwActive = Boolean(room.newYear?.fireworksActive);
+    if (nyFwActive && !seenNewYearFwRef.current) {
+      seenNewYearFwRef.current = true;
+      soundManager.play('firework');
+      showToast('Happy New Year 2027! Fireworks lit up the sky! 🎆', 'love');
+    } else if (!nyFwActive) {
+      seenNewYearFwRef.current = false;
     }
   }, [
     room,
@@ -631,6 +644,33 @@ export function useMultiplayer(roomId: string | null, role: PlayerRole | null) {
     [roomId, role]
   );
 
+  const toggleNewYearFireworksAction = useCallback(
+    async (active: boolean) => {
+      if (!roomId) return;
+      if (active) soundManager.play('firework');
+      else soundManager.play('click');
+      if (useGameStore.getState().demoMode) {
+        useGameStore.getState().demoToggleNewYearFireworks(active);
+        return;
+      }
+      await toggleNewYearFireworks(roomId, active);
+    },
+    [roomId]
+  );
+
+  const updateBucketListAction = useCallback(
+    async (bucketList: Record<string, BucketListItemData>) => {
+      if (!roomId) return;
+      soundManager.play('heart');
+      if (useGameStore.getState().demoMode) {
+        useGameStore.getState().demoUpdateBucketList(bucketList);
+        return;
+      }
+      await updateNewYearBucketList(roomId, bucketList);
+    },
+    [roomId]
+  );
+
   return {
     syncLocalTransform,
     triggerEmote,
@@ -652,6 +692,8 @@ export function useMultiplayer(roomId: string | null, role: PlayerRole | null) {
     updateGameAction,
     setWeatherAction,
     launchLanternAction,
+    toggleNewYearFireworksAction,
+    updateBucketListAction,
     sendChatAction,
     addLoveNoteAction,
     boardScooterAction,

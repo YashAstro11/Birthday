@@ -9,6 +9,7 @@ import {
   LogOut,
   Moon,
   Paintbrush,
+  PartyPopper,
   Settings,
   Share2,
   Shirt,
@@ -144,6 +145,17 @@ export function GameHUD({ onExitWorld }: { onExitWorld: () => void }) {
             className="flex h-8 w-8 items-center justify-center rounded-full border border-[#ffb8d9]/45 bg-[#ffb8d9]/25 text-[#ffb8d9] transition hover:bg-[#ffb8d9]/40"
           >
             <Gamepad2 className="h-3.5 w-3.5" />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveModal({ type: 'newYear' })}
+            title="New Year 2027 Surprise & Fireworks"
+            aria-label="Open New Year 2027 Surprise"
+            className="flex h-8 items-center gap-1 rounded-full border border-[#ffd86b]/60 bg-gradient-to-r from-[#ffd86b]/30 to-[#ff8fb1]/30 px-2.5 text-[11px] font-bold text-[#ffd86b] transition hover:brightness-110"
+          >
+            <PartyPopper className="h-3.5 w-3.5" />
+            <span>2027</span>
           </button>
 
           {insideBuildingId === 'our-home' && (

@@ -3,6 +3,7 @@ import {
   createDefaultAtmosphere,
   createDefaultAvatarStyle,
   createDefaultHome,
+  createDefaultNewYear,
   createDefaultScooter,
   createDefaultWorld,
 } from '@/firebase/rooms';
@@ -18,6 +19,7 @@ import {
 } from '@/types/game';
 import {
   AvatarStyleConfig,
+  BucketListItemData,
   GamesSyncData,
   HomeSyncData,
   Room,
@@ -115,6 +117,8 @@ interface GameStoreState {
     x: number,
     z: number
   ) => void;
+  demoToggleNewYearFireworks: (active: boolean) => void;
+  demoUpdateBucketList: (bucketList: Record<string, BucketListItemData>) => void;
   demoSendChat: (role: PlayerRole, text: string) => void;
   demoAddLoveNote: (from: PlayerRole, text: string) => void;
   demoBoardScooter: (role: PlayerRole, seat: 'driver' | 'passenger') => 'driver' | 'passenger' | null;
@@ -183,6 +187,7 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
             home: createDefaultHome(),
             scooter: createDefaultScooter(),
             atmosphere: createDefaultAtmosphere(),
+            newYear: createDefaultNewYear(),
           }
         : get().room,
     }),
@@ -616,6 +621,37 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
               createdAt: Date.now(),
             },
           },
+        },
+      },
+    });
+  },
+
+  demoToggleNewYearFireworks: (active) => {
+    const room = get().room;
+    if (!room) return;
+    const base = room.newYear ?? createDefaultNewYear();
+    set({
+      room: {
+        ...room,
+        newYear: {
+          ...base,
+          fireworksActive: active,
+          fireworksTriggeredAt: active ? Date.now() : null,
+        },
+      },
+    });
+  },
+
+  demoUpdateBucketList: (bucketList) => {
+    const room = get().room;
+    if (!room) return;
+    const base = room.newYear ?? createDefaultNewYear();
+    set({
+      room: {
+        ...room,
+        newYear: {
+          ...base,
+          bucketList,
         },
       },
     });

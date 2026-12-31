@@ -15,6 +15,7 @@ import { DowntownEastMarket } from '@/game/world/DowntownEastMarket';
 import { EnvironmentEffects } from '@/game/world/EnvironmentEffects';
 import { LoveFunfair } from '@/game/world/LoveFunfair';
 import { MemoryGarden } from '@/game/world/MemoryGarden';
+import { NewYear2027 } from '@/game/world/NewYear2027';
 import { OurHome } from '@/game/world/OurHome';
 import { PastelScooter } from '@/game/world/PastelScooter';
 import { RealisticFoliage } from '@/game/world/RealisticFoliage';
@@ -156,6 +157,7 @@ export function GameWorld({
         onOpenPhotoSpot={handleOpenPhotoSpot}
       />
       <BirthdayKingdom />
+      <NewYear2027 />
       <PastelScooter
         scooter={room?.scooter}
         localRole={role}

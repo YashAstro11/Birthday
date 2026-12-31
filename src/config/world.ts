@@ -239,6 +239,8 @@ export const SCOOTER_DEFAULT_POS: PlayerPosition = { x: -13.5, y: 0, z: 7.5 };
 
 export const LANTERN_DOCK_SPOT: PlayerPosition = { x: -4.2, y: 0, z: -31.0 };
 
+export const NEW_YEAR_ARCH_SPOT: PlayerPosition = { x: 0, y: 0, z: 10.8 };
+
 export const BEACH_SPOTS = {
   center: { x: -45.0, y: 0, z: 3.5 } as PlayerPosition,
   bonfire: { x: -44.0, y: 0, z: 11.5 } as PlayerPosition,

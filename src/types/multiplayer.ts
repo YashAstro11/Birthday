@@ -221,6 +221,19 @@ export interface AtmosphereSyncData {
   lanterns?: Record<string, SkyLanternData> | null;
 }
 
+export interface BucketListItemData {
+  text: string;
+  done: boolean;
+  addedBy: PlayerRole;
+  createdAt: number;
+}
+
+export interface NewYearSyncData {
+  fireworksActive: boolean;
+  fireworksTriggeredAt?: number | null;
+  bucketList?: Record<string, BucketListItemData> | null;
+}
+
 export interface Room {
   roomId: string;
   createdAt: number;
@@ -233,4 +246,5 @@ export interface Room {
   scooter?: ScooterSyncData | null;
   games?: GamesSyncData | null;
   atmosphere?: AtmosphereSyncData | null;
+  newYear?: NewYearSyncData | null;
 }

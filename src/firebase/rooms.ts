@@ -7,6 +7,7 @@ import {
   set,
   update,
 } from 'firebase/database';
+import { DEFAULT_BUCKET_LIST } from '@/config/newYear';
 import { SCOOTER_DEFAULT_POS, SPAWN_POSITIONS } from '@/config/world';
 import {
   AnimationState,
@@ -20,10 +21,12 @@ import {
 import {
   AtmosphereSyncData,
   AvatarStyleConfig,
+  BucketListItemData,
   GamesSyncData,
   HideAndSeekState,
   HomeSyncData,
   HugRequestData,
+  NewYearSyncData,
   PlayerSyncData,
   Room,
   ScooterSyncData,
@@ -123,6 +126,14 @@ export function createDefaultAtmosphere(): AtmosphereSyncData {
   };
 }
 
+export function createDefaultNewYear(): NewYearSyncData {
+  return {
+    fireworksActive: false,
+    fireworksTriggeredAt: null,
+    bucketList: { ...DEFAULT_BUCKET_LIST },
+  };
+}
+
 export function createInitialPlayerData(role: PlayerRole, uid: string): PlayerSyncData {
   return {
     uid,
@@ -188,6 +199,7 @@ export async function createRoom(
     home: createDefaultHome(),
     scooter: createDefaultScooter(),
     atmosphere: createDefaultAtmosphere(),
+    newYear: createDefaultNewYear(),
   });
 
   return roomId;
@@ -666,6 +678,29 @@ export async function launchSkyLantern(
     z: Number(z.toFixed(2)),
     createdAt: serverTimestamp(),
   });
+}
+
+export async function toggleNewYearFireworks(
+  roomId: string,
+  active: boolean
+): Promise<void> {
+  const services = getFirebaseServices();
+  if (!services) return;
+
+  await update(ref(services.db, `rooms/${roomId}/newYear`), {
+    fireworksActive: active,
+    fireworksTriggeredAt: active ? serverTimestamp() : null,
+  });
+}
+
+export async function updateNewYearBucketList(
+  roomId: string,
+  bucketList: Record<string, BucketListItemData>
+): Promise<void> {
+  const services = getFirebaseServices();
+  if (!services) return;
+
+  await set(ref(services.db, `rooms/${roomId}/newYear/bucketList`), bucketList);
 }
 
 export async function sendChatBubble(
