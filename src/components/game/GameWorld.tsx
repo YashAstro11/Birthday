@@ -17,6 +17,7 @@ import { LoveFunfair } from '@/game/world/LoveFunfair';
 import { MemoryGarden } from '@/game/world/MemoryGarden';
 import { OurHome } from '@/game/world/OurHome';
 import { PastelScooter } from '@/game/world/PastelScooter';
+import { RealisticFoliage } from '@/game/world/RealisticFoliage';
 import { StarryBridge } from '@/game/world/StarryBridge';
 import { SunsetBeach } from '@/game/world/SunsetBeach';
 import { UndergroundRooms } from '@/game/world/UndergroundRooms';
@@ -139,6 +140,7 @@ export function GameWorld({
     <>
       <EnvironmentEffects />
       <AtmosphereAndWildlife />
+      <RealisticFoliage />
 
       <WelcomeIsland />
       <OurHome onOpenDecorate={handleOpenDecorateHome} />

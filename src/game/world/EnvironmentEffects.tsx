@@ -1,6 +1,6 @@
 'use client';
 
-import { Sparkles } from '@react-three/drei';
+import { Environment, Lightformer, Sparkles } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
 import { useMemo, useRef } from 'react';
 import * as THREE from 'three';
@@ -38,15 +38,46 @@ function sampleCycle(cycle: number) {
   return { a: SKY_KEYFRAMES[0], b: SKY_KEYFRAMES[1], alpha: 0 };
 }
 
+const SKY_DOME_VERT = `
+  varying vec3 vWorldPos;
+  void main() {
+    vec4 wp = modelMatrix * vec4(position, 1.0);
+    vWorldPos = normalize(position);
+    gl_Position = projectionMatrix * viewMatrix * wp;
+  }
+`;
+
+const SKY_DOME_FRAG = `
+  uniform vec3 uTopColor;
+  uniform vec3 uHorizonColor;
+  varying vec3 vWorldPos;
+  void main() {
+    float h = clamp(vWorldPos.y * 0.5 + 0.5, 0.0, 1.0);
+    float curve = pow(clamp((vWorldPos.y + 0.12) / 0.92, 0.0, 1.0), 0.72);
+    vec3 col = mix(uHorizonColor, uTopColor, curve);
+    gl_FragColor = vec4(col, 1.0);
+  }
+`;
+
 export function EnvironmentEffects() {
+  const graphicsQuality = useGameStore((s) => s.graphicsQuality);
   const bgRef = useRef<THREE.Color>(null);
   const fogRef = useRef<THREE.Fog>(null);
+  const skyDomeRef = useRef<THREE.Mesh>(null);
   const cloudsRef = useRef<THREE.Group>(null);
   const sunMeshRef = useRef<THREE.Mesh>(null);
   const moonMeshRef = useRef<THREE.Group>(null);
   const nightStarsRef = useRef<THREE.Group>(null);
   const ambientLightRef = useRef<THREE.AmbientLight>(null);
   const dirLightRef = useRef<THREE.DirectionalLight>(null);
+  const dirTarget = useMemo(() => new THREE.Object3D(), []);
+  const skyUniforms = useMemo(
+    () => ({
+      uTopColor: { value: new THREE.Color('#9fc9ff') },
+      uHorizonColor: { value: new THREE.Color('#ffe0f0') },
+    }),
+    []
+  );
 
   const colorA = useMemo(() => new THREE.Color(), []);
   const colorB = useMemo(() => new THREE.Color(), []);
@@ -91,14 +122,26 @@ export function EnvironmentEffects() {
 
     bgRef.current?.lerp(targetBg, Math.min(1, delta * 1.8));
     fogRef.current?.color.lerp(targetFog, Math.min(1, delta * 1.8));
+    skyUniforms.uTopColor.value.lerp(targetBg, Math.min(1, delta * 1.8));
+    skyUniforms.uHorizonColor.value.lerp(targetFog, Math.min(1, delta * 1.8));
+
+    const px = localPlayerTransform.position.x;
+    const pz = localPlayerTransform.position.z;
+    if (skyDomeRef.current) {
+      skyDomeRef.current.position.set(px, 0, pz);
+    }
 
     const sunIntensity = THREE.MathUtils.lerp(a.sun, b.sun, alpha);
     const ambIntensity = THREE.MathUtils.lerp(a.amb, b.amb, alpha);
     if (ambientLightRef.current) {
-      ambientLightRef.current.intensity = ambIntensity;
+      ambientLightRef.current.intensity = ambIntensity * 0.78;
     }
     if (dirLightRef.current) {
-      dirLightRef.current.intensity = sunIntensity;
+      dirLightRef.current.intensity = sunIntensity * 1.15;
+      dirLightRef.current.position.set(px + 20, 30, pz + 16);
+      dirTarget.position.set(px, 0, pz);
+      dirTarget.updateMatrixWorld();
+      dirLightRef.current.target = dirTarget;
     }
 
     const label = a.label;
@@ -145,22 +188,62 @@ export function EnvironmentEffects() {
   return (
     <>
       <color ref={bgRef} attach="background" args={['#9fc9ff']} />
-      <fog ref={fogRef} attach="fog" args={['#e8dcff', 28, 115]} />
-      <ambientLight ref={ambientLightRef} intensity={0.85} color="#fff5fa" />
-      <hemisphereLight args={['#ffd6eb', '#7e63b8', 0.65]} />
+      <fog ref={fogRef} attach="fog" args={['#e8dcff', 36, 138]} />
+      <Environment resolution={128} frames={1} environmentIntensity={0.58}>
+        <Lightformer
+          form="ring"
+          intensity={1.6}
+          color="#ffe6c7"
+          scale={[18, 18, 1]}
+          position={[0, 12, -10]}
+          rotation={[Math.PI / 2, 0, 0]}
+        />
+        <Lightformer
+          form="rect"
+          intensity={1.2}
+          color="#ffd1eb"
+          scale={[30, 8, 1]}
+          position={[0, 4, -22]}
+        />
+        <Lightformer
+          form="rect"
+          intensity={0.9}
+          color="#a9dcff"
+          scale={[30, 8, 1]}
+          position={[0, 4, 22]}
+        />
+      </Environment>
+
+      {/* Atmospheric Gradient Sky Dome */}
+      <mesh ref={skyDomeRef} scale={[195, 195, 195]} frustumCulled={false}>
+        <sphereGeometry args={[1, 24, 16]} />
+        <shaderMaterial
+          side={THREE.BackSide}
+          depthWrite={false}
+          uniforms={skyUniforms}
+          vertexShader={SKY_DOME_VERT}
+          fragmentShader={SKY_DOME_FRAG}
+        />
+      </mesh>
+
+      <ambientLight ref={ambientLightRef} intensity={0.72} color="#fff5fa" />
+      <hemisphereLight args={['#ffd6eb', '#6e56ad', 0.58]} />
+      <primitive object={dirTarget} />
       <directionalLight
         ref={dirLightRef}
-        position={[18, 28, 12]}
-        intensity={1.15}
+        position={[20, 30, 16]}
+        intensity={1.25}
         color="#fff6e6"
         castShadow
-        shadow-mapSize-width={1024}
-        shadow-mapSize-height={1024}
-        shadow-camera-far={95}
-        shadow-camera-left={-30}
-        shadow-camera-right={30}
-        shadow-camera-top={30}
-        shadow-camera-bottom={-30}
+        shadow-bias={-0.0005}
+        shadow-normalBias={0.025}
+        shadow-mapSize-width={graphicsQuality === 'high' ? 2048 : 1024}
+        shadow-mapSize-height={graphicsQuality === 'high' ? 2048 : 1024}
+        shadow-camera-far={105}
+        shadow-camera-left={-34}
+        shadow-camera-right={34}
+        shadow-camera-top={34}
+        shadow-camera-bottom={-34}
       />
 
       <group>

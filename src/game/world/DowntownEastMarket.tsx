@@ -1,13 +1,17 @@
 'use client';
 
 import { RoundedBox, Text } from '@react-three/drei';
+import { useMemo } from 'react';
 import { DOWNTOWN_SPOTS } from '@/config/world';
 import { useGameStore } from '@/store/gameStore';
+import { createTiledTexture } from './proceduralTextures';
 import { PathwayLantern } from './WorldProps';
 
 export function DowntownEastMarket() {
   const isUnderground = useGameStore((s) => s.isUnderground);
   const insideBuildingId = useGameStore((s) => s.insideBuildingId);
+  const cobbleTex = useMemo(() => createTiledTexture('cobble', 7, 9), []);
+  const woodTex = useMemo(() => createTiledTexture('wood', 3, 3), []);
 
   if (isUnderground) return null;
 
@@ -22,7 +26,13 @@ export function DowntownEastMarket() {
         position={[54.2, -0.5, 0.5]}
         receiveShadow
       >
-        <meshStandardMaterial color="#d8d2f4" roughness={0.86} />
+        <meshStandardMaterial
+          color="#ddd7f6"
+          map={cobbleTex}
+          bumpMap={cobbleTex}
+          bumpScale={0.03}
+          roughness={0.85}
+        />
       </RoundedBox>
       <mesh position={[54.2, -2.7, 0.5]}>
         <cylinderGeometry args={[12.0, 6.5, 3.4, 8]} />
@@ -83,7 +93,13 @@ export function DowntownEastMarket() {
       <group position={[52.0, 0, -7.0]}>
         <mesh position={[0, 0.03, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
           <planeGeometry args={[7.4, 6.2]} />
-          <meshStandardMaterial color="#f2d5b8" roughness={0.85} />
+          <meshStandardMaterial
+            color="#f2d5b8"
+            map={woodTex}
+            bumpMap={woodTex}
+            bumpScale={0.025}
+            roughness={0.78}
+          />
         </mesh>
 
         {/* Walls with South Doorway (+Z) */}

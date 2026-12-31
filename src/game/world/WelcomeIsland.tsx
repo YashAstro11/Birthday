@@ -2,10 +2,11 @@
 
 import { RoundedBox, Text } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
-import { useRef } from 'react';
+import { useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { BENCHES, WELCOME_SIGN } from '@/config/world';
 import { useGameStore } from '@/store/gameStore';
+import { createTiledTexture } from './proceduralTextures';
 import { WalkInBuilding } from './WalkInBuilding';
 import { CozyBench, HidingBush, PathwayLantern } from './WorldProps';
 
@@ -31,6 +32,8 @@ const FLOWERS: Array<{ pos: [number, number, number]; color: string }> = [
 
 export function WelcomeIsland() {
   const isUnderground = useGameStore((s) => s.isUnderground);
+  const grassTex = useMemo(() => createTiledTexture('grass', 6, 6), []);
+  const cobbleTex = useMemo(() => createTiledTexture('cobble', 2, 10), []);
   const portalRingRef = useRef<THREE.Mesh>(null);
   const waterRef = useRef<THREE.Mesh>(null);
   const splashRippleRef = useRef<THREE.Mesh>(null);
@@ -65,7 +68,13 @@ export function WelcomeIsland() {
       <group visible={!isUnderground}>
         <mesh position={[0, -0.5, 0]} receiveShadow>
           <cylinderGeometry args={[15.6, 14.5, 1.0, 24]} />
-          <meshStandardMaterial color="#b7e4c7" roughness={0.85} />
+          <meshStandardMaterial
+            color="#bce8cc"
+            map={grassTex}
+            bumpMap={grassTex}
+            bumpScale={0.04}
+            roughness={0.88}
+          />
         </mesh>
         <mesh position={[0, -3.3, 0]}>
           <coneGeometry args={[14.3, 4.8, 14]} />
@@ -76,7 +85,13 @@ export function WelcomeIsland() {
       {/* Cozy Pastel City Avenue & Crosswalk */}
       <mesh position={[0, 0.02, -3.5]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
         <planeGeometry args={[3.4, 22]} />
-        <meshStandardMaterial color="#fff8ef" roughness={0.9} />
+        <meshStandardMaterial
+          color="#fff8ef"
+          map={cobbleTex}
+          bumpMap={cobbleTex}
+          bumpScale={0.03}
+          roughness={0.84}
+        />
       </mesh>
       {[-1.2, -0.4, 0.4, 1.2].map((cx) => (
         <mesh key={`cw-${cx}`} position={[cx, 0.028, 3.8]} rotation={[-Math.PI / 2, 0, 0]}>

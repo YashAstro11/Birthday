@@ -2,10 +2,11 @@
 
 import { RoundedBox, Text } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
-import { useRef } from 'react';
+import { useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { DOWNTOWN_SPOTS } from '@/config/world';
 import { useGameStore } from '@/store/gameStore';
+import { createTiledTexture } from './proceduralTextures';
 import { PathwayLantern } from './WorldProps';
 
 function MultiStoryTower({
@@ -95,6 +96,7 @@ export function DowntownCity() {
   const isUnderground = useGameStore((s) => s.isUnderground);
   const insideBuildingId = useGameStore((s) => s.insideBuildingId);
   const fountainRippleRef = useRef<THREE.Mesh>(null);
+  const cobbleTex = useMemo(() => createTiledTexture('cobble', 8, 8), []);
 
   const isInLobby = insideBuildingId === 'downtown-skytower';
 
@@ -118,7 +120,13 @@ export function DowntownCity() {
           position={[27.8, -0.5, 0.5]}
           receiveShadow
         >
-          <meshStandardMaterial color="#e4ddf5" roughness={0.88} />
+          <meshStandardMaterial
+            color="#e7e0f7"
+            map={cobbleTex}
+            bumpMap={cobbleTex}
+            bumpScale={0.03}
+            roughness={0.85}
+          />
         </RoundedBox>
         <mesh position={[28.5, -2.9, 0.5]}>
           <cylinderGeometry args={[14, 7.5, 3.8, 10]} />

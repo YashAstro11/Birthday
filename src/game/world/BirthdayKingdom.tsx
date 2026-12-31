@@ -2,10 +2,11 @@
 
 import { RoundedBox, Text } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
-import { useRef } from 'react';
+import { useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { CAKE_SPOT } from '@/config/world';
 import { useGameStore } from '@/store/gameStore';
+import { createTiledTexture } from './proceduralTextures';
 import { PathwayLantern } from './WorldProps';
 
 const FIREWORK_ORIGINS: Array<{ pos: [number, number, number]; color: string; phase: number }> = [
@@ -44,6 +45,7 @@ export function BirthdayKingdom() {
   const candlesRef = useRef<THREE.Group>(null);
   const fireworksRef = useRef<THREE.Group>(null);
   const floatingStarsRef = useRef<THREE.Group>(null);
+  const marbleTex = useMemo(() => createTiledTexture('cobble', 8, 8), []);
 
   useFrame(({ clock }) => {
     const t = clock.getElapsedTime();
@@ -82,7 +84,14 @@ export function BirthdayKingdom() {
       {/* Birthday Kingdom Island */}
       <mesh position={[0, -0.5, -172]} receiveShadow>
         <cylinderGeometry args={[19.5, 18.0, 1.0, 28]} />
-        <meshStandardMaterial color="#f6e3ff" roughness={0.8} />
+        <meshStandardMaterial
+          color="#f6e6ff"
+          map={marbleTex}
+          bumpMap={marbleTex}
+          bumpScale={0.025}
+          roughness={0.74}
+          metalness={0.06}
+        />
       </mesh>
       <mesh position={[0, -3.5, -172]}>
         <coneGeometry args={[17.8, 5.2, 16]} />

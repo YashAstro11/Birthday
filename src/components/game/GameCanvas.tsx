@@ -2,6 +2,7 @@
 
 import { Canvas } from '@react-three/fiber';
 import { Suspense } from 'react';
+import * as THREE from 'three';
 import { useGameStore } from '@/store/gameStore';
 import {
   AnimationState,
@@ -42,10 +43,15 @@ export default function GameCanvas(props: GameCanvasProps) {
   return (
     <div className="fixed inset-0 z-0 touch-none select-none">
       <Canvas
-        shadows
-        dpr={graphicsQuality === 'high' ? [1, 1.75] : [0.85, 1.25]}
-        camera={{ fov: 54, near: 0.1, far: 160, position: [0, 5, 13] }}
-        gl={{ antialias: true, powerPreference: 'high-performance' }}
+        shadows="soft"
+        dpr={graphicsQuality === 'high' ? [1, 1.85] : [0.85, 1.25]}
+        camera={{ fov: 54, near: 0.1, far: 250, position: [0, 5, 13] }}
+        gl={{
+          antialias: true,
+          powerPreference: 'high-performance',
+          toneMapping: THREE.ACESFilmicToneMapping,
+          toneMappingExposure: 1.06,
+        }}
         onCreated={() => {
           setSceneReady(true);
         }}

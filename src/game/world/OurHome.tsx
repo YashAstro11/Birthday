@@ -1,11 +1,13 @@
 'use client';
 
 import { RoundedBox, Text } from '@react-three/drei';
+import { useMemo } from 'react';
 import { HOME_SPOT } from '@/config/world';
 import { createDefaultHome } from '@/firebase/rooms';
 import { useGameStore } from '@/store/gameStore';
 import { HomeRugStyle, HomeWallTheme } from '@/types/multiplayer';
 import { HomePet } from './HomePet';
+import { createTiledTexture } from './proceduralTextures';
 import { PathwayLantern } from './WorldProps';
 
 const WALL_THEMES: Record<
@@ -32,6 +34,8 @@ export function OurHome({
   const home = useGameStore((s) => s.room?.home) ?? createDefaultHome();
   const isUnderground = useGameStore((s) => s.isUnderground);
   const insideBuildingId = useGameStore((s) => s.insideBuildingId);
+  const woodFloorTex = useMemo(() => createTiledTexture('wood', 4, 4), []);
+  const grassTex = useMemo(() => createTiledTexture('grass', 5, 4), []);
 
   const isInside = insideBuildingId === 'our-home';
   const theme = WALL_THEMES[home.wallTheme] ?? WALL_THEMES['cream-blush'];
@@ -58,7 +62,13 @@ export function OurHome({
           position={[-21.8, -0.5, 4.7]}
           receiveShadow
         >
-          <meshStandardMaterial color="#b7e4c7" roughness={0.85} />
+          <meshStandardMaterial
+            color="#bce8cc"
+            map={grassTex}
+            bumpMap={grassTex}
+            bumpScale={0.04}
+            roughness={0.88}
+          />
         </RoundedBox>
         <mesh position={[-22.5, -2.6, 4.7]}>
           <cylinderGeometry args={[8.5, 4.5, 3.4, 8]} />
@@ -100,7 +110,13 @@ export function OurHome({
         {/* Interior Hardwood Floor */}
         <mesh position={[0, 0.03, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
           <planeGeometry args={[w - 0.3, d - 0.3]} />
-          <meshStandardMaterial color="#e8c8a8" roughness={0.85} />
+          <meshStandardMaterial
+            color="#ecd1b4"
+            map={woodFloorTex}
+            bumpMap={woodFloorTex}
+            bumpScale={0.03}
+            roughness={0.78}
+          />
         </mesh>
 
         {/* Customizable Living Room Rug */}

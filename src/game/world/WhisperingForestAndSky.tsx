@@ -2,10 +2,11 @@
 
 import { RoundedBox, Sparkles, Text } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
-import { useRef } from 'react';
+import { useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { FOREST_SKY_SPOTS } from '@/config/world';
 import { useGameStore } from '@/store/gameStore';
+import { createTiledTexture } from './proceduralTextures';
 import { PathwayLantern } from './WorldProps';
 
 function PineTree({
@@ -102,6 +103,8 @@ export function WhisperingForestAndSky() {
   const insideBuildingId = useGameStore((s) => s.insideBuildingId);
 
   const swingRef = useRef<THREE.Group>(null);
+  const grassTex = useMemo(() => createTiledTexture('grass', 7, 7), []);
+  const woodTex = useMemo(() => createTiledTexture('wood', 3, 3), []);
 
   useFrame(({ clock }) => {
     if (swingRef.current) {
@@ -134,7 +137,13 @@ export function WhisperingForestAndSky() {
         position={[-33.0, -0.55, -37.0]}
         receiveShadow
       >
-        <meshStandardMaterial color="#9cd9aa" roughness={0.9} />
+        <meshStandardMaterial
+          color="#a3deb0"
+          map={grassTex}
+          bumpMap={grassTex}
+          bumpScale={0.04}
+          roughness={0.88}
+        />
       </RoundedBox>
       <mesh position={[-33.0, -2.7, -37.0]}>
         <cylinderGeometry args={[12.0, 6.0, 3.4, 8]} />
@@ -175,7 +184,13 @@ export function WhisperingForestAndSky() {
       <group position={[-32.5, 0, -34.0]}>
         <mesh position={[0, 0.03, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
           <planeGeometry args={[6.8, 6.2]} />
-          <meshStandardMaterial color="#e0b88f" roughness={0.85} />
+          <meshStandardMaterial
+            color="#e0b88f"
+            map={woodTex}
+            bumpMap={woodTex}
+            bumpScale={0.03}
+            roughness={0.8}
+          />
         </mesh>
         <RoundedBox args={[0.35, 3.0, 6.4]} radius={0.06} position={[-3.45, 1.5, 0]} castShadow>
           <meshStandardMaterial color="#b3835e" />

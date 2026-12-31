@@ -2,10 +2,11 @@
 
 import { RoundedBox, Text } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
-import { useRef } from 'react';
+import { useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { BEACH_SPOTS } from '@/config/world';
 import { useGameStore } from '@/store/gameStore';
+import { createTiledTexture } from './proceduralTextures';
 import { PathwayLantern } from './WorldProps';
 
 function PalmTree({
@@ -66,13 +67,23 @@ export function SunsetBeach() {
   const insideBuildingId = useGameStore((s) => s.insideBuildingId);
 
   const oceanRef = useRef<THREE.Mesh>(null);
+  const oceanMatRef = useRef<THREE.MeshStandardMaterial>(null);
   const flameRef = useRef<THREE.Mesh>(null);
   const beamRef = useRef<THREE.Group>(null);
+  const sandTex = useMemo(() => createTiledTexture('sand', 7, 10), []);
+  const woodTex = useMemo(() => createTiledTexture('wood', 5, 2), []);
+  const waterBump = useMemo(() => createTiledTexture('waterBump', 9, 9, false), []);
 
-  useFrame(({ clock }) => {
+  useFrame(({ clock }, delta) => {
     const t = clock.getElapsedTime();
     if (oceanRef.current) {
       oceanRef.current.position.y = -0.62 + Math.sin(t * 1.1) * 0.08;
+    }
+    if (oceanMatRef.current?.bumpMap) {
+      oceanMatRef.current.bumpMap.offset.x =
+        (oceanMatRef.current.bumpMap.offset.x + delta * 0.035) % 1;
+      oceanMatRef.current.bumpMap.offset.y =
+        (oceanMatRef.current.bumpMap.offset.y + delta * 0.022) % 1;
     }
     if (flameRef.current) {
       const s = 0.9 + Math.sin(t * 9) * 0.16;
@@ -98,11 +109,14 @@ export function SunsetBeach() {
       >
         <planeGeometry args={[52, 56]} />
         <meshStandardMaterial
-          color="#7be0eb"
-          roughness={0.28}
-          metalness={0.18}
+          ref={oceanMatRef}
+          color="#6ad8e6"
+          bumpMap={waterBump}
+          bumpScale={0.07}
+          roughness={0.12}
+          metalness={0.38}
           transparent
-          opacity={0.88}
+          opacity={0.9}
         />
       </mesh>
 
@@ -113,7 +127,13 @@ export function SunsetBeach() {
         position={[-31.8, -0.4, 4.6]}
         receiveShadow
       >
-        <meshStandardMaterial color="#d8a87e" roughness={0.85} />
+        <meshStandardMaterial
+          color="#dfb388"
+          map={woodTex}
+          bumpMap={woodTex}
+          bumpScale={0.03}
+          roughness={0.84}
+        />
       </RoundedBox>
       <PathwayLantern position={[-31.8, 0, 2.2]} glowColor="#ffd86b" />
       <PathwayLantern position={[-31.8, 0, 7.0]} glowColor="#ffd86b" />
@@ -125,7 +145,13 @@ export function SunsetBeach() {
         position={[-44.7, -0.55, 3.0]}
         receiveShadow
       >
-        <meshStandardMaterial color="#ffe4b5" roughness={0.92} />
+        <meshStandardMaterial
+          color="#ffe8bd"
+          map={sandTex}
+          bumpMap={sandTex}
+          bumpScale={0.05}
+          roughness={0.94}
+        />
       </RoundedBox>
       <mesh position={[-44.7, -2.7, 3.0]}>
         <cylinderGeometry args={[12.5, 6.2, 3.4, 8]} />
@@ -227,6 +253,7 @@ export function SunsetBeach() {
             emissiveIntensity={1.5}
           />
         </mesh>
+        <pointLight position={[0, 1.1, 0]} color="#ffaa55" intensity={3.0} distance={10} />
         {/* Couple Log Bench beside bonfire (at -41.5, 11.5) */}
         <RoundedBox args={[0.62, 0.34, 2.2]} radius={0.14} position={[2.5, 0.17, 0]} castShadow>
           <meshStandardMaterial color="#a87954" roughness={0.9} />
@@ -241,7 +268,13 @@ export function SunsetBeach() {
           position={[-64.5, -0.2, 3.5]}
           receiveShadow
         >
-          <meshStandardMaterial color="#c9956b" roughness={0.85} />
+          <meshStandardMaterial
+            color="#d4a075"
+            map={woodTex}
+            bumpMap={woodTex}
+            bumpScale={0.04}
+            roughness={0.84}
+          />
         </RoundedBox>
         {[-58, -63, -68, -73].map((px) => (
           <group key={px}>

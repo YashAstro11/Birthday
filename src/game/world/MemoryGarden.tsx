@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import { MEMORY_STONES } from '@/config/memories';
 import { BENCHES } from '@/config/world';
 import { useGameStore } from '@/store/gameStore';
+import { createTiledTexture } from './proceduralTextures';
 import { WalkInBuilding } from './WalkInBuilding';
 import { CozyBench, HidingBush, PathwayLantern } from './WorldProps';
 
@@ -38,6 +39,9 @@ export function MemoryGarden({
   const ripple1Ref = useRef<THREE.Mesh>(null);
   const ripple2Ref = useRef<THREE.Mesh>(null);
   const petalsRef = useRef<THREE.InstancedMesh>(null);
+  const pondMatRef = useRef<THREE.MeshStandardMaterial>(null);
+  const grassTex = useMemo(() => createTiledTexture('grass', 6, 6), []);
+  const waterBump = useMemo(() => createTiledTexture('waterBump', 3, 3, false), []);
 
   const petalDummy = useMemo(() => new THREE.Object3D(), []);
   const petalSeeds = useMemo(
@@ -59,8 +63,14 @@ export function MemoryGarden({
     []
   );
 
-  useFrame(({ clock }) => {
+  useFrame(({ clock }, delta) => {
     const t = clock.getElapsedTime();
+    if (pondMatRef.current?.bumpMap) {
+      pondMatRef.current.bumpMap.offset.x =
+        (pondMatRef.current.bumpMap.offset.x + delta * 0.03) % 1;
+      pondMatRef.current.bumpMap.offset.y =
+        (pondMatRef.current.bumpMap.offset.y + delta * 0.02) % 1;
+    }
     if (heartsRef.current) {
       heartsRef.current.children.forEach((c, idx) => {
         c.position.y = 2.4 + Math.sin(t * 1.8 + idx) * 0.35;
@@ -101,7 +111,13 @@ export function MemoryGarden({
       <group visible={!isUnderground}>
         <mesh position={[0, -0.5, -36]} receiveShadow>
           <cylinderGeometry args={[15.6, 14.4, 1.0, 24]} />
-          <meshStandardMaterial color="#c8e6c9" roughness={0.85} />
+          <meshStandardMaterial
+            color="#c8ebd0"
+            map={grassTex}
+            bumpMap={grassTex}
+            bumpScale={0.04}
+            roughness={0.88}
+          />
         </mesh>
         <mesh position={[0, -3.3, -36]}>
           <coneGeometry args={[14.2, 4.8, 14]} />
@@ -125,11 +141,14 @@ export function MemoryGarden({
       <mesh position={[0, 0.03, -36]} rotation={[-Math.PI / 2, 0, 0]}>
         <circleGeometry args={[3.3, 24]} />
         <meshStandardMaterial
-          color="#a9dcff"
+          ref={pondMatRef}
+          color="#9dd8ff"
           emissive="#72b9ff"
-          emissiveIntensity={0.28}
-          roughness={0.15}
-          metalness={0.35}
+          emissiveIntensity={0.22}
+          bumpMap={waterBump}
+          bumpScale={0.05}
+          roughness={0.1}
+          metalness={0.42}
         />
       </mesh>
       <mesh ref={ripple1Ref} position={[0, 0.045, -36]} rotation={[-Math.PI / 2, 0, 0]}>
